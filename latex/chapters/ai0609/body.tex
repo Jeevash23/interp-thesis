@@ -1,0 +1,20 @@
+\begin{chapterabstract}
+\input{chapters/ai0609/sections/abstract}
+\end{chapterabstract}
+
+\input{chapters/ai0609/sections/introduction}
+\input{chapters/ai0609/sections/methods}
+\input{chapters/ai0609/sections/study1}
+\input{chapters/ai0609/sections/study2}
+\input{chapters/ai0609/sections/related}
+\input{chapters/ai0609/sections/discussion}
+
+
+\FloatBarrier
+\chapterappendix
+% The appendix has little text between its tables: let the tables float past section headings and share pages.
+\let\FloatBarrier\relax
+\crefalias{section}{appendix}
+\renewcommand{\floatpagefraction}{0.6}
+\renewcommand{\bottomfraction}{0.9}
+\input{chapters/ai0609/sections/appendix}

@@ -1,0 +1,114 @@
+\section{Variables at different sites (Study \chapterstudy{3})}\label{c7:sec:multisite}
+
+\subsection{Design and predictions}\label{c7:auto:6.1}
+
+Study~\chapterstudy{3} asks how joint and single tests compare when the two variables sit at different sites. When $A$ is
+aligned upstream of $B$, a joint query reduces to a single query only through $A$ (\cref{c7:rem:sites}). The argument
+that made joint tests redundant in Studies~\chapterstudy{1} and~\chapterstudy{2} therefore loses one of its two routes.
+We designed Study~\chapterstudy{3} after the results of Studies~\chapterstudy{1} and~\chapterstudy{2} were known. Its two
+predictions were recorded, with a hash of the protocol, at \MsPredictionsTime{} on 6 October 2026, before any of its
+networks existed. The first was that the share of alignments that pass every single query but fail a joint query would
+exceed Study~\chapterstudy{2}'s share (\TrnPerfectJointFail{} of \TrnPerfect, \TrnPerfectShare\%). The second was that
+joint minus single detection probability at 120 calls would exceed Study~\chapterstudy{2}'s value of
+\TrnContrastOneTwenty. A prediction counts as holding if the estimate exceeds Study~\chapterstudy{2}'s value. It holds
+beyond sampling error if its whole 95\% interval does.
+
+The networks come from Study~\chapterstudy{2}'s frozen code, with the same settings. Every input again had to be
+classified correctly with a logit margin of at least 1. We drew 25 new tables per family and used the same four
+architectures, which gives \MsNetworks{} networks. In the MLPs, $A$ is aligned at the first hidden layer and $B$ at the
+second, each after its ReLU. In the transformers, $A$ is aligned at the residual stream of position~1 before attention.
+That position holds the token $a$. $B$ is aligned at the residual stream of the last position after attention, which
+is Study~\chapterstudy{2}'s site.
+
+Each network receives five alignments. Three are DAS alignments with rank 1, 2 or 4 at each site. Their two projectors
+are fitted separately, each on the 486 single interchanges of its variable that change it, with
+Study~\chapterstudy{2}'s settings. The fourth uses the conditional-mean contrasts at each site, and the fifth uses random
+subspaces of rank 2. We took the census of all 1,458 single and 19,683 joint queries of every alignment, with the
+panels and costs of Study~\chapterstudy{2}. We call a joint failure \emph{unexplained} if both single queries it relates
+to, $(r'',t)$ and $(r,s)$, pass. The transformer's $A$ site has only three distinct natural states, one per value of
+$a$. An $A$-edit whose subspace contains their differences therefore lands on its target exactly. Every joint query of
+such an alignment is then a single $B$-query. The protocol, code and final seeds were frozen at \MsFreezeTime, after
+development on four tables per family (Appendix~\ref{c7:app:multisite}).
+
+\subsection{Results}\label{c7:auto:6.2}
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l l c c c c c c c@{}}
+\toprule
+& & \multicolumn{3}{c}{Failure rate (\%)} & Unexplained & \multicolumn{2}{c}{Pass all singles} & Detection \\
+\cmidrule(lr){3-5}\cmidrule(lr){7-8}
+Architecture & Family & $A$ & $B$ & joint & share (\%) & $n$ & fail a joint & joint $-$ singles \\
+\midrule
+\input{chapters/ai0510/generated/table-multisite-cells.tex}
+\end{tabular}
+\caption{Study~\chapterstudy{3}, DAS alignments of ranks 1, 2 and 4 (75 per row, and \MsLookupWideDas{} for lookup
+transformers of width 64). Failure rates are means over alignments of the failure rate in the full-domain single panel
+of each variable and in the joint panel. The unexplained share is the fraction of joint-panel failures whose single
+queries $(r'',t)$ and $(r,s)$ both pass. \emph{Pass all singles} counts all five alignment kinds. The last column is
+the mean difference in detection probability between a joint test and an alternating full-domain single test, each of
+120 model calls.}
+\label{c7:tab:multisite}
+\end{table}
+
+\paragraph{Networks and alignments.}
+Of the \MsNetworks{} networks, \MsCompetent{} met the margin requirement. One lookup-task transformer of width 64
+missed it at all three initialisations and is excluded, as the protocol prescribes. That leaves \MsAlignments{}
+alignments. The DAS alignments fail on average \MsRateA\% of the single queries of $A$ and \MsRateB\% of those of $B$.
+They fail \MsRateJoint\% of the joint panel (\cref{c7:tab:multisite}). $B$ is aligned nearer the output, and it is the
+weaker of the two variables in \MsMechBMore{} of the \MsDas{} DAS alignments. At the transformer's $A$ site every $A$-edit
+lands on its target in \MsLandTransformer{} of the \MsDasTransformer{} DAS alignments and in every mean-contrast
+alignment. No MLP $A$-edit does.
+
+\paragraph{Prediction 1 on joint-only failures held, but not beyond sampling error.}
+Of the \MsAlignments{} alignments, \MsPerfect{} pass every single query. Of these, \MsPerfectTransformer{} are in
+transformers and \MsPerfectMlp{} in MLPs, all of them on additive tasks. \MsPerfectJointFail{} of them fail a joint
+query, all in MLPs. Each fails \MsJointOnlyMinFailures{} to \MsJointOnlyMaxFailures{} of the 19,683 joint queries, which
+is at most \MsJointOnlyMaxPanelShare\% of the joint panel, and all of these failures are unexplained. A joint test of 120
+calls would detect one of them with probability \MsJointOnlyDetect\% on average. Their share is \MsPerfectShare\% (95\%
+interval \MsPerfectCI\%). That is above Study~\chapterstudy{2}'s share, so the prediction held. The interval contains
+Study~\chapterstudy{2}'s value, however, so it did not hold beyond sampling error. None of the \MsPerfectTransformer{}
+transformer alignments fails a joint query. That includes the \MsPerfectTransformerLand{} whose $A$-edits all land, for
+which \cref{c7:rem:sites} rules a joint failure out.
+
+\paragraph{Prediction 2 on detection held beyond sampling error.}
+At 120 calls, joint minus single detection probability is \MsContrast. Its 95\% interval, from 10,000 resamples of
+networks as in Study~\chapterstudy{2}, is \MsContrastCI. The estimate is above Study~\chapterstudy{2}'s
+\TrnContrastOneTwenty, so the prediction held beyond sampling error. The difference is positive in every cell of
+\cref{c7:tab:multisite}. It is also positive at equal numbers of queries (\MsEqual) and with cached natural states
+(\MsCached). After a single test of 120 calls, 120 more calls detect a further \MsAddonJoint\% of the alignments if
+spent on joint queries and \MsAddonSingle\% if spent on single queries.
+
+A post hoc analysis shows where the gain comes from. Most of it comes from how the budget is spent, rather than from
+failures that only joint queries find. Every joint query exercises $B$, the weaker variable, while an alternating single
+test spends half its budget on $A$. In \MsMechLanding{} transformer alignments every $A$-edit lands. There each joint
+query is a single $B$-query, and the joint failure rate equals the $B$ failure rate exactly. The contrast is still
+\MsMechLandingContrast. A single test could instead spend all 120 calls on whichever variable fails more often, though a
+tester would have to know that in advance. Against such tests, joint minus single detection is \MsMechWorse.
+Unexplained failures make up \MsUnexplained\% of the joint-panel failures of the DAS alignments. The share is
+\MsUnexplainedTransformer\% in transformers and \MsUnexplainedMlp\% in MLPs, against an irreducible share of
+\TrnIrrShare\% in Study~\chapterstudy{2}.
+
+\paragraph{The signed rule out of sample.}
+The scores $\sigma$ and $\rho$ and
+the rule $\sigma>1$ were fixed on Study~\chapterstudy{2} before Study~\chapterstudy{3}'s protocol was recorded.
+Study~\chapterstudy{3}'s frozen code computes both scores with the one term that \cref{c7:rem:sites} leaves. For the
+$B$-query $(r'',t)$ that term is $\sigma=-\nabla\mu_c\cdot u/\mu_B$, where $u=(w-z^B_{r''})(I-P_B)$ and $w$ is the
+state that the $A$-edit produces at $B$'s site. The code also computes the query-level areas under the ROC curve of both
+scores by kind. The alignment-level ranking and the breakdown by architecture below were coded after
+Study~\chapterstudy{3}'s results were known. They apply the rule unchanged (Appendix~\ref{c7:app:multisite} gives the
+times).
+
+We ranked the \MsPerfect{} alignments that pass every single query by their largest $\sigma$ over all joint queries.
+The \MsPerfectJointFail{} joint-only ones come at positions \MsSrRanksSigma{} (area under the ROC curve
+\MsSrAlignAucSigma), and the rule flags exactly these \MsSrFlagged. Ranked by $\rho$, they come at positions
+\MsSrRanksRho. We also scored query by query, on the joint-panel queries of the DAS alignments whose two single queries
+pass. There $\sigma$ separates the unexplained failures with an area under the ROC curve of \MsSrAucSigmaTs{} and
+\MsSrAucSigmaTl{} in transformers of width 16 and 64. In MLPs of width 16 and 64 it gives \MsSrAucSigmaMs{} and
+\MsSrAucSigmaMl. The same four areas are \MsSrAucRhoTs, \MsSrAucRhoTl, \MsSrAucRhoMs{} and \MsSrAucRhoMl{} for $\rho$.
+For the distance of the $A$-edit from its target they are \MsSrAucDistTs, \MsSrAucDistTl, \MsSrAucDistMs{} and
+\MsSrAucDistMl. In the MLPs the network is linear after $B$'s site, so the first-order change is exact unless the
+runner-up class changes. The transformers are the harder test. There $\rho$ does better than $\sigma$ query by query,
+as it did over all of Study~\chapterstudy{2}'s alignments.

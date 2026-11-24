@@ -1,0 +1,128 @@
+\section{Qwen3-4B outcomes by site}
+\label{c6:app:fourb}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+
+\Cref{c6:tab:fourb-sites,c6:tab:fourb-variants} give the complete-answer outcomes of the answer-only experiments on the \FbPairs{} development pairs. Exact 95\% intervals follow from each count. For example, 0 of \FbPairs{} has a one-sided upper bound of \AppZeroBound{}, and \AppHalf{} of \FbPairs{} has the interval \AppHalfCI{}. The first-digit text edit is the same at every site, because it acts at the answer position whatever the site of the write.
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.0}
+\setlength{\tabcolsep}{4pt}
+\caption{Whole-vector writes at the six Qwen3-4B sites (counts of \FbPairs{} pairs). $^{a}$The source's own counterfactual answer. $^{b}$Post hoc.}
+\label{c6:tab:fourb-sites}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{First operand} & Second & End of & Answer \\
+ & & & & operand & first step & prefix \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-5}\cmidrule(lr){6-6}\cmidrule(l){7-7}
+Outcome & Block 20 & Block 9 & Block 10 & Block 14 & Block 20 & Block 23 \\
+\midrule
+\multicolumn{7}{@{}l}{\emph{Complete counterfactual answers}} \\
+\tableinput{chapters/ai0204/generated/table-fourb-sites.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.0}
+\caption{Three other writes at block 23, the answer prefix (counts of \FbPairs{} pairs, with notes as in \cref{c6:tab:fourb-sites}).}
+\label{c6:tab:fourb-variants}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Outcome & Rank-8 projection & Attention output & MLP output \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Complete counterfactual answers}} \\
+\tableinput{chapters/ai0204/generated/table-fourb-variants.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Held-out experiment}
+\label{c6:app:heldout}
+
+In the held-out programs the unpatched model answered the donor problem, the recipient problem and the recipient's second step applied to a stated donor intermediate correctly in \HoBaseDonor{}, \HoBaseRecipient{} and \HoBaseSupplied{} of \HoPrograms{} programs. \Cref{c6:tab:heldout} classifies every attempt. \HcExhaustedEarly{} of the \HcDigitEarly{} matching attempts at the first-literal boundary reached the 768-token cap under both the activation write and the text edit.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.0}
+\setlength{\tabcolsep}{5pt}
+\caption{Outcomes of every attempt in the held-out experiment, with two sampled continuations per program. The control panel uses the first \HcPrograms{} programs. ``Recipient'' is the recipient's own answer. ``Other'' is another valid number. ``Cap'' means the 768-token limit was reached. ``Unavailable'' means the trace lacks the boundary.}
+\label{c6:tab:heldout}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Condition & Attempts & Target & Recipient & Other & Invalid & Cap & Unavailable \\
+\midrule
+\tableinput{chapters/ai0204/generated/table-heldout.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Competence of the configurations}
+\label{c6:app:competence}
+
+Before any site was screened, a configuration had to answer at least 90\% of the donor problems, the recipient problems and the recipient's second step applied to a stated donor intermediate, with at least 80\% of pairs correct in all three. Of four candidate configurations for the answer-only experiments, only the one used here passed (\cref{c6:tab:competence}). Study~\chapterstudy{3} applied the same gate to its held-out pairs, and both of its runs passed. Study~\chapterstudy{4} applied it to \SfoTriedWord{} of its \SfoCandidatesWord{} candidate models on \SfoCalPairs{} calibration pairs, and Study~\chapterstudy{6} to OLMo-2-7B on the same pairs. All three failed (\cref{c6:tab:study4}, \cref{c6:sec:study4}).
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.0}
+\caption{Competence of the candidate configurations on the \FbPairs{} development pairs, under greedy decoding with at most 16 answer tokens. $^{a}$The model wrote explanations and reached the token limit on every complete problem.}
+\label{c6:tab:competence}
+\setlength{\tabcolsep}{5pt}\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Configuration & Donor & Recipient & Stated intermediate & All three \\
+\midrule
+\tableinput{chapters/ai0204/generated/table-competence.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.0}
+\caption{Competence of the models with multi-digit number tokens on the \SfoCalPairs{} calibration pairs. The models are the two Study \chapterstudy{4} candidates that were tried and the Study \chapterstudy{6} model. Error counts are over distinct calibration problems.}
+\label{c6:tab:study4}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Study \chapterstudy{4}} & Study \chapterstudy{6} & \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-4}
+Measure & Phi-4-mini-instruct & SmolLM3-3B & OLMo-2-7B & Gate \\
+\midrule
+\tableinput{chapters/ai0204/generated/table-study4.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Study \chapterstudy{5} at the selected sites}
+\label{c6:app:study5}
+
+\Cref{c6:tab:study5-sites} lists every condition of Study \chapterstudy{5} at the sites selected on the development pairs, on the \SfiTestPairs{} held-out pairs. The direction sites are block \SfiAeBlock{} at the first operand and block \SfiBeBlock{} at the second operand (each \SfiAeAlpha{} times the mean difference), block \SfiFseBlock{} at the end of the first step and block \SfiPeBlock{} at the answer prefix (\SfiPeAlpha{} times). The span sites are block \SfiPostBlock{} for the span after the second operand and block \SfiFullBlock{} for the whole first-step span. At the operand positions the class means differ mainly through the first operand, so a counterfactual answer there could come from changed operands. These positions are reported but enter no rule.
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.0}
+\setlength{\tabcolsep}{4pt}
+\caption{Study \chapterstudy{5} at the selected sites (counts of \SfiTestPairs{} held-out pairs). $^{a}$The source's own counterfactual answer. $^{b}$Every such answer equals the recipient's own answer (post hoc check).}
+\label{c6:tab:study5-sites}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & \multicolumn{4}{c}{Added direction} & \multicolumn{2}{c}{Span write} \\
+\cmidrule(lr){2-5}\cmidrule(l){6-7}
+ & First & Second & End of & Answer & After the & Whole \\
+Outcome & operand & operand & first step & prefix & operands & first step \\
+\midrule
+\tableinput{chapters/ai0204/generated/table-study5-sites.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Study history}
+\label{c6:app:history}
+
+Study~\chapterstudy{1} began in September 2026 with a development screen in Qwen3-0.6B, which located the block-26 site of the readout experiment. Its answer-only experiments in Qwen3-4B followed in October 2026, after the competence checks of \cref{c6:app:competence}. Study~\chapterstudy{2} ran in September 2026. It comprised an eight-program pilot, the \HdPrograms{}-program development set on which both site-selection rules were frozen, the held-out evaluation and the two control panels. Its attempts to extend the comparison to a lookup task and to a second checkpoint, DeepSeek-R1-Distill-Qwen-1.5B, stopped at their competence and output-format checks. A follow-up to Study~\chapterstudy{2} reproduced a published attention-head ablation in Qwen2.5-0.5B. It also prepared a variant of the held-out comparison in Qwen3-0.6B's native thinking mode. That variant stopped at its qualification step and ran no activation write, so it contributes no result here. Studies~\chapterstudy{3} and~\chapterstudy{4} ran on 9 and 10 October 2026 under protocols recorded before any of their test outputs existed. Study~\chapterstudy{4} stopped after its first two candidates failed the competence gate, and we did not try the third. Studies~\chapterstudy{5} and~\chapterstudy{6} ran on 17 October 2026 on rented cloud GPUs (one NVIDIA L4 per worker), again under protocols recorded before any of their outputs existed. The model weights were downloaded on the cloud machines at the pinned revisions and checked against their published hashes. The reports and records of Studies~\chapterstudy{1} and~\chapterstudy{2} are preserved unchanged. The numbers used here were recounted from the saved outputs. Every figure that the two reports state and this chapter uses agrees with the recount.

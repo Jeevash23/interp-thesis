@@ -1,0 +1,112 @@
+\section{Discussion}\label{c7:sec:discussion}
+
+\paragraph{What the four studies show together.}
+The composition identity says when a joint test can reject an alignment that \emph{every} single query accepts. It
+says nothing about single tests that draw only some of the single queries. In the small networks of
+Studies~\chapterstudy{1}--\chapterstudy{3} that distinction did little. Joint-only failures were rare, and a joint
+test spent its budget less well than a single test drawn from the full-domain panel. In GPT-2 the distinction decided
+the result, and joint tests detected far more failing alignments than those single tests. That went against the
+prediction carried over from the small networks. The full-domain panel holds the queries in which the swapped variable changes, which are also the queries
+DAS is trained on. The position subspace that DAS finds in GPT-2 also moves name information. A full-domain position
+query cannot show this, because it changes the position at the same time. A position query whose donor keeps the
+position can show it. So can every joint query, because its second donor's names arrive through the position subspace
+too. Most of the joint tests' advantage in Study~\chapterstudy{4} therefore comes from single queries that the
+prespecified comparison left out. Against single tests that include them, the advantage shrinks to \ContrastAllS{} in
+GPT-2 Small at \Budget{} calls, and it stays positive. That comparison was added after the development results were
+seen. Most joint-panel failures in GPT-2 are irreducible. The share is
+\IrrShareS\% in GPT-2 Small and \IrrShareM\% in GPT-2 Medium, against \TrnIrrShare\% in Study~\chapterstudy{2}. Yet no
+GPT-2 Small alignment passes every single query. Rank-2 and rank-4 DAS fail none of the full-domain queries, but they
+fail the single position queries whose donor keeps the position.
+
+\paragraph{What to test.}
+Six practical points follow for alignments of the kind studied here.
+\begin{enumerate}
+  \item \emph{Test the input range the claim covers.} Alignments fitted on part of the range can pass every test
+  drawn from that part and fail elsewhere. All restricted lookup alignments of Study~\chapterstudy{1} did so, and so
+  did most restricted DAS alignments of Study~\chapterstudy{2}. Where a few values already determine a variable's
+  code, as in the additive programs, restricted fitting does no harm. A test confined to that range cannot show this,
+  however.
+  \item \emph{Use donors that differ in more than the swapped variable.} A minimal pair cannot reveal an edit that
+  disturbs the other variable. In Study~\chapterstudy{2}, minimal-pair tests detected fewer failing alignments than
+  full-domain single tests at each budget in \cref{c7:fig:trained}b.
+  \item \emph{Include single queries in which the swapped variable keeps its value.} These queries check that an
+  intervention leaves the other variable alone, which is the isolation side of RAVEL's scores \citep{huang2024ravel}.
+  In Study~\chapterstudy{4}, a test drawn only from the queries DAS is trained on accepted alignments that fail
+  \RateUnchangedAS\% of the position queries outside them. Joint queries are a cheap way to draw such queries, because
+  every one of them changes both variables. At small budgets they detected the most failing alignments in GPT-2.
+  \item \emph{For orthogonal alignments at one site, use margins to find what joint tests can add beyond a complete
+  single test.} Where single edits land on their targets, joint tests are redundant (\cref{c7:prop:redundant}), and
+  this can be checked. Approximate alignments essentially never land exactly. For them a joint query can fail only
+  where the other edit's miss is large compared with the margins of both single queries it reduces to
+  (\cref{c7:prop:margin}). In Study~\chapterstudy{2} such failures were rare and sparse. Budget spent on joint queries
+  detected fewer failing alignments than the same budget spent on full-domain single queries (\TrnContrastOneTwenty{}
+  \TrnContrastOneTwentyCI{} at 120 calls). The signed first-order rule is computed from single queries and gradients
+  alone. It flagged \TrnMbRuleFlagged{} of Study~\chapterstudy{2}'s \TrnPerfectJointFailWord{} joint-only alignments.
+  Fixed in advance and applied unchanged, it flagged all \MsPerfectJointFailWord{} of Study~\chapterstudy{3}'s. Both
+  of these counts were computed post hoc. In Study~\chapterstudy{4} it flagged all \PerfectWordM{} of GPT-2 Medium's
+  and \DFlagged{} of the \DJointOnly{} joint-only alignments of arm d, with no false flag. These counts are small, and
+  the rule is meant only for alignments that pass their single queries, which in GPT-2 are few. One gradient per
+  single query serves all joint queries built on it, so the rule is cheap once a single census has been taken. At
+  budgets of a few dozen queries it is not cheap, and a joint test guided by it did worse than a plain single test
+  (\cref{c7:sec:strategies}).
+  \item \emph{Where the variables sit at different sites, the reduction holds only through the upstream variable.} In
+  Study~\chapterstudy{3}, joint tests then detected failing alignments slightly more often than alternating single
+  tests (\MsContrast{} \MsContrastCI{} at 120 calls). A post hoc analysis shows that this is mostly because every joint
+  query exercises the downstream variable, which was the weaker one there. Against single tests aimed at that variable
+  the difference is \MsMechWorse. MIB aligns the two IOI variables to whole attention heads of GPT-2 Small. That places
+  them at different sites, with two of the position heads a layer below the token head \citep{mueller2025mib}, which is
+  closer to Study~\chapterstudy{3}'s setting. Under the counterfactual model of Study~\chapterstudy{4}, however, the
+  token head fails \HeadsRateB\% of its token queries. Single and joint tests both detect every such alignment, so the
+  comparison between them is moot. This is a statement about that model of the task. MIB scores its IOI alignments
+  differently.
+  \item \emph{Do not use distance from natural states as a validity test.} Edits that move directions the network
+  ignores are harmless, and raw distance rejected every valid alignment that made them.
+\end{enumerate}
+
+\paragraph{Overlapping subspaces.}
+\Cref{c7:lem:composition} needs orthogonal projectors. Subspaces fitted one variable at a time need not be orthogonal.
+A joint intervention is then not a composition of single ones, and it can expose interactions that single tests miss.
+The general theory therefore requires joint interventions \citep{geiger2025abstraction}. Study~\chapterstudy{4}
+measured this in two places. In Study~\chapterstudy{2}'s networks, separately fitted subspaces made joint-only failures
+three times as common as Study~\chapterstudy{2}'s orthogonal alignments did (\DShare\% against \DRefShare\%). The
+overlap separated the joint-only ones (area under the ROC curve \DAuroc). In GPT-2 the separately fitted subspaces
+barely overlapped, and the joint failure rate even fell with the overlap (Spearman \SepSpearman). In that model,
+therefore, what joint tests find is the leak of names into the position subspace and not the overlap. Some invertible
+non-linear alignment maps give each variable its own block of latent coordinates, such as those of
+\citet{sutter2025nonlinear}. They satisfy the identity of \cref{c7:lem:composition} in those coordinates, so
+\cref{c7:prop:redundant,c7:cor:irreducible} carry over to them. Their difficulty is a different one, because maps that
+flexible can align a network with almost any algorithm.
+
+\paragraph{Limits.}
+\Cref{c7:lem:composition} needs orthogonal projectors at a single site. For variables at different sites it holds in
+one direction only (\cref{c7:rem:sites}), and Study~\chapterstudy{3} tests one pair of sites per architecture. The
+tasks of Studies~\chapterstudy{1}--\chapterstudy{3} have two variables with three values each and 27 inputs, which is
+what makes exhaustive censuses possible. With so few natural states an approximate edit essentially never lands on its
+target. The redundancy check is therefore informative only for exact alignments. In larger domains tests are sampled,
+and whether single edits land has to be estimated. The networks of Studies~\chapterstudy{1}--\chapterstudy{3} are
+small. Compiled networks give each variable its own coordinates by construction, and the trained ones learn from 27
+inputs.
+
+In Study~\chapterstudy{2} the full-domain DAS alignments are scored on the queries they were trained on, so passing
+every single query measures their fit to those queries. Refitted on half of them, they failed the held-out half
+slightly more often, which moved the comparison slightly further from joint tests (post hoc). In
+Study~\chapterstudy{3} the alignments at the MLP's second hidden layer were poor. Its estimate of the joint-only share
+therefore rests on \MsPerfect{} alignments, all on additive tasks. Study~\chapterstudy{4} has one task family, IOI, with two and
+three values per variable and \NTemplates{} templates per task. GPT-2 Small answered all \NPrompts{} prompts with the
+required margin on only \GatePassedSmall{} of \GateDrawnSmall{} held-out tasks. Its confirmation therefore rests on the
+tasks it finds easiest, and on \GatePassedSmall{} rather than \NTasksConf{} tasks. GPT-2 Medium's rests on
+\NTasksMedium{} tasks, set by the cost rule, and its alignments were trained with TF32 matrix products. Larger models
+and other tasks may behave differently.
+
+The size of the comparison at equal budgets depends on how queries are costed. It answers which test to run on a fixed
+budget. The add-on comparison answers what a joint test adds to a single one. Study~\chapterstudy{1}'s labels are exact
+for one precise claim, and Studies~\chapterstudy{2}--\chapterstudy{4} have no labels independent of the tests. None of
+the studies says which explanation of a network is the true one \citep{meloux2025identifiable,chen2026rome}.
+
+Several analyses were added after the frozen results or the development results were known. They are the census of
+Study~\chapterstudy{1}, the analyses marked post hoc in Studies~\chapterstudy{2} and~\chapterstudy{3} (including the
+margin analysis and the held-out split), the test strategies of \cref{c7:sec:strategies}, and Study~\chapterstudy{4}'s
+comparison with all single queries and its verifier. They are computations on the saved networks and records, and they
+do not change any frozen decision (\cref{c7:app:gpt2-verification}). Study~\chapterstudy{3}'s predictions were fixed
+before its networks existed and Study~\chapterstudy{4}'s before any model was run. Both studies, however, were designed
+after the results of the studies before them.

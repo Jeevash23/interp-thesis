@@ -1,0 +1,263 @@
+% Appendix methods for Bridges 007--009, with completed audited tables.
+\section{Prospective confirmation within related wording families (Study \chapterstudy{2})}
+\label{c4:app:newconfirmation}
+
+\paragraph{Scope and sampling.}
+Study \chapterstudy{2} tests predictions developed from Study \chapterstudy{1}. Its entire candidate
+budget is F10/F11, F10/F13, F11/F12 and F12/F13
+(\cref{c4:tab:families}). F10 and F12 retain F6's broad two-sentence structure.
+F11 and F13 retain F7's introductory subordinate clause. The study therefore
+tests related lexical instantiations, not arbitrary syntax. Every matched
+configuration must have equal token length and S2 position. Tokenisation
+can exclude a pair but cannot add a replacement. Increasing family
+identifiers determine wording labels 0 and 1.
+
+The 162 names and 53 context blocks in
+\cref{c4:tab:extension-banks} are absent from prior available prompt manifests
+and disjoint between banks. Names are chosen using tokenisation alone, although
+individual context words may recur. Exact prompt strings are checked against
+the inputs of earlier studies. The deterministic \emph{a}/\emph{an} rule was settled
+during tokenisation-only preparation.
+The generation seed is 2026100407.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Fixed banks for Study \chapterstudy{2} and identical cases inherited by Study \chapterstudy{4}.
+Counts include both roles and mention orders. The final column includes both
+wordings. Configurations share names and context blocks within a bank.}
+\label{c4:tab:extension-banks}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Bank & Names & Triples & Blocks & Per family & Per pair \\
+\midrule
+Calibration & 6 & 2 & 2 & 16 & 32 \\
+Behavioural screen & 12 & 4 & 3 & 48 & 96 \\
+Fitting & 24 & 8 & 8 & 256 & 512 \\
+Selection & 24 & 8 & 8 & 256 & 512 \\
+Independent qualification & 36 & 12 & 12 & 576 & 1,152 \\
+Final test & 60 & 20 & 20 & 1,600 & 3,200 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Every block--triple combination contains both roles, orders and wordings.
+The final bank's $20\times20\times2\times2\times2=3{,}200$ configurations
+provide twenty context blocks and twenty disjoint name triples for crossed
+resampling, not 3,200 independent language samples. Compared with Study \chapterstudy{1}, qualification increases both dimensions from six to twelve and final
+testing from twelve to twenty.
+
+\paragraph{Clean selection and stopping.}
+Screening requires at least 95\% pairwise and 85\% vocabulary top-1 accuracy
+in both orders of each retained family. No aligned eligible pair means
+stopping. The fitting replacement mean equally weights clean configurations
+from retained families, which gives 1,024 rows when all four remain. Each pair's centroids
+and within-cell RMS coordinate scales use its own 512 fitting rows, with a
+0.1-logit scale floor.
+
+With references fixed, fitting and selection must retain the behavioural
+gates and reach respectively 80\% and 90\% clean classification in every
+family--order--reference cell. Eligible pairs are ranked by their worst
+selection-cell rate, then mean rate, then lexicographic identifiers. Exactly
+one is selected, using no corrupted or transferred scientific outcome.
+No eligible pair means stopping without a replacement search.
+
+After selection, calibration checks both directions of full layer-13
+residual-boundary donor replay, requiring nonzero signatures under both
+references and maximum signature/behavioural error below
+$5\times10^{-4}$. Untouched qualification data must satisfy the behavioural
+gates and 80\% classification in every cell, with nondegenerate fitted axes
+and actual clean-pair scaled norms at least $10^{-6}$. Gates use observed
+rates, and uncertainty is reported separately. Failure ends the study without
+final transfer or substitution of another pair. Qualification is frozen
+before final inference. Final clean gates are rechecked, but all declared
+conditions are completed even if a gate or prediction fails. No test-driven
+changes to thresholds, samples, heads or metrics are allowed.
+
+\paragraph{Measurements and inference.}
+The intervention retains GPT-2 Medium, the twelve S2 source heads fixed in the pilot studies
+and all 176 END heads in layers 13--23. Natural donor differences are added
+to live recipient activations, allowing later layers to respond to earlier
+edits. Full signatures cover clean, corrupted, wording and self conditions
+under both references. Behavioural controls follow \cref{c4:sec:design}, including
+the combined order--role donor. Random directions remain matched per head and
+have no measured downstream signatures.
+
+The geometry and discrepancies are defined in
+\cref{c4:eq:geometry,c4:eq:confirmation}. The sixteen primary quantities are four
+recovery means, eight distance margins, two mean absolute axial differences
+and two mean full-signature discrepancies. The respective adjusted criteria
+are recovery above zero, margins below zero, $\mathbb{E}[A]<0.10$ and
+$\mathbb{E}[F]<0.50$. All clean gates and resolvable endpoints are additionally
+required for the full conjunction. Unresolved examples are retained.
+The bounds of 0.10 and 0.50 were chosen with the help of earlier data from Study \chapterstudy{1}.
+They limit equally weighted averages,
+not every cell, configuration or algorithm. Each component is reported.
+
+The bootstrap uses 50,000 crossed draws, seed 2026100407, and Bonferroni tails
+$0.05/(2\times16)$. Blocks and triples are resampled independently with all
+conditions paired. Fitting references, scales, replacement means and heads
+remain fixed. Cellwise discrepancies, alternative distances, control
+contrasts, recovery fractions, movement and injected-vector similarity are
+secondary, with pointwise 95\% intervals. They cannot replace a failed primary
+endpoint. Uncertainty conditions on the selected pair and fitted assay.
+It does not include selection-pipeline variance or arbitrary-language
+variation.
+
+Local hashes and timestamps freeze the primary protocol, inputs and
+implementation before new scientific inference. The supplementary
+secondary-analysis implementation was frozen separately before final-bank
+inference. Full-sequence calibration,
+fresh-engine behavioural and singleton-head signature replays, and independent
+saved-array checks provide computational verification, not new statistical
+replicates.
+
+\input{chapters/ai01/sections/study2-candidates}
+
+\paragraph{Injected-vector reporting.}
+Cosine, separate norms and relative vector difference were specified in the secondary-analysis freeze before final-bank inference. Vectors concatenate the actual projected differences of all twelve source heads. The per-configuration wording-versus-self norm ratio is an additional post hoc descriptive summary of those saved norms. It has no new hypothesis test or confidence interval.
+
+\input{chapters/ai01/sections/extension-tables-007}
+
+\paragraph{Secondary geometry.}
+Movement from the corrupted signature and the three alternative distances were specified in the secondary-analysis freeze before final-bank inference. \Cref{c4:tab:confirmation-secondary-geometry} reports them for wording transfer, with self-transfer progress for comparison.
+
+\input{chapters/ai01/sections/study2-secondary-table}
+
+\section{Exploratory source-coverage comparison (Study \chapterstudy{3})}
+\label{c4:app:coverage-methods}
+
+\paragraph{Eligibility and conditioning.}
+Study \chapterstudy{3} reuses Study \chapterstudy{2}'s selected pair, all 3,200 final cases, checkpoint,
+clean/corrupted and narrow wording-versus-self observations, fitting scales and
+replacement means. Eligibility requires independent and final clean
+qualification and resolvable endpoints, irrespective of whether the primary
+transfer predictions succeeded. Reused inputs, new operators and analysis
+are frozen before new intervention outcomes. This outcome-informed,
+correlated follow-up is not independent replication. Intervals condition on
+the benchmark, fitted assay and decision to investigate source coverage.
+
+\paragraph{Source operators.}
+All edits act at S2 in the same seven layers, 6--12. Narrow coverage uses the
+twelve source heads fixed in the pilot studies. Broad coverage uses all sixteen heads per layer,
+hence 112 heads. No other layer is added. Each has wording and self donors,
+and the assay remains the same 176 END heads under both references.
+
+For projected natural head output $a_{\ell h}(x)$ at S2, clean/corrupted donor
+$x_c,\widetilde{x}_c$ for $c\in\{w,s\}$, and pilot source set $H_\ell$,
+\begin{align}
+ n_{\ell c}&=\sum_{h\in H_\ell}
+       [a_{\ell h}(x_c)-a_{\ell h}(\widetilde{x}_c)],\\
+ b_{\ell c}&=\sum_{h=0}^{15}a_{\ell h}(x_c)
+              -\sum_{h=0}^{15}a_{\ell h}(\widetilde{x}_c),\\
+ m_{\ell c}&=\alpha_{\ell c}b_{\ell c},\qquad
+ \alpha_{\ell c}=\frac{\lVert n_{\ell c}\rVert}{\lVert b_{\ell c}\rVert}.
+\end{align}
+Matched broad coverage $m$ matches the norm of the \emph{summed residual
+vector}, separately for each configuration, layer and donor condition.
+It does not match the sum of individual head norms. Additions act on live
+recipient attention outputs, so later layers respond to earlier edits. Broad
+coverage does not replace the complete donor state.
+
+With $\epsilon=10^{-12}$, a narrow norm at or below $\epsilon$ gives a zero
+matched vector and coefficient. A broad norm at or below $\epsilon$ with a
+larger narrow norm makes the entire affected matched condition non-evaluable.
+Examples remain in diagnostics. No coefficient is clipped and no invalid
+vector is injected. If either donor condition is unavailable, the matched
+contrast is unavailable, without reallocating its error budget.
+
+The actual narrow and broad layer vectors retain float32 subtraction and
+summation. Norms and coefficients use float64 before the matched injection
+is cast to float32. Norm agreement requires absolute tolerance $10^{-6}$
+plus relative tolerance $10^{-5}$. Calibration checks explicit projected-head
+versus efficient layer sums, the original narrow operator, and full-sequence
+versus prefix signatures at tolerance $5\times10^{-4}$. The archived protocol
+specifies reduction order and
+retained vectors, coefficients and validity diagnostics.
+
+\paragraph{Four primary interactions.}
+For coverage $c\in\{\mathrm{narrow},\mathrm{broad},\mathrm{matched}\}$, using
+$S$ from \cref{c4:eq:geometry},
+\begin{equation}
+ \Delta_c=S(E_{c,w})-S(E_{c,s}),\qquad
+ I_{\mathrm{broad}}=\Delta_{\mathrm{broad}}-\Delta_{\mathrm{narrow}},\qquad
+ I_{\mathrm{matched}}=\Delta_{\mathrm{matched}}-\Delta_{\mathrm{narrow}}.
+\end{equation}
+The four means are the broad and matched interactions under both references.
+A positive value indicates a larger wording-versus-self difference towards
+the clean donor, not necessarily an edited signature close to that endpoint.
+The bootstrap uses 50,000 crossed draws, seed 2026100408, and tails
+$0.05/(2\times4)$. $K=4$ remains fixed if matching is non-evaluable.
+The positive criterion requires all four adjusted lower bounds above zero.
+Every contrast and wording--order cell is reported, and cellwise intervals are
+pointwise.
+
+Secondary pointwise summaries cover behaviour, endpoint distances, signed
+and absolute axis differences, full discrepancy and paired changes from
+narrow coverage. Disrupted configurations remain included. A positive matched
+interaction would support an effect beyond total layerwise norm, without
+isolating direction, composition or nonlinear interactions. No invariance
+threshold is specified. Intervals spanning zero are inconclusive, and signed
+averages can conceal heterogeneity. Wording information shared by clean and
+corrupted donor states can cancel even with broad coverage. Thus absence of
+an increase cannot establish recipient-context gating or exclude all
+source-coverage explanations. The completed result is reported below. It covers the sixteen prespecified cell intervals, which are pointwise and secondary (\cref{c4:tab:coverage-cells}), together with behavioural outcomes and endpoint distances.
+Full configuration-level distributions and paired changes remain in the saved Study \chapterstudy{3} analysis.
+
+\input{chapters/ai01/sections/extension-tables-008}
+
+\section{Fixed-pair comparison in GPT-2 Small (Study \chapterstudy{4})}
+\label{c4:app:small-methods}
+
+\paragraph{Fixed cases and assay.}
+Study \chapterstudy{4} fixed the Medium-selected F10/F11 pair without a Small-specific
+search. It inherited exact tokens, names, contexts, roles, orders, corruptions,
+banks and row identifiers from Study \chapterstudy{2}, with local Small tokenisation
+checked against every saved ID. F12 and F13 remain in the manifest but cannot
+replace the pair. Bank sizes are in \cref{c4:tab:extension-banks}. Repeated
+checkpoint measurements do not add independent language samples.
+
+The checkpoint is GPT-2 Small, revision
+\texttt{\footnotesize 607a30d783dfa663caf39e06633721c8d4cfcd7e}, with hashed model\slash tokeniser
+files and original float32 configuration. Its source heads, fixed in earlier work,
+are \headLH{0}{1}, \headLH{3}{0}, \headLH{5}{5} and \headLH{6}{9} (zero-based), without new localisation. The
+specified signature comprises all sixty END heads in layers 7--11, with
+layer-7 boundary replay. Edits otherwise follow the Medium definition.
+Both models are GPT-2, with different source sets and signature dimensions, so
+this design cannot isolate model scale or source coverage as a cause.
+
+\paragraph{Screening stop and unreached stages.}
+Technical calibration compared clean, corrupt and fixed edited signatures
+with full-sequence computation at tolerance $5\times10^{-4}$. Screening then
+required at least 95\% pairwise and 85\% top-1 accuracy in every F10/F11
+family--order cell. F11 failed top-1 screening (\cref{c4:tab:small-gates}), ending
+the study before scientific fitting, qualification or transfer. The following
+later stages were prespecified but not run.
+
+The fitting replacement mean was to use all 1,024 F10--F13 clean fitting
+rows, without screening F12 and F13. Pair-specific centroids, scales and selection
+would use 512 F10/F11 rows per bank. Calibration instead used a temporary
+two-family mean. Fitting/selection required the behavioural gates and
+respectively 80\%/90\% classification in every family--order--reference cell,
+with the 0.1-logit scale floor. ``Selection'' denoted eligibility of the sole
+pair. After layer-7 donor replay, qualification on 1,152 rows required the
+behavioural gates, 80\% classification, nondegenerate axes and actual paired
+norms at least $10^{-6}$. Any failure stopped transfer without substitution.
+If qualified, all 3,200 final cases would be completed despite a final gate
+or prediction failure. Failed final clean qualification would invalidate the
+full conjunction.
+
+\paragraph{Prespecified analysis and provenance.}
+The unreached final analysis retained the sixteen primary quantities and
+0.10/0.50 average bounds, model-specific references, 50,000 crossed draws,
+seed 2026100409 and tails $0.05/(2\times16)$. Generation retained seed
+2026100407. Controls and pointwise secondary analyses followed Study \chapterstudy{2}.
+No pooled independent-model estimate or model-difference test was specified.
+
+Protocol, data, checkpoint and implementation were frozen before Small
+inference. A documented pre-inference amendment corrected only a copied
+secondary-plan seed label to 2026100409. The numerical code already used that
+seed. Original source and freeze manifests remain archived. Verification
+covered the completed calibration/screening branch and both current and
+archived manifests. Fresh-engine final replays were conditional on reaching final inference and were not run.
+
+\input{chapters/ai01/sections/extension-tables-009}

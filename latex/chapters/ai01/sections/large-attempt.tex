@@ -1,0 +1,54 @@
+\section{GPT-2 Large attempt on rented GPUs (Study \chapterstudy{7})}
+\label{c4:app:large-attempt}
+
+\paragraph{Design and freezes.}
+Study \chapterstudy{7} asked whether Studies \chapterstudy{2} and \chapterstudy{6} hold in a second checkpoint, GPT-2 Large (36 layers of 20 heads). Its protocol and predictions were written, approved by the author and hashed before any GPT-2 Large inference on task prompts. The code, banks, bootstrap indices and inherited inputs were frozen before calibration, and each stage was frozen before the next (\cref{c4:tab:extension-freezes}).
+
+The design repeats Study \chapterstudy{2}'s pipeline with Study \chapterstudy{2}'s gates. It has these stages.
+\begin{itemize}
+  \item A behavioural screen of the four families F10--F13, with the four candidate pairs.
+  \item Twelve source heads chosen on development data.
+  \item A fit-mean bank and references from a fitting bank.
+  \item Pair selection, independent qualification and a final test.
+\end{itemize}
+The final test would have added Study \chapterstudy{6}'s positive controls.
+
+The layer boundary is 19, close to Medium's proportion (layer 13 of 24 corresponds to 19.5 of 36), so the signature covers the 340 heads in layers 19--35 at END. Source heads are taken from layers 0--18. They are the twelve heads with the largest positive mean recovery when each head's own clean-minus-corrupted output is added alone at S2. Their joint self transfer must recover at least a quarter of the clean logit gap.
+
+The banks were built by tokenisation alone. Names never seen by GPT-2 Large in an earlier study were used, and the 60 final-test names occur in no earlier study. Each location/object pair is unused as a pair.
+
+\paragraph{Hardware.}
+All GPU work ran on a rented NVIDIA L4 GPU and the CPU cross-check in a CPU container, both from the same provider (Modal). Both were built from the project's locked environment, with Python 3.12, torch 2.13.0 with CUDA 13.0, transformers 5.16.1 and transformer-lens 3.8.0. The weights were downloaded at the recorded revision and checked against their SHA-256.
+
+Before the study, a smoke test on a rented T4 reproduced Study \chapterstudy{6}'s eight fixed held-out GPT-2 Medium configurations in all nine conditions within $2.5\times10^{-5}$ logits. The whole pipeline was also run end to end on GPT-2 Medium, using Study \chapterstudy{7}'s calibration bank. That run exposed three code faults, which were corrected before the input freeze, and its selection rules recovered ten of the original twelve Medium source heads and two of Study \chapterstudy{6}'s three held heads.
+
+\paragraph{Calibration.}
+On GPT-2 Large, the checks of Study \chapterstudy{6} all passed.
+\begin{itemize}
+  \item Causal-prefix and full-sequence signatures agreed within $3.4\times10^{-5}$ logits for every condition type.
+  \item Held heads equalled the bank exactly.
+  \item The full layer-19 replay reproduced the donor within $7.2\times10^{-7}$.
+  \item Self transfer at zero dose reproduced the corrupted run exactly.
+  \item The frozen-scale attribution of the final residual matched the logit gap within $1.6\times10^{-5}$.
+  \item The summed head outputs matched each layer's attention output within $2.0\times10^{-7}$ logits.
+  \item GPU and CPU signatures agreed within $4.8\times10^{-5}$.
+\end{itemize}
+
+\paragraph{Screen, sources and selection.}
+In the screen, every family reached 100\% pairwise accuracy. F11 and F12 failed on top-1 accuracy (\cref{c4:tab:large-screen}), the criterion on which F11 also failed in GPT-2 Small, so F10/F13 was the only eligible pair.
+
+The source scan of 380 heads selected \headLH{12}{13}, \headLH{15}{4}, \headLH{8}{14}, \headLH{16}{0}, \headLH{0}{14}, \headLH{17}{5}, \headLH{13}{6}, \headLH{8}{1}, \headLH{7}{5}, \headLH{15}{6}, \headLH{16}{5} and \headLH{17}{16}. Their joint self transfer recovered 1.974 of 5.822 logits (33.9\%), with 93.4\% pairwise accuracy, which passes the source gate.
+
+F10/F13 then failed selection on two counts (\cref{c4:tab:large-selection}).
+\begin{itemize}
+  \item F13's top-1 accuracy on the selection bank was 84.4\% in both orders, below 85\%.
+  \item The F10, order~0 selection classification was 86.7\% and 88.3\%, below 90\%.
+\end{itemize}
+The frozen rule ended the study there, without qualification, positive-control development or final transfer. No pair was substituted.
+
+\paragraph{Records and cost.}
+The stage records, freezes and runner records with chunk hashes are in the project archive. The larger arrays (calibration signatures, natural runs and the fit and selection signatures) remain on the provider's storage. Twenty files listed in the stage freezes are held only there.
+
+The study run cost \$0.30 of GPU, CPU and memory time, the code tests \$0.48 and the smoke test \$0.10, by the provider's billing report.
+
+\input{chapters/ai01/sections/large-attempt-tables}

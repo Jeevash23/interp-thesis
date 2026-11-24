@@ -1,0 +1,138 @@
+% What activation patching shows: tests of causal interventions in neural networks. Thesis source.
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\documentclass[11pt,a4paper,oneside]{report}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+% Times and Helvetica, the fonts the tables and figures were set in.
+\usepackage{mathptmx}
+\usepackage[scaled=0.92]{helvet}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,bm}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,multirow,array,makecell,longtable}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
+\usepackage{subcaption}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,decorations.pathreplacing}
+\usepackage[section]{placeins}
+\usepackage{needspace}
+\usepackage{tocloft}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xurl}
+\usepackage[hidelinks,pdftitle={What activation patching shows},pdfauthor={},pdfcreator={},pdfproducer={}]{hyperref}
+\usepackage[nameinlink,capitalise]{cleveref}
+\crefname{appendix}{Appendix}{Appendices}
+\crefname{subappendix}{Appendix}{Appendices}
+\crefname{subsubappendix}{Appendix}{Appendices}
+
+\setlist{itemsep=2pt,topsep=4pt,parsep=0pt}
+% A little extra stretch for lines of unbreakable intervals.
+\setlength{\emergencystretch}{3em}
+\renewcommand{\arraystretch}{1.12}
+% Let floats share pages with text more readily, so that fewer pages are left part-empty.
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.8}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{5}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+% A ragged-right column a third of the line wide, for the links in the table of "About this thesis".
+\newcolumntype{L}{>{\raggedright\arraybackslash}p{0.33\linewidth}}
+\setlength{\cftbeforepartskip}{1.2em}
+\setlength{\cftbeforechapskip}{0.55em}
+% The contents list chapters and sections only, to keep them short.
+\setcounter{tocdepth}{1}
+
+% Head labels are written layer.head, both counted from zero.
+\newcommand{\head}[2]{#1.#2}
+% A part page with its opening paragraph under the title: \thesispart{<title>}{<paragraph>}.
+\makeatletter
+\newcommand*{\thesis@opening}{}
+\newcommand{\thesispart}[2]{\long\def\thesis@opening{#2}\part{#1}}
+\renewcommand{\@endpart}{%
+  \ifx\thesis@opening\@empty\else
+    \vskip 3em
+    \begin{center}\begin{minipage}{0.82\textwidth}\normalfont\normalsize\thesis@opening\end{minipage}\end{center}%
+    \global\let\thesis@opening\@empty
+  \fi
+  \vfil\newpage
+  \if@tempswa\twocolumn\fi}
+\makeatother
+
+% Each study chapter's wrapper chapters/NN-<id>.tex loads that chapter's own macros inside a group, so
+% that macro names cannot clash between chapters.
+\newenvironment{chapterabstract}{\begin{quote}\small\noindent\textbf{In brief.}\enspace\ignorespaces}{\end{quote}}
+% The note at the start of a study chapter on how its terms map to Chapter 2's.
+\newenvironment{chapternote}{\par\noindent\small\textbf{Terms in this chapter.}\enspace\ignorespaces}{\par\normalsize\medskip}
+% A chapter's "Study k" prints as Study c.k, and head labels print as layer.head.
+\newcommand{\chapterstudy}[1]{\thechapter.#1}
+\newcommand{\headLH}[2]{\head{#1}{#2}}
+\newcommand{\headpar}[2]{\head{#1}{#2}}
+% Chapter 9 refers to the studies of Chapter 8.
+\newcommand{\companionchapter}[1]{(Chapter~\ref{ch:ai0609})}
+% A chapter's appendices, at its end, numbered 3.A, 3.B, ... and called "Appendix" by \cref.
+\newcommand{\chapterappendix}{%
+  \setcounter{section}{0}%
+  \renewcommand{\thesection}{\thechapter.\Alph{section}}%
+  \renewcommand{\theHsection}{\thechapter.appendix.\Alph{section}}%
+  \crefalias{section}{appendix}%
+  \crefalias{subsection}{subappendix}%
+  \crefalias{subsubsection}{subsubappendix}}
+
+\title{What activation patching shows:\\ tests of causal interventions in neural networks}
+\author{Richard Jeevash\\[2pt]
+\small Independent researcher\\
+\small \href{mailto:jeevash@richardjeevash.com}{jeevash@richardjeevash.com}\quad
+ORCID \href{https://orcid.org/0009-0005-7812-0939}{0009-0005-7812-0939}}
+\date{November 2026}
+
+\begin{document}
+\pagenumbering{roman}
+\hypersetup{pageanchor=false}
+\maketitle
+\hypersetup{pageanchor=true}
+\input{chapters/00-draft-note}
+\clearpage
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+
+\input{chapters/01-introduction}
+\input{chapters/02-background}
+
+\input{chapters/part1}
+\input{chapters/03-ai03}
+
+\input{chapters/part2}
+\input{chapters/04-ai01}
+\input{chapters/05-ai08}
+\input{chapters/06-ai0204}
+
+\input{chapters/part3}
+\input{chapters/07-ai0510}
+
+\input{chapters/part4}
+\input{chapters/08-ai0609}
+\input{chapters/09-ai11}
+
+\input{chapters/10-lessons}
+
+\input{chapters/ai-use}
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{\bibname}
+\begingroup
+\raggedright
+\bibliographystyle{plainnat}
+\bibliography{references}
+\endgroup
+
+\end{document}

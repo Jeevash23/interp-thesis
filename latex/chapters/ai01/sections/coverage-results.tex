@@ -1,0 +1,19 @@
+\subsection{Study \chapterstudy{3} tests the source-bottleneck explanation}
+\label{c4:sec:coverage-results}
+
+Two readings of the wording-versus-self similarity compete. Downstream heads may read the S2 information in the recipient's own context, or the twelve source heads may be a bottleneck that omits donor-wording information. Study \chapterstudy{3} tests the second by widening source coverage. It reuses the 3,200 Study \chapterstudy{2} cases and fitted references, expanding from twelve to all 112 heads in the same seven S2 layers. A second broad edit matches each layer's summed injection norm to its narrow counterpart, separately for wording and self transfer. Every layer could be matched. This exploratory test was designed during Study \chapterstudy{2}'s final run and frozen once Study \chapterstudy{2}'s results were complete (Appendix~\ref{c4:app:coverage-methods}).
+
+For coverage $c$, let $\Delta_c=S(E_{c,w})-S(E_{c,s})$. The interaction $I_c=\Delta_c-\Delta_{\rm narrow}$ asks whether wider sources push the wording-versus-self difference further towards the donor. The four primary means cover broad and norm-matched broad edits under both references, with their own four-quantity adjustment. An increase would support a contribution of source coverage to the differential.
+
+At natural strength, broad coverage increases the differential under both references. The increase is $0.0155\ci{0.0092}{\allowbreak 0.0226}$ under zero replacement and $0.0175\ci{0.0091}{0.0274}$ under mean replacement. After norm matching it becomes $0.0069\ci{0.0015}{0.0130}$ and $0.0057\ci{-0.0008}{0.0128}$. The interval under mean replacement spans zero, so the criterion of four positive contrasts is \emph{not met} (\cref{c4:fig:coverage,c4:tab:coverage-primary}).
+
+At natural strength all eight cell intervals are positive at the pointwise 95\% level. After norm matching only F10, order~1 is positive under both references, and the other six intervals span zero. These are secondary, pointwise conclusions. Under zero and mean replacement, the mean full discrepancy $F$ is 0.242 and 0.263 for broad edits and 0.204 and 0.220 for matched broad edits. Narrow edits give 0.159 and 0.174 (\cref{c4:tab:coverage-discrepancy}).
+
+Broad wording transfer recovers $2.439\ci{2.149}{2.745}$ logits and reaches 92.4\% top-1 accuracy, against 2.332 logits and 90.7\% for narrow transfer. Matched broad transfer recovers $1.873\ci{1.607}{2.155}$ logits and reaches 87.7\%. Norm matching is therefore a substantially different intervention. Its layerwise scaling ranges from 0.027 to 1.365, and repair drops by $0.458\ci{0.393}{0.522}$ logits relative to the narrow edit. These intervals are pointwise 95\%. In all new conditions the pooled distance to the clean recipient stays smaller than the pooled distance to the clean donor, so the pooled margins favour the recipient (\cref{c4:tab:coverage-endpoints} gives both distances). \Cref{c4:tab:coverage-behavior} gives the behaviour. The result shows that the differential is sensitive to source coverage, with mixed evidence after norm matching. Whether the recipient's context causes the remaining similarity is left open.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{chapters/ai01/figures/source-coverage-interactions.pdf}
+\caption{Study \chapterstudy{3} coverage interactions. Each estimate is the wording-minus-self donor-axis difference at broad minus narrow coverage. Filled pooled estimates use four-quantity adjusted intervals. Open cell estimates use pointwise 95\% intervals. (a) Broad edits at natural strength. (b) Broad directions with each layer's summed injection norm matched to the narrow edit. The pooled interval for matched edits under mean replacement spans zero.}
+\label{c4:fig:coverage}
+\end{figure}

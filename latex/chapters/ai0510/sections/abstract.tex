@@ -1,0 +1,18 @@
+We asked when a joint test can reject an alignment that every single test accepts. A single test edits one variable,
+and a joint test edits two at once. For alignments that map two variables to orthogonal subspaces at one site, we
+proved that a joint interchange edit equals one single edit applied to the result of the other. A joint test can then
+reject such an alignment only if both variables' single edits miss the natural states they simulate by enough to push
+the output's margin below zero. In small networks this was rare. In transformers compiled with Tracr no alignment could
+fail only jointly. In small trained transformers and MLPs, \TrnPerfectJointFailWord{} of the \TrnPerfect{} alignments
+that pass every single test fail a joint test, and a first-order margin rule that needs only single queries picks out
+all but one of them (post hoc). At equal budgets in those networks, joint tests detected fewer failing alignments than
+single tests drawn from the queries in which the swapped variable changes (\TrnContrastOneTwenty{} at 120 model
+calls). With the variables at different sites they did slightly better (\MsContrast). We then ran the tests in GPT-2
+Small and GPT-2 Medium on indirect-object identification, under a protocol whose predictions were hashed before any
+model was run. The prediction carried over from the small networks failed. Joint tests detected far more failing
+alignments than those single tests (\ContrastS{} and \ContrastM{} at 120 calls). The position subspace found by
+distributed alignment search also carries the names. Single queries whose donor keeps the recipient's position reveal
+this, and every joint query exposes it. Against single tests that also draw those queries, the advantage of joint
+tests shrank to \ContrastAllS{} and \ContrastAllM. That comparison was added after the development results were
+seen. The \PerfectWordM{} GPT-2 Medium alignments that passed every single query all failed jointly, and the margin
+rule flagged all of them.

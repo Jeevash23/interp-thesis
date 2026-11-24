@@ -1,0 +1,174 @@
+%======================================================================
+\section{Sentences, names and places}
+\label{c5:app:prompts}
+
+\begin{table}[H]
+\centering\small
+\caption{The four wordings. A and B are the two names introduced. S is the repeated subject, which is one of A and B. The sentence ends before the intended answer. In order~0 the intended answer is A, and in order~1 it is B. Every source uses F10 with the place ``atrium'' and the object ``parcel''.}
+\label{c5:tab:templates}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{5.6cm}Y@{}}
+\toprule
+Wording & Used in & Sentence \\
+\midrule
+F10 & Studies \chapterstudy{1}--\chapterstudy{3} (development), Studies \chapterstudy{1}--\chapterstudy{2} (confirmation), all sources & In the \{place\}, A and B talked. S handed a \{object\} to \\
+F11 & Studies \chapterstudy{1}--\chapterstudy{3} (development), Studies \chapterstudy{1}--\chapterstudy{2} (confirmation) & While A and B stood in the \{place\}, S passed a \{object\} to \\
+F14 & Study \chapterstudy{3} (confirmation) & After A and B arrived at the \{place\}, S gave a \{object\} to \\
+F15 & Study \chapterstudy{3} (confirmation) & Earlier, A met B at the \{place\}. Then S gave a \{object\} to \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Each name triple supplies the two names introduced and a third name. Each triple is used in two role assignments, which differ in which of its first two names is the answer. Each recipient appears in both orders. In Studies~\chapterstudy{1} and~\chapterstudy{2} it also appears in both wordings F10 and F11. The \emph{third-name} corruption replaces the repeated subject S with the third name. The \emph{reversed-role} corruption of Study~\chapterstudy{3} replaces it with the intended answer, so that the original subject becomes correct. All names are single tokens, and the article before the object is ``a'' or ``an'' as the object requires.
+
+\paragraph{Study \chapterstudy{1}.} The development set crosses four triples with four places. The triples are (Alice, Bob, Carol), (David, Emma, Frank), (Grace, Henry, Isaac) and (Julia, Kevin, Laura). The places are garden and card, office and folder, station and book, and museum and ticket. The pilot holdout crosses four triples, (Maya, Noah, Olivia), (Peter, Quinn, Rose), (Sara, Thomas, Nina) and (Victor, Wendy, Xavier), with library and note, market and basket, school and pencil, and hotel and letter. Nina replaced a name that the tokeniser splits into two tokens, before any measurement. The confirmation set uses twelve triples from 36 common first names, drawn with a fixed seed and disjoint from the pilot names. They are crossed with twelve places (bakery and ribbon, balcony and coin, cafeteria and envelope, cinema and key, courtyard and map, depot and bottle, factory and photograph, garage and package, harbor and bracelet, laboratory and painting, lobby and scarf, workshop and box). These names are new to this chapter's studies. They are not new to Chapter~\ref{ch:ai01}, whose pilot work fixed the twelve source heads. The study's qualification record lists 32 of the 36 as names in the prompts of Chapter~\ref{ch:ai01}. Its input audit searches every string of the same files for the whole word and finds 33. It adds Michelle, which occurs there outside the name fields. Generalisation of Study~\chapterstudy{1}'s results to names the twelve heads were never chosen on rests on Studies~\chapterstudy{2} and~\chapterstudy{3}.
+
+\paragraph{Study \chapterstudy{2}.} Development reuses Study~\chapterstudy{1}'s development recipients, with the pilot-holdout triples as foreign sources. The confirmation set has eight name units. Each is a recipient triple and a disjoint foreign triple (\TwoNewNames{} new names). They are crossed with eight places (airport and camera, apartment and wallet, auditorium and umbrella, cabin and watch, church and newspaper, farm and bowl, hospital and notebook, restaurant and suitcase). The random control heads were (14.13, 15.11, 16.3, 17.8, 19.3) and (14.15, 15.10, 16.5, 17.2, 19.0).
+
+\paragraph{Study \chapterstudy{3}.} Development reuses Study~\chapterstudy{2}'s development recipients under both corruptions (\ThreeDevRecipients{} cases). The screen used \ThreeScreenCases{} of them. The confirmation set crosses eight new triples (\ThreeNewNames{} names) with eight places (stadium and helmet, theater and guitar, beach and towel, kitchen and spoon, bedroom and hat, gallery and brush, warehouse and plate, classroom and pen), the two new wordings F14 and F15, both orders, both roles and both corruptions. Every confirmation set was chosen by rules that use tokenisation only, and is disjoint from the earlier sets of this project. No separation from the model's training data is implied.
+
+%======================================================================
+\section{Signal normalisation and the size of the order contrast}
+\label{c5:app:normalization}
+
+Study~\chapterstudy{1} added the raw cached vectors, so its matched and opposite sources differ in per-head norm as well as in order. Studies~\chapterstudy{2} and~\chapterstudy{3} rescaled every source vector of a name-role unit (in Study~\chapterstudy{3}, a name-role-corruption unit) head by head to the norm of the same head's vector in the unit's canonical source, the order-0 source with the recipient's own names. Matched and opposite signals, and same-name and foreign-name signals, then have equal per-head norms and differ only in direction. The reference norm is fixed per unit and does not depend on the recipient or the outcome. Study~\chapterstudy{2} also applied the raw vectors. The order contrast was $D=\TwoDRaw$ with raw and \TwoD{} with rescaled same-name signals, so the rescaling changes $D$ by a few percent and the order effect is present without it.
+
+The order contrast itself differs between data sets, from \TwoD{} logits in Study~\chapterstudy{2}'s confirmation set to \ThreeTNFD{} in Study~\chapterstudy{3}'s (third-name corruption, strength~1). \Cref{c5:tab:wording} splits $D$ by wording (post hoc). The contrast is largest in F10, the wording of the source sentences, and smaller in F11 and in the two new wordings. On the development data the two studies used identical inputs and obtained identical contrasts (\WordDevTen{} in F10 and \WordDevEleven{} in F11). The lower contrast of Study~\chapterstudy{3}'s confirmation set therefore comes from its new wordings and names. The method is the same. Every removal and recreation fraction in this chapter is a fraction of its own study's $D$. Fractions are therefore comparable within a study, and absolute contrasts are comparable only for the same wording.
+
+\begin{table}[H]
+\centering\small
+\caption{Order contrast $D$ (logits, strength 1) by wording, with 95\% crossed-bootstrap intervals (post hoc).}
+\label{c5:tab:wording}
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+Data set & Corruption & F10 & F11 & F14 & F15 & All \\
+\midrule
+\tablerows{chapters/ai08/generated/table-wording.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+%======================================================================
+\section{Statistics}
+\label{c5:app:statistics}
+
+\paragraph{Study \chapterstudy{1}.} The normalised error of a model is the summed squared prediction error over all predicted responses divided by their summed squared norm. The improvement is the gain model's normalised error minus the directional model's. The relative improvement divides it by the gain model's error. Intervals resample the confirmation set's twelve name units and twelve places independently with replacement (20,000 draws, seed 2026100809) and recompute the ratio of sums over the resampled grid of name-unit-by-place cells. The order split of the behavioural effect (\cref{c5:sec:study1}) averages, for each recipient, its margin changes under the matched or the opposite source at the positive strengths and uses the same resampling (post hoc).
+
+\paragraph{Studies \chapterstudy{2} and \chapterstudy{3}.} Each statistic is first averaged within each cell of name unit by place. A bootstrap draw resamples name units and places independently and averages the resampled grid of cell means (20,000 draws, seeds 2026100814 and 2026100823). Every condition of a recipient stays with it, so all comparisons are paired. Ratios divide aggregate means. A draw whose denominator was at most 0.25 logits would have been counted as invalid. Every draw of every primary ratio exceeded this floor. Primary families use Bonferroni-adjusted percentile intervals. They are 98.33\% for the three primary ratios of Study~\chapterstudy{2} and 99.6875\% for the sixteen primary quantities of Study~\chapterstudy{3} (four quantities in each of four settings). Other intervals are descriptive 95\% percentile intervals.
+
+\paragraph{Post hoc intervals.} Intervals marked post hoc were computed after the studies ended, from saved outputs, with each study's own scheme, draw count and seed. Before computing any new interval, the script reproduces the saved intervals of the corresponding study exactly. The trace analysis of \cref{c5:sec:study3} reports pooled projections without intervals, because it rests on eight recipients per corruption.
+
+%======================================================================
+\section{Freeze timeline}
+\label{c5:app:freezes}
+
+Before each stage, the study code wrote a freeze record listing the SHA-256 hashes of the files that governed it and the time in UTC (\cref{c5:tab:freezes}). Each study's verifier recomputes these hashes. The records show the order in which files were fixed and that they did not change afterwards. They are local files, written minutes apart by the same code that ran the measurements, and are not public preregistrations. Study~\chapterstudy{1}'s confirmation plan records that it was declared before the development measurements were inspected. Study~\chapterstudy{2}'s plan was written after Study~\chapterstudy{1} had ended and states that it tests Study~\chapterstudy{1}'s order split. Study~\chapterstudy{3}'s plan was written after Study~\chapterstudy{2} had ended and targets the part of the order contrast that Study~\chapterstudy{2} left unexplained.
+
+\begin{table}[H]
+\centering\small
+\caption{Freeze records, 8 October 2026 (UTC), with the number of hashed files.}
+\label{c5:tab:freezes}
+\begin{tabular}{@{}llp{9.2cm}r@{}}
+\toprule
+Study & Time & Contents & Files \\
+\midrule
+\tablerows{chapters/ai08/generated/table-freezes.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+%======================================================================
+\section{Prespecified criteria}
+\label{c5:app:gates}
+
+\Cref{c5:tab:gates} lists every prespecified criterion of the three studies and its outcome.
+
+\begin{table}[tbp]
+\centering\small
+\caption{Prespecified criteria and their outcomes. Study~\chapterstudy{1} applied its criteria to the pilot holdout and to the confirmation set. Studies~\chapterstudy{2} and~\chapterstudy{3} applied theirs to the confirmation set.}
+\label{c5:tab:gates}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Study & Criterion & Pilot holdout & Confirmation \\
+\midrule
+\tablerows{chapters/ai08/generated/table-gates.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+%======================================================================
+\section{Development and confirmation}
+\label{c5:app:devconf}
+
+\Cref{c5:tab:devconf} sets the development estimates beside the confirmation estimates of the same quantities.
+
+\begin{table}[tbp]
+\centering\small
+\caption{Point estimates on development and confirmation data. $^a$Study~\chapterstudy{1}'s development column is the pilot holdout, the first test of the model fitted on development data.}
+\label{c5:tab:devconf}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Study & Quantity & Development & Confirmation \\
+\midrule
+\tablerows{chapters/ai08/generated/table-devconf.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+%======================================================================
+\makeatletter\let\keepFB\@fb@secFB\let\@fb@secFB\relax\makeatother
+\section{All factorial conditions of Study \chapterstudy{3}}\label{c5:auto:G}
+\makeatletter\let\@fb@secFB\keepFB\makeatother
+\label{c5:app:factorial}
+
+\Cref{c5:tab:factorial} lists every prespecified clamp and transplant subset in the third-name setting at full strength. The attention-only subset Q+A, one of these conditions, removed \ThreeTNFQARem\%~\ThreeTNFQARemCI{} and recreated \ThreeTNFQARec\%~\ThreeTNFQARecCI{}. The protocol made the joint set Q+A+M its primary quantity, and we report Q+A as one factorial condition among the others.
+
+\begin{table}[tbp]
+\centering\small
+\caption{Study \chapterstudy{3}, third-name corruption at strength 1. Percent of $D$ removed by each clamp and recreated by each transplant, with 95\% intervals. Q is the five queries, A is heads 15.4 and 12.3, and M is MLP block 14. The control heads are 15.6 and 12.0, and the control MLP is block 9.}
+\label{c5:tab:factorial}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Subset & Removal (\%) & Recreation (\%) \\
+\midrule
+\tablerows{chapters/ai08/generated/table-factorial.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+%======================================================================
+\section{Development screen}
+\label{c5:app:screen}
+
+The screen held the five queries at their unedited values and then also clamped one candidate at a time at the final position (\ThreeScreenCases{} development cases in wording F10, both orders and both roles, third-name corruption, strength 1). \Cref{c5:tab:screen} ranks all \ThreeCandidates{} candidates by the additional removal, in percent of the screen's order contrast ($D=\ThreeScreenD$, of which the queries alone removed \ThreeScreenQRem\%). The rule selected the top two heads and the top MLP block.
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}rlr@{\hspace{1.4em}}rlr@{\hspace{1.4em}}rlr@{}}
+\caption{All screen candidates, ranked by additional removal (\% of $D$).}\label{c5:tab:screen}\\
+\toprule
+Rank & Component & \% & Rank & Component & \% & Rank & Component & \% \\
+\midrule
+\endfirsthead
+\toprule
+Rank & Component & \% & Rank & Component & \% & Rank & Component & \% \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\tablerows{chapters/ai08/generated/table-screen.tex}
+\end{longtable}
+}
+
+%======================================================================
+\section{Verification and study records}
+\label{c5:app:verification}
+
+Each study folder holds its protocol, inputs, code, raw outputs and analyses, and a manifest with the size and SHA-256 hash of every file (\ManifestFiles{} files and \ManifestGB{}~GB over the three studies). The verifiers check each study's manifest and freeze records, the project's preparation files, the referenced files of the study in Chapter~\ref{ch:ai01}, the model's eight asset files, and the counts and decisions of each study summary. Study~\chapterstudy{3}'s verifier runs Study~\chapterstudy{2}'s, which also checks Study~\chapterstudy{1}'s manifest. Rerunning the saved-output analyses reproduces every analysis file exactly (\OneReplayFiles{} files in Study~\chapterstudy{1}, \TwoReplayFiles{} in Study~\chapterstudy{2}, and both banks of Study~\chapterstudy{3}).
+
+Model replays used the recorded batch layout. Study~\chapterstudy{1}'s replay of \OneBatchExamples{} examples, Study~\chapterstudy{2}'s of \TwoReplayRecords{} condition records from \TwoReplayRecipients{} recipients, and Study~\chapterstudy{3}'s of \ThreeReplayRecords{} condition records from \ThreeReplayPanels{} panels were bitwise identical to the original outputs. A separate replay of Study~\chapterstudy{1} with one example per batch (\OneSingleExamples{} examples) changed no top-1 prediction, but its largest residual-state difference, \OneSingleStateErr{}, exceeded the prespecified tolerance of \OneSingleTolerance{}, and the record keeps this replay marked as failed. The difference arises from the change of batch size, since replays with the original batches were bitwise identical. A sensitivity analysis in the study folder finds that it changes the sampled prediction-error improvement by at most $\OneSensImprovement$. Studies~\chapterstudy{2} and~\chapterstudy{3} therefore ran every example in a fixed batch of eight.
+
+Three interruptions are recorded in the study folders. One launch of Study~\chapterstudy{1}'s development run and one of Study~\chapterstudy{2}'s qualification run stopped at a free-memory check before the model was loaded, and the unchanged runs were then started again. In Study~\chapterstudy{3}, the first export of the development analysis failed to write a NumPy Boolean to JSON. A wrapper that converts NumPy scalars when writing was added and frozen before the confirmation run. The numerical arrays before and after were bitwise identical.
+
+The studies recorded \OneRecords{}, \TwoRecords{} and \ThreeRecords{} condition records, from \OneExamples{}, \TwoExamples{} and \ThreeExamples{} model evaluations including clean baselines, padding and replays. The model was used in inference only.

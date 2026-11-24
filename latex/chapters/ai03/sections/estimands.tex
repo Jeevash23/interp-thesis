@@ -1,0 +1,48 @@
+\section{Two ways to average donors}
+\label{c3:sec:estimands}
+
+The two methods measure different quantities, and we can write both down. Fix a recipient input, an intervention site and an output score. In this chapter the site is one of three things. It can be the residual stream at one layer and token position, an MLP or attention-layer output at one layer and position, or a set of attention-head outputs. The score is the logit of the correct answer minus the logit of the competing answer, always oriented to the recipient's clean answer. Let $f(v)$ be the score when the activation at the site is replaced by $v$ and the rest of the network runs normally. A \emph{bank} $B$ is a set of $n$ donor activations $v_1,\dots,v_n$, and its centroid $\mu_B$ is their average. We define
+\begin{equation}
+M_B = f(\mu_B), \qquad
+R_B = \frac{1}{n}\sum_{j\in B} f(v_j), \qquad
+D_B = M_B - R_B .
+\label{c3:eq:estimands}
+\end{equation}
+$M_B$ is mean ablation, also called centroid patching. It takes one execution with the average activation. $R_B$ is resample ablation averaged exactly over the bank. It takes one execution per donor and then averages the scores. \Cref{c3:fig:estimands} shows the two procedures. We call $D_B$ the \emph{pooling gap}.
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[
+  node distance=4mm and 7mm, font=\small,
+  box/.style={draw, rounded corners=2pt, minimum height=6mm, inner sep=3pt, align=center},
+  arr/.style={-{Stealth[length=2mm]}, thick}]
+  \node[box] (d1) {donor\\ activations};
+  \node[box, right=of d1] (avg) {average\\ $\mu_B$};
+  \node[box, right=of avg] (run) {one patched\\ run};
+  \node[box, right=of run] (m) {score $M_B$};
+  \draw[arr] (d1) -- (avg); \draw[arr] (avg) -- (run); \draw[arr] (run) -- (m);
+  \node[left=2mm of d1, align=right, font=\small\bfseries] {Mean\\ ablation};
+  \node[box, below=9mm of d1] (d2) {donor\\ activations};
+  \node[box, right=of d2] (runs) {$n$ patched\\ runs};
+  \node[box, right=of runs] (scores) {$n$ scores};
+  \node[box, right=of scores] (r) {average $R_B$};
+  \draw[arr] (d2) -- (runs); \draw[arr] (runs) -- (scores); \draw[arr] (scores) -- (r);
+  \node[left=2mm of d2, align=right, font=\small\bfseries] {Resample\\ ablation};
+\end{tikzpicture}
+\caption{The two ways to combine a bank of donors. Mean ablation averages activations before the network runs. Resample ablation averages scores after it runs. They agree when the network is linear along the donor directions or when the donors do not vary.}
+\label{c3:fig:estimands}
+\end{figure}
+
+Neither quantity is the true effect of a component. $R_B$ is the expected effect of replacing the activation with one donor drawn from the bank. $M_B$ is the effect of a single synthetic activation that may not occur for any real input. The two agree when $f$ is linear along the donor directions, or when the bank has zero spread~\citep[cf.][App.~D.2]{li2024optimal}. In general they differ. Suppose $f$ is twice differentiable near $\mu_B$. A second-order Taylor expansion around the centroid then gives
+\begin{equation}
+D_B \approx -\tfrac{1}{2}\,\operatorname{tr}\!\left(H\,\Sigma_B\right), \qquad
+H = \nabla^2 f(\mu_B), \quad
+\Sigma_B = \frac{1}{n}\sum_{j\in B}(v_j-\mu_B)(v_j-\mu_B)^\top .
+\label{c3:eq:quadratic}
+\end{equation}
+This is the Jensen gap. We use it only to derive two predictions.
+\begin{enumerate}
+  \item \textbf{The gap should scale with spread.} We measure spread by the mean squared radius $r^2_B=\operatorname{tr}\Sigma_B$, which is the average squared distance of a donor from the centroid. Suppose the donors are moved uniformly towards or away from their centroid. \Cref{c3:eq:quadratic} then makes $|D_B|$ proportional to $r^2_B$. Banks can also differ in the directions along which their donors vary. Across such banks, proportionality also needs the curvature along those directions, $\operatorname{tr}(H\Sigma_B)/\operatorname{tr}\Sigma_B$, to stay roughly the same. Banks whose donors carry different words at the patched position should have the most spread.
+  \item \textbf{The gap need not shrink with the effect.} The size of the effect is set by how far the donors move the output on average. The gap is set by curvature and spread. So $D_B$ can still be large at a site where the average effect of individual patches is small. Relative to the effect, the bias should therefore be largest at the weak sites that a patching sweep is meant to screen out.
+\end{enumerate}
+The rest of the chapter asks two questions. The first is how donors are combined. \Cref{c3:sec:spread} tests the first prediction and \cref{c3:sec:sweeps} the second. \Cref{c3:sec:heads} repeats the sweep comparison for single attention heads on fresh prompts, and \cref{c3:sec:components} compares components of different size. The second question is what the donors contain. \Cref{c3:sec:circuit} asks how the reference distribution from which donors are drawn changes a circuit evaluation.

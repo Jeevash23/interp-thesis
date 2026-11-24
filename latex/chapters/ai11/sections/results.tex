@@ -1,0 +1,84 @@
+\section{Results}
+\label{c9:sec:results}
+
+\subsection{Overall agreement is at chance level (first measurement)}\label{c9:auto:3.1}
+Taken as a whole, the models agree with the flies about as often as chance would give. Of the \NComparisons{} primary comparisons, the flies' finding was \emph{reduced} in \ExpReduced{} and \emph{unchanged} in \ExpUnchanged. No primary finding was abolished or increased. The models' categories were unchanged in \ModUnchanged, reduced in \ModReduced, increased in \ModIncreased{} and abolished in \ModAbolished. They agreed with the flies in \AgreeN{} comparisons (\AgreePct\%, 95\% interval \AgreeLow\% to \AgreeHigh\%). Cohen's $\kappa$ was \Kappa{} (permutation $p\KappaP$). Given how often each category occurs on each side, this is close to the agreement chance would give.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Agreement between the models' category and the flies' category, by study and by measure, on the first measurement. $\kappa$ is Cohen's kappa and $p$ is the one-sided permutation $p$ for $\kappa$.}
+  \label{c9:tab:sources}
+  \begin{tabular}{lrrrrr}
+    \toprule
+    Comparisons & $n$ & Agree & Rate & $\kappa$ & $p$ \\
+    \midrule
+    \tableinput{chapters/ai11/generated/table-sources.tex}
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The overall figure hides a split by pathway (\cref{c9:tab:sources}). For the two studies of the ON pathway, agreement exceeded chance. It was \AmmerAgree{} of \AmmerN{} for \citet{ammer2015functional} ($\kappa=\AmmerKappa$, $p\AmmerKappaP$) and \StrotherAgree{} of \StrotherN{} for \citet{strother2017emergence} ($\kappa=\StrotherKappa$, $p\StrotherKappaP$). For the study of the OFF pathway it did not, with \SerbeAgree{} of \SerbeN{} for \citet{serbe2016comprehensive} ($\kappa=\SerbeKappa$). Response amplitudes agreed in \AmpAgree{} of \NAmplitude{} comparisons ($\kappa=\AmpKappa$, $p\AmpKappaP$), and direction selectivity agreed in \DsAgree{} of \NDs.
+
+The models miss reductions more often than they invent them. The confusion between the two sides shows this.
+\begin{itemize}
+  \item Both sides were reduced in \ConfBothReduced{} comparisons and both unchanged in \ConfBothUnchanged.
+  \item The flies were reduced and the models unchanged in \ConfRedUnch.
+  \item The flies were unchanged and the models reduced in \ConfUnchRed, increased in \ConfUnchInc{} and abolished in \ConfUnchAbol.
+\end{itemize}
+
+\subsection{Which effects the models reproduce}\label{c9:auto:3.2}
+\Cref{c9:tab:types} groups the comparisons by silenced type and by the pathway of the response. \Cref{c9:app:comparisons} lists every comparison.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \setlength{\tabcolsep}{3pt}
+  \caption{Comparisons grouped by silenced type and pathway of the response, on the first measurement. ``Flies'' and ``models'' give the categories of the findings in each group, with counts where a group is mixed. ``Median'' gives the range over findings of the models' median ratio, which is the amplitude or direction-selectivity index after silencing divided by its intact value.}
+  \label{c9:tab:types}
+  \footnotesize
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrlllr@{}}
+    \toprule
+    Silenced & Response & $n$ & Flies & Models & Median & Agree \\
+    \midrule
+    \tableinput{chapters/ai11/generated/table-types.tex}
+    \bottomrule
+  \end{tabular*}
+\end{table}
+
+\paragraph{Mi1.} Silencing Mi1 reduced the models' T4 responses in all \MiOneOnN{} findings, as in the flies. This held in tangential cells for edges in both directions, and in T4 calcium for edges and gratings. The median ratio across findings was \MiOneOnMed. Between \MiOneOnAbolLow{} and \MiOneOnAbolHigh{} of the \NConfModels{} models abolished the response in each finding, and \MiOneOnShareLow\% to \MiOneOnShareHigh\% of models agreed on \emph{reduced}. In the flies, too, the responses were reduced rather than abolished. Silencing Mi1 also raised the models' dark-edge responses in \MiOneOffInc{} of \MiOneOffN{} findings (median ratios \MiOneOffIncMed). In each of these, \MiOneOffIncModelsLow{} to \MiOneOffIncModelsHigh{} models increased. The flies' dark-edge responses were unchanged.
+
+\paragraph{Tm3.} Silencing Tm3 reduced the models' bright-edge responses in all \TmThreeOnN{} findings (medians \TmThreeOnMed), at both model speeds and in both directions. The flies' responses were reduced in the fast tangential-cell findings and in every T4 calcium finding. They were unchanged in the slow findings and in the null direction~\citep{ammer2015functional}, so the models agreed in \TmThreeOnAgree{} of \TmThreeOnN. Dark-edge responses were unchanged in the models and the flies (\TmThreeOffAgree{} of \TmThreeOffN).
+
+\paragraph{Mi4 and Mi9.} Silencing Mi4 increased the models' T4 responses (medians \MiFourOnMed), whereas the flies' T4 calcium responses were unchanged (\MiFourOnAgree{} of \MiFourOnN). Silencing Mi9 left both unchanged (\MiNineOnAgree{} of \MiNineOnN, medians \MiNineOnMed).
+
+\paragraph{The OFF-pathway inputs.} On the first measurement, silencing Tm1, Tm2, Tm4 or Tm9 left the models' T5 responses unchanged in all \TmOffN{} preferred-minus-null, preferred-direction and null-direction findings (medians \TmOffMed). The flies' tangential-cell OFF responses fell to \SerbeRemainLow\% to \SerbeRemainHigh\% of control. The models agreed in \TmOffAgree{} of these and in \TmGratingAgree{} of the \TmGratingN{} grating findings (for Tm1). Bright-edge responses were unchanged in both (\TmOnAgree{} of \TmOnN). The post hoc measurement check of \cref{c9:sec:later} re-measures the single OFF-pathway blocks.
+
+\paragraph{Direction selectivity.} In the models direction selectivity fell where the flies kept it. In all \NDs{} direction-selectivity findings the flies' selectivity was unaffected. These were tangential-cell OFF responses after silencing Mi1 or Tm3, and T4 after silencing Mi4 or Mi9. In the models selectivity fell in each, and was abolished for Mi4.
+
+\subsection{Secondary scores}\label{c9:auto:3.3}
+\begin{itemize}[label={}]
+  \item \textbf{(a) Order of the OFF-pathway inputs.} The models agree with the flies only that Tm4 matters least. The models' median T5 ratios were \SerbeMedOne{} for Tm1, \SerbeMedTwo{} for Tm2, \SerbeMedFour{} for Tm4 and \SerbeMedNine{} for Tm9. The flies' remaining OFF responses were \SerbeRemOne\%, \SerbeRemTwo\%, \SerbeRemFour\% and \SerbeRemNine\%. The rank correlation was $\rho=\SerbeRho$ ($p=\SerbePermNum/\SerbeOrders$). Of the \NConfModels{} models, \SerbeRhoPositive{} had a positive correlation and \SerbeRhoOne{} a perfect one.
+  \item \textbf{(b) Speed dependence of Tm3.} The models show no speed dependence comparable to the flies'. In the preferred-direction findings, the response after silencing Tm3 was lower at \SpeedFast\degs{} than at \SpeedSlow\degs{} in \TmThreeFastLower{} of \NConfModels{} models (\TmThreeTies{} ties, sign test $p=\TmThreeSignP$), with medians of \TmThreeMedFast{} and \TmThreeMedSlow. The flies' slow responses were spared and their fast responses strongly reduced~\citep{ammer2015functional}. For Mi1, the corresponding figures were \MiOneFastLower{} of \NConfModels{} (\MiOneTies{} ties, $p\MiOneSignP$), with medians of \MiOneMedFast{} and \MiOneMedSlow.
+  \item \textbf{(c) First-order estimate.} On the \FoN{} direction-selectivity findings, the first-order estimate agreed with the flies in \FoAgree{} (the tangential-cell findings) and exact silencing in \FoExactAgree{} (McNemar $p=\FoMcNemarP$).
+  \item \textbf{(d) Connectivity.} The sign of the anatomical drive agreed with the flies in \ConnAgree{} of \ConnN{} response comparisons (\ConnPct\%, $\kappa=\ConnKappa$, $p\ConnKappaP$), against \ConnExactAgree{} (\ConnExactPct\%) for exact silencing. Connectivity alone was right in \ConnOnly{} comparisons and exact silencing alone in \ExactOnly{} (McNemar $p=\ConnMcNemarP$). The baseline is right and wrong in these places.
+    \begin{itemize}
+      \item Connectivity is right where the flies' OFF responses fall, because the drive from Tm cells to T5 is positive.
+      \item It is wrong where a block leaves the other pathway unchanged, because every input studied here reaches both pathways within three synapses.
+    \end{itemize}
+  \item \textbf{(e) Abolished and reduced merged.} Agreement was \DirAgree{} of \NComparisons{} ($\kappa=\DirKappa$, $p\DirKappaP$). This is the same count as before, because no flies' finding and only one model category was \emph{abolished}.
+  \item \textbf{(f) The margin.} With $\delta=\DeltaLow$ and \DeltaHigh, agreement was \DeltaLowAgree{} and \DeltaHighAgree{} of \NComparisons{}.
+  \item \textbf{(g) Half strength.} Partial single blocks (one copy of shibire\textsuperscript{ts}) agreed with half-strength silencing in \PartialAgree{} of \PartialN{} findings. Scoring all primary comparisons at half strength gave \HalfAgree{} of \NComparisons{} (\HalfPct\%, $\kappa=\HalfKappa$).
+  \item \textbf{(h) Behaviour.} Behavioural findings agreed in \BehAgree{} of \BehN{} (\BehPct\%, $\kappa=\BehKappa$).
+  \item \textbf{(i) Single models.} Agreement for individual models had a median of \PerModelMedian{}, with quartiles \PerModelQLow{} and \PerModelQHigh{} and a range of \PerModelMin{} to \PerModelMax. Of the \NConfModels{} models, \PerModelAtLeast{} reached the ensemble's rate.
+\end{itemize}
+
+\subsection{Predictions}\label{c9:auto:3.4}
+The predictions were written and hashed before any analysis of any model (\cref{c9:app:predictions}). Of the \PredMainN{} primary and type-level predictions, \PredMainHold{} held. Of the \PredSecN{} secondary ones, \PredSecHold{} held. Of the \PredExtN{} about the extraction, \PredExtHold{} held, and of the \PredAddN{} added after development, \PredAddHold.
+
+The largest misses were predictions that we based on the development models.
+\begin{itemize}
+  \item \textbf{Mi1.} Silencing Mi1 abolished T4 responses in all four development models, so we predicted abolition rather than the reduction seen across the confirmation set.
+  \item \textbf{Mi9.} Silencing Mi9 had raised T4 responses in the development models~\companionchapter{companion2026firstorder}, but it left them unchanged here.
+  \item \textbf{The OFF-pathway inputs.} Following the published account of the model's T5 circuit~\citep{lappalainen2024connectome}, we expected the models to reduce T5 responses after silencing Tm9 and Tm1. On the first measurement they did not.
+\end{itemize}

@@ -1,0 +1,83 @@
+\section{Models, experiments and matching}
+\label{c9:sec:methods}
+
+\subsection{Models and silencing}\label{c9:auto:2.1}
+The FlyVis ensemble is \NModels{} recurrent network models that share the connectome of the fly's visual system and were trained on the same optic-flow task~\citep{lappalainen2024connectome}. Chapter~\ref{ch:ai0609} silenced each of the 65 cell types of each model. It multiplied the rectified output of all the type's cells by zero (full silencing) or by one half, from motion onset to the end of the measurement window. It saved the responses of the central cell of each of the eight T4 and T5 subtypes to bright and dark edges moving in 12 directions at \SpeedSlow{} and \SpeedFast\degs. Every model quantity of the two stages comes from those saved results, and no model was run for them. The measurement check of \cref{c9:sec:later} ran the models again.
+
+We use three model quantities.
+\begin{itemize}
+  \item \textbf{Response amplitude.} For each subtype, the amplitude is the sum over the 12 directions of the peak rectified voltage to edges of the subtype's preferred contrast, bright for T4 and dark for T5. The amplitude ratio divides the value after silencing by the value before. In a direction-selective cell the preferred direction dominates the sum.
+  \item \textbf{Direction selectivity.} The index is the length of the vector sum of the peaks over directions divided by their sum. We use its ratio after and before silencing for subtypes whose intact index is at least \MinDsi.
+  \item \textbf{First-order estimate.} The derivative of the index with respect to silencing strength, taken in the intact network, estimates the change in direction selectivity~\companionchapter{companion2026firstorder}.
+\end{itemize}
+Four models were used to develop the matching and scoring and are not scored. The other \NConfModels{} are the confirmation set.
+
+\subsection{The experiments}\label{c9:auto:2.2}
+We used three studies. All silenced single cell types with genetic tools and recorded responses to moving edges or gratings, compared with control flies. The tools are Kir2.1 and shibire\textsuperscript{ts}, which silence the cells that carry them. One copy of shibire\textsuperscript{ts} gives a weaker block than two. A driver line is the fly line that puts the tool into one cell type.
+\begin{itemize}
+  \item \citet{ammer2015functional} silenced Mi1 and Tm3 with Kir2.1. They recorded the voltage of horizontal and vertical system (HS and VS) tangential cells, pooled. Edges moved in the preferred and null directions at 12 speeds. One experiment used several edges at a single speed and reported preferred minus null responses.
+  \item \citet{serbe2016comprehensive} silenced Tm1, Tm2, Tm4 and Tm9 with shibire\textsuperscript{ts}. Two copies gave single blocks and one copy gave pairs and partial single blocks. They recorded the same cells. Responses were preferred minus null, averaged over nine speeds, and the remaining OFF response was printed for each type.
+  \item \citet{strother2017emergence} silenced Mi1, Tm3, Mi4 and Mi9 with shibire\textsuperscript{ts}. They imaged calcium, which is a slow, nonlinear readout of voltage, in T4 dendrites during single edges at 90\degs{} and gratings at several speeds.
+\end{itemize}
+Behavioural experiments from all three studies are scored separately.
+
+\paragraph{Extraction.} Two independent sessions of a language-model assistant extracted every relevant result from the source documents alone. They worked under written rules and without access to the models, their results or the predictions. A result's category followed the authors' own test where one was given.
+\begin{itemize}
+  \item \emph{Abolished} means the authors state there is no response, or the printed residual is at most \AbolishedPct\% of control.
+  \item \emph{Reduced} or \emph{increased} means a significant change.
+  \item \emph{Unchanged} means no significant difference.
+\end{itemize}
+Where no test was given, the category followed the authors' statement. Numbers were taken only where printed in the text, never read off figures.
+
+\paragraph{Merging.} The two extractions described the same experiments at different granularity (\RowsA{} and \RowsB{} rows). We therefore expanded both to elementary entries of one speed and one driver line. We then pooled entries into \emph{findings}. A finding holds the entries of one experiment, silenced genotype, stimulus polarity and direction whose speeds fall in the same model-speed bin, defined below. It takes the most common category of its entries.
+
+The extractors agreed on the response category of \UnitsAgree{} of \UnitsMatched{} entries recorded by both (\UnitsAgreePct\%, $\kappa=\UnitsKappa$) and of \FindAgree{} of \FindMatched{} findings ($\kappa=\FindKappa$). The remaining differences were settled against the source text for \NSettled{} findings. Most of them were results that only one extractor wrote down at a given granularity.
+
+The merged table holds \NFindings{} findings, of which \NPrimaryFindings{} are primary. A primary finding has one silenced type, a complete block, and a tangential-cell or T4 readout. Of these, \NUnmatched{} have no model counterpart, because they are T4 responses to dark edges, which the amplitude ratio does not cover. Three groups are left out of the primary score.
+\begin{itemize}
+  \item Paired blocks and joint silencing of T4 and T5, which have no counterpart in the saved model results. The second stage simulated the pairs.
+  \item A contrast series, because the models saw only full-contrast edges.
+  \item Behaviour, which is scored separately.
+\end{itemize}
+The supplementary figures of \citet{strother2017emergence} hold its T4 responses to slower edges (30\degs). They were unavailable for the first stage, and the second stage added them (\cref{c9:sec:stage2}).
+
+\subsection{Matching findings to the models}\label{c9:auto:2.3}
+\paragraph{Readouts.} The models have no tangential cells, so we represent a tangential-cell response by the T4 and T5 subtypes that drive it. HS cells are excited by front-to-back motion through lobula plate layer~1 and inhibited by back-to-front motion through layer~2. VS cells are excited by downward motion through layer~4 and inhibited by upward motion through layer~3~\citep{maisak2013directional,borst2020fly}. The mapping has four rules.
+\begin{itemize}
+  \item Bright edges select T4 and dark edges select T5.
+  \item A preferred-direction response maps to the layer-1 and layer-4 subtypes, a null-direction response to the layer-2 and layer-3 subtypes, and a preferred-minus-null response to all four.
+  \item T4 calcium maps to the four T4 subtypes. This holds for gratings too, which drive T4 through their bright edges.
+  \item Gratings recorded in tangential cells take the mean of the T4 and T5 values.
+\end{itemize}
+The subtypes' amplitude ratios are pooled with weights proportional to their intact responses. The pooled ratio is the summed peaks after silencing divided by the summed peaks before, as a cell summing these inputs would see. This rule replaced a plain mean of ratios during development, before the experimental table existed. Subtypes that barely respond in the intact model gave large ratios that swamped the plain mean, up to a mean of \DevMaxMeanRatio{} in one development model. The two rules put \DevPoolingDiffer{} of \DevPoolingPairs{} development cases in different categories, above the prespecified limit of \DevPoolingLimitPct\%.
+
+\paragraph{Speeds.} Each experimental speed is matched to the nearer model speed on a logarithmic scale. Speeds below \SpeedBoundary\degs{} go to \SpeedSlow\degs{} and faster ones to \SpeedFast\degs. A finding averaged over speeds, or stated for all speeds, takes the mean of the two. In the development models, the categories at the two model speeds matched those at 12.5 and 300\degs{} in the records of the earlier four-model study behind Chapter~\ref{ch:ai0609} in all but \DevSpeedDiffer{} of \DevSpeedTotal{} cases.
+
+\paragraph{Categories.} A ratio $r$ is \emph{abolished} if $r\le\AbolishedCut$, \emph{reduced} if $r<\UnchangedLow$, \emph{unchanged} if $r\le\UnchangedHigh$ and \emph{increased} otherwise. The band of unchanged ratios is the margin. It reaches $\delta=\MarginDelta$ either side of 1, that is \DeltaPct\% of the intact response. Each model is categorised separately. The models' answer for a finding is the category most common across the \NConfModels{} models, with ties broken by the median ratio. We report the share of models in that category beside it. Direction-selectivity findings use the same thresholds on the ratio of the index, and a response abolished by silencing counts as a ratio of 0.
+
+\subsection{Scores and order of work}\label{c9:auto:2.4}
+\paragraph{Primary score.} The primary score is the rate of agreement between the models' category and the flies' category over all primary comparisons, with an exact binomial interval~\citep{clopper1934use}. Alongside it we give Cohen's $\kappa$~\citep{cohen1960coefficient}, which corrects agreement for chance, with a one-sided permutation $p$ from \NPerm{} random reassignments of the models' categories to findings.
+
+\needspace{4\baselineskip}
+\paragraph{Secondary scores.} There are nine secondary scores.
+\begin{itemize}[label={}]
+  \item \textbf{(a)} The rank correlation between the models' T5 ratios and the printed remaining OFF responses for Tm1, Tm2, Tm4 and Tm9, with an exact permutation $p$.
+  \item \textbf{(b)} Whether the models' response after silencing Tm3 is lower at the fast speed than at the slow one, as in the flies, by a sign test over models.
+  \item \textbf{(c)} The first-order estimate against exact silencing on the direction-selectivity findings (McNemar's test~\citep{mcnemar1947note}).
+  \item \textbf{(d)} A connectivity baseline. It takes the sign of the signed, input-normalised drive from the silenced type to the readout, summed over paths of one to \Hops{} synapses. Positive drive predicts \emph{reduced}, negative drive predicts \emph{increased} and no path predicts \emph{unchanged}.
+  \item \textbf{(e)} Agreement with abolished and reduced merged.
+  \item \textbf{(f)} Sensitivity to the margin, with $\delta=\DeltaLow$ and \DeltaHigh{} in place of \MarginDelta.
+  \item \textbf{(g)} Silencing at half strength, the counterpart of partial blocks.
+  \item \textbf{(h)} Behaviour, read as the flies' turning in response to the moving stimuli, with turning mapped like the HS cells.
+  \item \textbf{(i)} Agreement for each model separately.
+\end{itemize}
+
+\paragraph{Order of work.} The steps ran in this order.
+\begin{enumerate}
+  \item The protocol and predictions were hashed at \PredTime{} UTC, before anything was computed on any model.
+  \item The matching and scoring code was developed on the four development models, with an earlier extraction of two of the studies as a stand-in table. Settings could change only by rules written in advance, and none of those rules looked at agreement with the experiments.
+  \item The two extractions were merged.
+  \item The merged table, code and settings were frozen (\FrozenFiles{} files, \FreezeTime{} UTC).
+  \item The confirmation models were scored.
+  \item A separate script, sharing no code with the scorer, recomputed every category and score. All \RecheckComparisons{} comparisons and \RecheckBlocks{} score blocks matched.
+\end{enumerate}

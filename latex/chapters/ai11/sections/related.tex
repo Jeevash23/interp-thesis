@@ -1,0 +1,34 @@
+\section{Related work}
+\label{c9:sec:related}
+
+\citet{lappalainen2024connectome} trained the FlyVis ensemble and showed that its cell types reproduce many measured response properties. During peer review they simulated silencing of Mi1, Tm3, Mi4 and Mi9 by clamping each type's output to zero. They averaged the T4c responses of the models with correct T4c tuning and reported qualitative agreement with \citet{strother2017emergence} for most effects~\citep{lappalainen2024review}. The comparison in this chapter differs from theirs in four ways.
+\begin{itemize}
+  \item It covers both motion pathways and three studies.
+  \item It scores every confirmation model, not one averaged tuning group.
+  \item It fixes the matching rules and predictions before looking.
+  \item The experimental results were extracted twice, blind to the models.
+\end{itemize}
+The two analyses agree on Mi1, Tm3 and Mi9. For Mi4 they differ. Here the models' T4 responses rise, whereas there the T4c response stayed in place. Their responses were standardised, which can hide changes in amplitude.
+
+\citet{ryan2026silencing} tested the same \NModels{} models against 192 published silencing results from 23 studies. These included the three used here and direct recordings from T5~\citep{braun2023disynaptic}. Two blinded language-model coders coded the published outcomes under a protocol fixed in advance. The median prediction of the models agreed with the published outcomes better than chance (quadratic-weighted $\kappa=0.49$) but less well than a baseline computed from synapse counts ($\kappa=0.56$). Its most common error was to predict no change where silencing reduced responses. The two studies were designed independently, and they agree on the main points.
+\begin{itemize}
+  \item The trained dynamics do no better than anatomy.
+  \item On their own readouts, the models miss the effects of silencing the inputs of T5. In that study these include the reductions of T5's own responses after silencing Tm2, Tm4 or Tm9. The post hoc measurement check of \cref{c9:sec:later} qualifies this point.
+  \item The models raise T4 responses after silencing Mi4, where the flies' are unchanged.
+  \item They reproduce the reduction of T4 responses after silencing Tm3 and the lack of effect of Mi9.
+\end{itemize}
+The two studies differ in three ways.
+\begin{itemize}
+  \item \textbf{Readout and silencing.} There, a model's response is the preferred-direction peak of each subtype's central cell, and the silenced types are removed for the whole simulation. Here, on the first measurement, it is the peak summed over the 12 directions, and silencing starts at motion onset. The difference moves several OFF-pathway findings into other categories (\cref{c9:sec:discussion}). The measurement check of \cref{c9:sec:later} adds a third readout, the corrected measurement. This is the evoked response at the preferred direction with silencing held from rest, and on it most of the OFF-pathway misses for Tm1, Tm2 and Tm9 disappear. We did not check whether the broader test's peaks are measured from baseline.
+  \item \textbf{Categories.} The broader test has a separate class for strong reductions, to 40\% of control or less. That class counts the models' response to silencing Mi1 as a miss, because on its readout they lose 90\% to 95\% of the T4 response, where the flies' is only partly reduced. Here the models' median ratios, \MiOneOnMed, fall in \emph{reduced}, the flies' category.
+  \item \textbf{Scope.} This chapter scores fewer findings, \NComparisons{} primary comparisons from three studies, at a finer resolution. It works by stimulus direction and lobula plate layer, scores direction selectivity as well as amplitude, and matches partial blocks, including the pair blocks, with half-strength silencing. Two of the misses reported here need that resolution. They are the sparing of slow and null-direction responses after silencing Tm3, and the loss of direction selectivity.
+\end{itemize}
+
+A model of the whole fly brain built from its connectome predicted neurons that drive feeding and grooming, and several of its predictions were confirmed in flies~\citep{shiu2024drosophila}. Such tests ask whether predicted effects occur. Here the four categories also ask whether the absence of an effect is reproduced, which is where the anatomical baseline fails.
+
+Two other studies test estimates of silencing against the FlyVis models themselves rather than against flies.
+\begin{itemize}
+  \item A first-order estimate selects the cell types with large effects but misjudges their size. The error comes from the nonlinearity of the direction-selectivity readout~\companionchapter{companion2026firstorder}.
+  \item Attribution methods recover the important connections of ten FlyVis models~\citep{dhawan2026flyhack}.
+\end{itemize}
+The present comparison asks the prior question for silencing. It asks whether the models' exact responses to silencing are those of the fly.

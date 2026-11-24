@@ -1,0 +1,194 @@
+\chapter{Background}\label{ch:background}
+
+This chapter introduces the interventions that the later chapters use and the tasks they are applied to. It fixes one vocabulary for the whole thesis, and each later chapter opens with a short note on its own terms. Section~\ref{sec:bg-setting} describes the general setting. Sections~\ref{sec:bg-patching}--\ref{sec:bg-ablation} cover activation patching and the reference values it can use. Section~\ref{sec:bg-abstraction} covers interchange interventions and causal abstraction, and Section~\ref{sec:bg-attribution} covers attribution patching. Section~\ref{sec:bg-ioi} introduces the indirect-object identification task, which Chapters~\ref{ch:ai03}--\ref{ch:ai08} and~\ref{ch:ai0510} share. Section~\ref{sec:bg-other} describes the other tasks and networks.
+
+\section{Interventions on internal states}\label{sec:bg-setting}
+
+An intervention changes one internal state of a network and watches what happens to the output. A trained network turns an input into an output through a sequence of intermediate states. Looking at those states shows what information they hold. But a state can hold information that the network never uses. An intervention asks a different question. If we change a state and let everything else run as before, does the output change? A mechanic who wants to know whether a wire matters does more than measure its voltage. They cut it and see whether the engine still runs. This is the logic of causal mediation analysis applied to neural networks~\citep{vig2020mediation,mueller2026mediator}. It underlies most current work on finding the components behind a behaviour~\citep{meng2022rome,wang2023ioi,geiger2021causal}.
+
+Every chapter of this thesis uses the same ingredients. A \emph{site} is a place in the computation. It can be the residual stream at one layer and token position, the output of one attention head at one position, or the output of an MLP block. It can also be a linear subspace of a state, or the synaptic output of a group of cells over time. Write $a(x)$ for the activation at the site when the network runs on input $x$. An \emph{intervention} sets the site to some value $v$ and lets every later computation respond. The result is the \emph{score} $y(x;\, a \leftarrow v)$, a single number read from the output. In language models the score is usually a logit difference (Section~\ref{sec:bg-ioi}), which measures how much the model prefers one answer to another. In Chapter~\ref{ch:ai0609} the score is a tuning index of a model neuron. In Chapter~\ref{ch:ai0204} the outcome is the complete generated answer, which is compared with the answer an explanation predicts. The \emph{effect} of the intervention is the change it makes, $y(x;\, a \leftarrow v) - y(x)$, where $y(x)$ is the score of the unchanged run. An effect of zero means the edit left the score where it was.
+
+An effect is a measured fact about one intervention on one input. The thesis asks what can be inferred from it. Does the site carry a particular variable? Does the network use that variable in the way an explanation says? Can a cheaper calculation stand in for the intervention? The answers depend on choices that the notation above leaves open. The most important is the value $v$ and how it was obtained. The rest of this chapter describes those choices.
+
+\section{Activation patching by replacement and by difference addition}\label{sec:bg-patching}
+
+\emph{Activation patching} takes the value $v$ from another run of the same network. The run that is changed is the \emph{recipient}, on input $r$. The run that supplies the activation is the \emph{donor}, on input $d$~\citep{zhang2024patching,heimersheim2024patching}. For example, the recipient might be a prompt about Mary and John and the donor the same prompt with other names. Patching uses the donor's state at one site to change the recipient's run and lets the recipient finish. Two operations go by this name in the thesis, and they test different things.
+
+\paragraph{Replacement.} The recipient's activation is overwritten with the donor's,
+\begin{equation}
+a(r) \;\leftarrow\; a(d),
+\label{eq:bg-replace}
+\end{equation}
+and the effect is $y(r;\, a \leftarrow a(d)) - y(r)$. After the write, the site holds a state that the network produced on a real input. The question is whether that state carries what the donor's input would have led the network to do. The chapters replace different things. Chapter~\ref{ch:ai03} replaces residual-stream states, MLP and attention outputs and single-head outputs. Chapter~\ref{ch:ai0204} replaces one whole residual-stream vector at one position and lets the model generate its answer. Chapter~\ref{ch:ai0510} replaces only the part of a state that lies in a subspace (Section~\ref{sec:bg-abstraction}).
+
+\paragraph{Difference addition.} The recipient keeps its own activation, and a difference taken from a pair of donor runs is added to it,
+\begin{equation}
+a(r) \;\leftarrow\; a(r) + \alpha\,\delta, \qquad \delta = a(d) - a(\tilde d),
+\label{eq:bg-add}
+\end{equation}
+where $\tilde d$ is a corrupted version of the donor (Section~\ref{sec:bg-noising}) and $\alpha$ is a strength. In words, we run the donor twice, once as it is and once corrupted, and subtract the two states. The difference points from the corrupted state to the clean one. We then add it, scaled by $\alpha$, to whatever the recipient already holds. Chapter~\ref{ch:ai01} adds the clean-minus-corrupted outputs of twelve attention heads at natural strength, $\alpha = 1$, to a corrupted recipient with different wording. Chapter~\ref{ch:ai08} caches one such difference, scales it by a strength and adds it to many recipients. Adding a fixed difference to change behaviour is also the basis of steering methods~\citep{turner2023steering,todd2024function,panickssery2024caa}.
+
+The two operations agree in one case. Suppose the recipient is a corrupted input $\tilde r$ and the difference comes from its own clean version. Then at a single site $a(\tilde r) + [a(r) - a(\tilde r)] = a(r)$, which is replacement with the clean activation. Chapter~\ref{ch:ai01} calls this condition \emph{self transfer} and uses it as a control. In every other case the two operations differ in three ways.
+\begin{itemize}
+  \item A difference cancels what the two donor runs share. When donor and recipient are worded differently, the added vector carries the effect of the corruption as it appears in the donor's wording. Much of the wording itself drops out (\cref{c4:auto:3.1}). Replacement installs the donor's whole state, wording included.
+  \item When several layers are edited, an added difference meets a recipient state that earlier edits have already changed. Chapter~\ref{ch:ai01} adds each layer's difference to the live activation, after the effects of edits at earlier layers (\cref{c4:auto:3.1,c4:fig:procedure}).
+  \item Addition leaves the recipient's own context in the state, so the same difference can have different effects in different recipients. Chapter~\ref{ch:ai08} is built on this fact. One cached difference raises the logit difference in some recipients and lowers it in others.
+\end{itemize}
+Replacement therefore asks whether a state is enough to carry a computation into a new context. Difference addition asks how a context responds to a fixed push.
+
+\section{Noising and denoising with clean and corrupted inputs}\label{sec:bg-noising}
+
+Most patching experiments use a pair of inputs. The \emph{clean} input $x$ produces the behaviour of interest. The \emph{corrupted} input $\tilde x$ is changed so that it does not, while keeping as much else as possible the same. For example, a clean prompt might lead the model to answer Mary, and the corrupted prompt might change one name so that the sentence no longer points to Mary. Section~\ref{sec:bg-ioi} lists the kinds of corruption used with the IOI task. Following \citet{heimersheim2024patching}, patching between the two can run in two directions.
+\begin{itemize}
+  \item \emph{Denoising} runs the corrupted input and patches in the clean activation, $y(\tilde x;\, a \leftarrow a(x))$. It asks whether the site carries enough to restore the behaviour.
+  \item \emph{Noising} runs the clean input and patches in the corrupted activation, $y(x;\, a \leftarrow a(\tilde x))$. It asks whether the behaviour needs what the site carries.
+\end{itemize}
+Effects in either direction are often normalised by the gap between the clean and corrupted runs, so that a value of one means full restoration or full removal. For denoising this is
+\begin{equation}
+\frac{y(\tilde x;\, a \leftarrow a(x)) - y(\tilde x)}{y(x) - y(\tilde x)} .
+\label{eq:bg-normalised}
+\end{equation}
+Chapter~\ref{ch:ai01} reports the same ratio, of means over prompts, as the \emph{restored fraction} (\cref{c4:auto:3.1}), and Chapter~\ref{ch:ai03} uses ratios of this kind in both directions (\cref{c3:auto:5.1}). The two directions can disagree. A component that has a backup elsewhere in the network can be enough to restore a behaviour without being needed for it. When it is removed, other components compensate~\citep{mcgrath2023hydra,rushing2024selfrepair}.
+
+The same two directions apply to a variable downstream of an earlier intervention. Suppose an edit at an upstream site changes the score, and we want to know whether a later variable carries that change. A \emph{clamp} applies the upstream edit but holds the later variable at the value it takes without the edit. A \emph{transplant} applies no upstream edit and sets the later variable to the value it takes with the edit. In Chapter~\ref{ch:ai08} the share of the upstream effect that a clamp removes is the \emph{removal fraction}. The share that a transplant recreates is the \emph{recreation fraction}. The two fractions come from different interventions and need not add up to the whole (\cref{c5:sec:assay}). A clamp is noising of the later variable inside the edited run, and a transplant is denoising of it inside the unedited run. Chapter~\ref{ch:ai01} uses the same pair for two groups of heads (\cref{c4:app:groups}). Path patching restricts such interventions further, to the paths between named components~\citep{goldowskydill2023path}.
+
+\section{Zero, dataset-mean, bank-centroid and resample references}\label{sec:bg-ablation}
+
+An \emph{ablation} removes what a site carries by setting it to a reference value that does not depend on one particular donor. Four references appear in the thesis.
+\begin{itemize}
+  \item \emph{Zero replacement} sets the site's input-dependent part to zero. In Chapter~\ref{ch:ai01} it sets a head's output to its constant bias contribution (\cref{c4:auto:3.2}).
+  \item \emph{Dataset-mean replacement} sets the site to its average over one fixed reference set of inputs. Every recipient gets the same value. Chapter~\ref{ch:ai01} averages each head's output over a fitting bank of clean prompts (\cref{c4:auto:3.2}).
+  \item \emph{Bank-centroid replacement} sets the site to the centroid, that is the average, of a bank of donor activations chosen for the recipient. This is what Chapter~\ref{ch:ai03} calls mean ablation.
+  \item \emph{Resample ablation} patches each donor of the bank in turn and averages the scores~\citep{chan2022scrubbing}.
+\end{itemize}
+For a bank $B$ of $n$ donors with activations $a(d_1), \dots, a(d_n)$ and centroid $\bar a_B$, the last two are
+\begin{equation}
+y\big(r;\, a \leftarrow \bar a_B\big) \qquad\text{and}\qquad \frac{1}{n}\sum_{j=1}^{n} y\big(r;\, a \leftarrow a(d_j)\big).
+\label{eq:bg-mean-resample}
+\end{equation}
+The first averages activations before the network runs. The second averages scores after it runs. They agree when the score is linear along the directions in which the donors vary, or when the donors do not vary. In general they differ by a Jensen gap. A toy case shows how. Suppose the site is a single number and the score is its square. Two donors give the site the values minus one and plus one. Their centroid is zero, so bank-centroid replacement gives a score of zero. Each donor on its own gives a score of one, so resample ablation gives one. \citet[App.~A]{mcgrath2023hydra} state the distinction. When the downstream computation is linear, the mean is also the best constant replacement~\citep[App.~D.2]{li2024optimal}. Chapter~\ref{ch:ai03} measures when this gap changes the conclusions of a patching analysis.
+
+The choice of reference matters for a second reason. A centroid of donors that carry different words, or a zero vector, is a state that no real input produces. Such states can move the network into regions it never visits, where components respond in ways they would not on natural inputs~\citep{chan2022scrubbing,makelov2024subspace,grant2026divergent}. Ablation effects are also total effects. When a component is removed, later components can partly compensate, so an ablation can understate the component's role~\citep{mcgrath2023hydra,rushing2024selfrepair}. Much apparent compensation follows an affine rule set by the weights~\citep{ahmad2026dose}. Chapter~\ref{ch:ai01} uses single-head ablation effects, under zero and dataset-mean replacement, as a signature of how the answer depends on later heads. Its Study~4.6 measures how well that signature registers a known change of route.
+
+The FlyVis models of Chapters~\ref{ch:ai0609} and~\ref{ch:ai11} are described in Section~\ref{sec:bg-other}. In them the intervention is \emph{silencing} a cell type. Silencing multiplies the rectified output of every cell of the type by $1 - s$. Strength $s = 1$ removes the type's synaptic output, and $s = 0.5$ halves it (\cref{c8:sec:interventions}). Full silencing is therefore zero replacement of a cell type's output. Study~8.2 also uses dataset-mean replacement there, in which each cell sends its own average output (\cref{c8:sec:interventions}).
+
+\section{Interchange interventions, causal abstraction and alignments}\label{sec:bg-abstraction}
+
+Patching becomes a test of an explanation when the explanation says what the patched state carries. Suppose an explanation claims that a site holds the value of some variable of the computation. Now replace the site's state with the state it has on a donor input, in which the variable takes another value. The network should then behave as if the recipient's variable had the donor's value. This is an \emph{interchange intervention}~\citep{geiger2021causal}. Its prediction is the output of a \emph{counterfactual input}, which is the recipient's input with the variable set to its value in the donor. Take the two-step arithmetic of Chapter~\ref{ch:ai0204} as an example. A site that holds the intermediate result should make the recipient finish its own second step on the donor's intermediate (Section~\ref{sec:bg-other}).
+
+\emph{Causal abstraction} makes the claim exact~\citep{beckers2019abstracting,rubenstein2017consistency,geiger2025abstraction}. An explanation is a high-level causal model with variables and mechanisms. An \emph{alignment} maps each high-level variable to a part of the network's state. For instance, a high-level model of adding three numbers might first compute the sum of the first two as a variable and then add the third. An alignment would say which part of the network's state holds that sum. Under an alignment, the high-level model abstracts the network if the two agree on the output under every intervention on the aligned variables. That includes interventions on several variables at once. In practice an explanation is scored by its interchange-intervention accuracy, which is the fraction of interchanges whose output matches the high-level prediction~\citep{geiger2022iit}. Benchmarks usually score one variable at a time~\citep{huang2024ravel,mueller2025mib}.
+
+An alignment can map a variable to neurons, or to a linear subspace of a state. Chapter~\ref{ch:ai0510} uses subspaces given by orthogonal projectors. A projector keeps the part of a vector that lies in its subspace and drops the rest. Writing states as row vectors, a \emph{single} interchange on a variable $A$ with projector $P_A$ replaces only the recipient's component in that subspace,
+\begin{equation}
+a(r) \;\leftarrow\; a(r) + \big(a(d) - a(r)\big) P_A ,
+\label{eq:bg-interchange}
+\end{equation}
+and leaves the rest of the recipient's state alone. A \emph{joint} interchange on two variables $A$ and $B$ takes each component from its own donor, $d$ for $A$ and a second donor $d'$ for $B$ (\cref{c7:sec:setting,c7:eq:single,c7:eq:joint}). Written out, it is
+\begin{equation}
+a(r) \;\leftarrow\; a(r) + \big(a(d) - a(r)\big) P_A + \big(a(d') - a(r)\big) P_B .
+\label{eq:bg-joint}
+\end{equation}
+Distributed alignment search (DAS) learns such subspaces. It trains a rotation of the state so that interchanges in the rotated coordinates match the high-level model~\citep{geiger2024das,wu2023boundless}. Subspace edits have two known pitfalls. First, a single interchange on a subspace can change the output through a direction that the network does not use on natural inputs~\citep{makelov2024subspace}. Second, an edited state that gives the right output need not equal the state that the counterfactual input produces~\citep{grant2026divergent}. Chapter~\ref{ch:ai0510} says that an edit that does produce that state \emph{lands on its target} (\cref{c7:sec:setting}). It shows that for orthogonal subspaces at one site a joint test can reject what single tests accept only where the single edits of both variables miss their targets. Its Study~7.4 makes the same comparison in GPT-2 Small and GPT-2 Medium on the IOI task.
+
+\section{Attribution patching as a first-order estimate}\label{sec:bg-attribution}
+
+Exact patching costs one forward run per intervention, so a sweep over every layer, position and head of a large model is expensive. \emph{Attribution patching} replaces each run with a linear estimate~\citep{nanda2023attribution,syed2024attribution,kramar2024atp}.
+\begin{equation}
+y\big(r;\, a \leftarrow v\big) - y(r) \;\approx\; \nabla_{a}\, y(r) \cdot \big(v - a(r)\big).
+\label{eq:bg-attribution}
+\end{equation}
+The estimate multiplies how sensitive the score is to the site, which is the gradient, by how far the patch moves the site. The gradient is taken once, at the unchanged recipient run. One backward pass gives the gradients at every site, so a single forward and backward pass estimates the effects of patching all sites. The same construction has older roots in the saliency estimates used to prune networks~\citep{mozer1989skeletonization,lecun1990optimal,molchanov2017pruning}.
+
+The estimate can serve two purposes, and Chapter~\ref{ch:ai0609} keeps them apart. It can \emph{screen}, ranking sites so that the ones whose patching matters come first. It can also \emph{estimate}, giving the size and sign of each effect. The two purposes can come apart. A linear prediction can order effects correctly and still misjudge their size when the patched value lies outside the range in which the downstream computation is close to linear. It is like predicting a change in height from the slope of a hill. The slope gives a good answer over a short step, but over a long step the ground can curve away. In language models the error then comes mainly from the curvature of the computation after the site, which a second-order term can partly correct~\citep{zhangwang2026lies}. In the FlyVis models of Chapter~\ref{ch:ai0609} the second-order term makes the estimates worse (Study~8.2).
+
+In the FlyVis models the intervention is silencing. The estimate is the first term of the expansion in the silencing strength, $s\, \partial y / \partial s$ at $s = 0$, with the derivative taken through the whole simulated recurrence (\cref{c8:sec:estimators}). Silencing moves a type's output in a straight line towards zero. So this estimate is attribution patching with zero as the patched value, applied to a recurrent network over time. Every silencing can also be simulated exactly, so the estimate can be scored against the true effect for every cell type of every model. Chapter~\ref{ch:ai0609} does this in Study~8.1. Study~8.2 asks which of three causes makes the estimate of effect size fail there.
+
+Whether the estimate saves computation depends on a count. It costs one backward pass for each output that is read. Exact patching costs one forward run for each intervention. The estimate is therefore much cheaper when many interventions are compared on few outputs. The FlyVis models have 63 cell types to silence (those with a path to the readouts) and eight readouts. There the derivatives took 158.2~s per model and exact silencing at one strength took 145.5~s, close to the break-even point (\cref{c8:sec:cost}). Chapter~\ref{ch:lessons} returns to this when it compares the chapters' advice on cost.
+
+\section{The indirect-object identification task}\label{sec:bg-ioi}
+
+Chapters~\ref{ch:ai03}, \ref{ch:ai01}, \ref{ch:ai08} and~\ref{ch:ai0510} use indirect-object identification (IOI). This is the task for which \citet{wang2023ioi} described a circuit in GPT-2 Small. This section introduces the task once for all four chapters.
+
+\paragraph{Prompts and positions.} An IOI prompt introduces two people and then repeats one of them as the subject of a giving action. An example is
+\begin{center}
+When Mary and John went to the store, John gave a drink to
+\end{center}
+The model should continue with the name that is not repeated, here Mary. That name is the \emph{indirect object} (IO). The repeated name, here John, is the \emph{subject} (S). Four positions matter. S1 and S2 are the two mentions of the subject. The third is the indirect object's mention. The fourth, END, is the final token ``to'', from which the next token is predicted. Prompts are built from templates with slots for the names, a place and an object. Chapter~\ref{ch:ai03} uses two template families. Family O has four templates of its own. Family W has the templates of \citet{wang2023ioi} that contain both a place and an object (\cref{c3:app:prompts}). Chapters~\ref{ch:ai01} and~\ref{ch:ai08} use numbered wordings, called F0 to F15 in the thesis. One example is F6, ``At the \{place\}, \{a\} and \{b\} met. \{s\} gave a \{obj\} to'' (\cref{c4:app:prompts,c4:tab:families}). The two chapters share F10 and F11. Chapter~\ref{ch:ai08}'s further wordings are printed as F14 and F15, because its own labels F12 and F13 name other sentences in Chapter~\ref{ch:ai01}.
+
+\paragraph{Name orders.} The letters of the two orders spell out the names as they appear, ending with the answer. In \emph{ABBA} prompts the indirect object is named first, as in the example. In \emph{BABA} prompts the subject is named first (``When John and Mary went to the store, John gave a drink to''). Chapters~\ref{ch:ai01} and~\ref{ch:ai08} call these order~0 and order~1. Each name triple is used in both orders and with both assignments of its first two names to the two roles. In Chapter~\ref{ch:ai08} a donor is \emph{matched} when it names the two people in the recipient's order and \emph{opposite} when it reverses it.
+
+\paragraph{Scores and accuracy.} The score is the \emph{logit difference} $y = \ell_{\text{IO}} - \ell_{\text{S}}$ between the indirect object and the subject. It is always oriented to the clean prompt's answer, so a positive value means the model prefers that answer. Chapter~\ref{ch:ai01} calls it the logit gap and Chapter~\ref{ch:ai08} the intended-answer margin. Accuracy is measured in two ways that give different numbers for the same model. \emph{Pairwise accuracy} asks whether the indirect object scores above the subject. \emph{Top-1 accuracy} asks whether it is the most likely token in the whole vocabulary. GPT-2 Small's pairwise accuracy is 98.69\% on Chapter~\ref{ch:ai03}'s family-O prompts and 99.55\% on family-W prompts (\cref{c3:sec:circuit-study4}). Chapter~\ref{ch:ai01} also screened GPT-2 Small, on its wordings F10 and F11. There the model reaches 100\% pairwise accuracy. Its top-1 accuracy on F11, however, is 83.3\% and 58.3\% in the two name orders, which is below the 85\% gate of Chapter~\ref{ch:ai01} (\cref{c4:sec:generalisation,c4:tab:small-gates}). Chapters~\ref{ch:ai03} and~\ref{ch:ai01} therefore agree about the model. They measure different things.
+
+\paragraph{Corruptions.} The chapters use two corruptions of IOI prompts and two kinds of donor in which every name changes. Table~\ref{tab:bg-corruptions} sets them side by side. ``Corrupted'' on its own therefore means different inputs in different chapters, and the table gives the chapters that use each kind.
+
+\begin{table}[ht]
+\centering\small
+\caption{The IOI corruptions and donors used in Chapters~\ref{ch:ai03}--\ref{ch:ai08}, applied to the example prompt ``When Mary and John went to the store, John gave a drink to''.}
+\label{tab:bg-corruptions}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}Yl@{}}
+\toprule
+Kind & What changes, with an example & Chapters \\
+\midrule
+Third-name & The repeated subject at S2 becomes a third name, as in ``\ldots, Charlie gave a drink to''. The prompt no longer says who the indirect object is. & \ref{ch:ai01}, \ref{ch:ai08} \\
+Reversed-role & S2 becomes the indirect object, as in ``\ldots, Mary gave a drink to''. The original subject becomes the correct answer. & \ref{ch:ai08} (Study 5.3) \\
+ABC donor, names only (N) & All three name slots get new names, and the place and object stay, as in ``When Anna and Ben went to the store, Carl gave a drink to''. & \ref{ch:ai03} \\
+ABC donor, names, place and object (NPO) & The names, the place and the object all change, as in ``When Anna and Ben went to the park, Carl gave a book to''. & \ref{ch:ai03} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Head notation.} Heads are written layer.head, with both counted from zero, so \head{9}{9} is head 9 in layer 9. Other work writes the same head as (9,9) or L9H9.
+
+\paragraph{The circuit in GPT-2 Small.} \citet{wang2023ioi} describe the computation as a sequence of head classes. \emph{Previous-token}, \emph{duplicate-token} and \emph{induction} heads detect that the subject is repeated, at S2 and the positions before it. \emph{S-inhibition} heads at END carry this information on, so that the \emph{name-mover} heads at END attend away from the repeated name. The name movers copy the indirect object into the logits. \emph{Backup name movers} take over when the name movers are removed, and \emph{negative name movers} write against the answer. Chapter~\ref{ch:ai03} evaluates the circuit's 26 heads (\cref{c3:auto:6.1,c3:app:prompts}), which Table~\ref{tab:bg-circuit} lists. Each is kept at the position where it acts, and every other head output is replaced.
+
+\begin{table}[ht]
+\centering\small
+\caption{The 26 heads of the GPT-2 Small IOI circuit evaluated in Chapter~\ref{ch:ai03}, in the thesis's head notation (\cref{c3:app:prompts}).}
+\label{tab:bg-circuit}
+\begin{tabularx}{\linewidth}{@{}lYl@{}}
+\toprule
+Class & Heads & Kept at \\
+\midrule
+Name movers & \head{9}{9}, \head{10}{0}, \head{9}{6} & END \\
+Backup name movers & \head{10}{10}, \head{10}{6}, \head{10}{2}, \head{10}{1}, \head{11}{2}, \head{9}{7}, \head{9}{0}, \head{11}{9} & END \\
+Negative name movers & \head{10}{7}, \head{11}{10} & END \\
+S-inhibition & \head{7}{3}, \head{7}{9}, \head{8}{6}, \head{8}{10} & END \\
+Induction & \head{5}{5}, \head{5}{8}, \head{5}{9}, \head{6}{9} & S2 \\
+Duplicate-token & \head{0}{1}, \head{0}{10}, \head{3}{0} & S2 \\
+Previous-token & \head{2}{2}, \head{4}{11} & the token after S1 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[t]
+\centering\small
+\caption{The settings of the thesis.}
+\label{tab:bg-settings}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{2.6cm}YY@{}}
+\toprule
+Ch. & Networks & Task & Intervention & Reference or donor \\
+\midrule
+\ref{ch:ai03} & GPT-2 Small, Qwen3-0.6B, Qwen3-1.7B & agreement, IOI & replacement of residual states, layer outputs and heads & bank centroid against resampled donors, and N and NPO donors \\
+\ref{ch:ai01} & GPT-2 Medium & IOI & difference addition at twelve heads, and single-head ablations & donors in another wording, and zero and dataset mean \\
+\ref{ch:ai08} & GPT-2 Medium & IOI & a scaled cached difference, with clamps and transplants & matched and opposite donors \\
+\ref{ch:ai0204} & Qwen3-0.6B, Qwen3-4B & two-step arithmetic & whole-vector replacement at one position, then generation & donor problems, with text edits as controls \\
+\ref{ch:ai0510} & Tracr and small trained networks, then GPT-2 Small and GPT-2 Medium & lookup and additive tasks on 27 inputs, then IOI & single and joint interchanges on subspaces, at one site and at two, and in GPT-2 also at named heads & every donor in the small networks, and IOI donors with held-out names and templates in GPT-2 \\
+\ref{ch:ai0609} & FlyVis (50 models) & moving edges & silencing and dataset-mean replacement of cell types, exact and estimated to first and second order, and linearised readouts & zero and dataset-mean output \\
+\ref{ch:ai11} & FlyVis (46 models) & the motion stimuli of three fly studies & exact silencing of cell types, and of pairs at half strength & genetic silencing in flies \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{GPT-2 Medium.} Chapters~\ref{ch:ai01} and~\ref{ch:ai08} use GPT-2 Medium~\citep{radford2019gpt2}. It has 24 blocks of 16 attention heads and a residual stream of width 1,024 (\cref{c5:sec:assay}). Study~7.4 of Chapter~\ref{ch:ai0510} repeats its tests in this model as well as in GPT-2 Small. No complete circuit is assumed for GPT-2 Medium. \citet{merullo2024reuse} studied IOI components in this model, and Chapters~\ref{ch:ai01} and~\ref{ch:ai08} use their findings. The edits of those two chapters act on the same twelve \emph{source heads} at S2. They are \head{6}{4}, \head{6}{15}, \head{7}{2}, \head{7}{4}, \head{7}{11}, \head{8}{15}, \head{9}{3}, \head{10}{1}, \head{10}{12}, \head{11}{6}, \head{11}{14} and \head{12}{14}. They were chosen in the pilot experiments that preceded Chapter~\ref{ch:ai01}'s studies (\cref{c4:app:history}). The choice rested on how much each head's clean output restores the logit difference when it replaces the corrupted one (\cref{c4:app:prompts}). Chapter~\ref{ch:ai01} reads the result through the 176 heads of layers 13--23 at END (\cref{c4:sec:example}). Its Study~4.6 removes three name movers, \head{16}{15}, \head{20}{12} and \head{15}{14} (\cref{c4:sec:positive-control-results}). Chapter~\ref{ch:ai08} examines five name-mover heads that \citet{merullo2024reuse} list, \head{14}{14}, \head{15}{14}, \head{16}{15}, \head{17}{4} and \head{19}{15} (\cref{c5:sec:study2}).
+
+\section{Other tasks and networks}\label{sec:bg-other}
+
+The remaining chapters use four other settings. Each was chosen because it makes one kind of test sharp. Table~\ref{tab:bg-settings} summarises all the settings of the thesis.
+
+\paragraph{Subject--verb agreement.} Chapter~\ref{ch:ai03} also uses agreement, a standard probe of syntactic processing~\citep{linzen2016agreement,finlayson2021agreement}. A prompt such as ``At the station, the brave author near the officers'' should be continued with ``is'' rather than ``are''. The verb agrees with the head noun ``author'' and not with the nearer noun ``officers''. The corrupted recipient changes the number of the head noun, for example from ``author'' to ``authors''. The score is the logit difference for the clean answer. Each recipient's donors cross eight adjectives with eight final nouns. The words in which donors differ, and with them the spread of a bank, can therefore be chosen (\cref{c3:sec:setup}).
+
+\paragraph{Two-step arithmetic.} Chapter~\ref{ch:ai0204} asks whether a single residual-stream vector carries an intermediate result. Each problem has two exact steps, $z = f(a, b)$ and then $y = g(z)$. The problems are stated in words, and we show them here in symbols. Take the recipient $(67 - 4) + 5$ and the donor $(20 + 4) \times 2$. A state that holds the intermediate should make the recipient answer $24 + 5 = 29$. The answers 68, 48 and 21 point to other explanations (\cref{c6:sec:introduction,c6:auto:3.1}). Here 68 is the recipient's own answer and 48 is the donor's, and 21 is what the first step gives when it is rerun with the donor's first operand. The models are Qwen3-0.6B, which writes its reasoning before answering, and Qwen3-4B, which answers directly~\citep{yang2025qwen3}. Both write every digit as a separate token, which limits what the test can separate (\cref{c6:sec:introduction}).
+
+\paragraph{Compiled and trained toy networks.} The first three studies of Chapter~\ref{ch:ai0510} need settings in which every interchange can be evaluated. Every task has inputs $(a, b, n)$ with each entry in $\{0, 1, 2\}$. Here $a$ and $b$ decide the output and $n$ is a nuisance token that does not, so there are 27 inputs. An alignment of two variables then has 1,458 single and 19,683 joint queries, and all of them are run (\cref{c7:sec:setting}). The output is either a lookup table of $a$ and $b$, or a sum of a function of $a$ and a function of $b$. The networks are of two kinds. Transformers compiled with Tracr~\citep{lindner2023tracr} are built from a written program, so it is known exactly which alignments are valid. Small trained transformers and MLPs learn the task from data, and their alignments are fitted with DAS (\cref{c7:auto:4.1,c7:auto:5.1}).
+
+\paragraph{The FlyVis models.} Chapter~\ref{ch:ai0609} uses the 50 FlyVis models of \citet{lappalainen2024connectome}. These are recurrent networks of the fly visual system, each with 45,669 neurons of 65 cell types. Their connections come from the connectome, a measured map of which neurons connect to which. Their remaining parameters were trained on optic-flow estimation (\cref{c8:sec:models}). The models share the connectome and differ in their trained parameters. The readout is the direction selectivity of the eight T4 and T5 motion-detector types, that is how strongly each type prefers motion in one direction. Chapter~\ref{ch:ai11} compares their exact silencing with published experiments that silenced cell types in flies. Section~\ref{sec:intro-flyvis} explains why these models belong in a thesis about interventions.

@@ -1,0 +1,134 @@
+\section{Exploratory geometric null on the Study \chapterstudy{2} bank (Study \chapterstudy{5})}
+\label{c4:app:geometric-null}
+
+\paragraph{Scope and frozen design.}
+Study \chapterstudy{5} uses the inspected Study \chapterstudy{2} final bank and is exploratory, with no
+pooling of its results into Study \chapterstudy{2}. It retains all 3,200 configurations,
+twenty context blocks, twenty disjoint name triples, both wordings, roles
+and mention orders, the GPT-2 Medium checkpoint, twelve S2 source heads,
+176 END signature heads, both references and fitted scales. Clean,
+corrupted, self-transfer and wording-transfer observations are reused
+without refitting or further selection. The protocol, source code,
+inputs, actual Gaussian draws, mappings, bootstrap indices and analysis were
+frozen before calibration and new inference (\cref{c4:tab:extension-freezes}).
+
+\paragraph{Matching the geometry relative to self.}
+For configuration $i$ and source head $h$, write $s=\delta_s(i,h)$,
+$w=\delta_w(i,h)$, $\epsilon=w-s$ and $a=\|\epsilon\|$.
+With $\hat s=s/\|s\|$, construct
+\begin{equation}
+ \alpha=\hat s^{\top}\epsilon,\qquad
+ \beta=\sqrt{a^2-\alpha^2},\qquad
+ \eta=\alpha\hat s+\beta r_\perp,\qquad
+ x=s+\eta,
+ \label{c4:eq:null-geometry}
+\end{equation}
+where $r_\perp$ is a unit vector orthogonal to $s$. Thus
+$\|x\|=\|w\|$, $s^\top x=s^\top w$ and
+$\|x-s\|=\|w-s\|$. Each control preserves the wording edit's norm and
+angle to self, changing only its perpendicular direction. Matching applies
+to each source head, and it need not preserve sums across heads or layers.
+
+\paragraph{Three controls.}
+The random control draws an independent Gaussian vector in each head's
+64-dimensional $z$ space, projects it through $W_O^h$, removes its component
+along $s$, and normalises the remainder. Each replicate of the mismatched control independently deranges
+the twenty context-block indices and twenty name-triple indices. The
+bijective map $i\mapsto j$ changes both while retaining wording, role and
+order, and all heads share the same map. Its $r_\perp$ comes from
+$\epsilon(j,h)$ after orthogonalisation against $s(i,h)$. The natural
+non-wording control uses the same mapping and instead orthogonalises
+$\delta_s(j,h)-\delta_s(i,h)$. It varies names and context while retaining
+the wording label. Mismatching therefore tests configuration specificity
+of wording information, while the natural control provides the name and context
+comparison.
+
+\paragraph{Replicates and numerical rules.}
+Four replicates of all three controls were fixed before the freeze. Gaussian and mapping seeds derive from 2026100501 and
+stable condition, replicate, configuration and head identifiers. Actual
+draws and mappings are retained, and no direction is redrawn after observing an
+outcome. Replicates are Monte Carlo repeats, not additional language samples.
+
+Natural clean-minus-corrupted outputs are subtracted in float32 as in
+Study \chapterstudy{2}. Geometry is computed in float64 and the joint injection is cast
+to float32. The original live S2 hooks sum source heads within each layer,
+so later layers respond to earlier edits. Norm, cross-term and perturbation
+matching allow absolute error $10^{-6}+10^{-5}|\text{target}|$ for every
+realised injection. An undefined self direction or a required perpendicular
+direction of norm at most $10^{-12}$ stops calibration without dropping
+cases or replacing draws. A zero perpendicular target requires no direction.
+
+\paragraph{Estimands and intervals.}
+For control signature $E_n$ and saved self signature $E_s$, compute
+\[
+ F_n=\frac{\|W(E_n-E_s)\|}{\|W(\Dd-\Rr)\|},\qquad
+ A_n=|S(E_n)-S(E_s)|.
+\]
+The wording comparators use $E_w$ in the same expressions. Headline ratios
+are ratios of pooled means, $\overline F_w/\overline F_n$ and
+$\overline A_w/\overline A_n$, alongside paired null-minus-wording
+differences. Point estimates first average the four replicates within each
+configuration. Every replicate, wording and order cell and disruption remains
+in the analysis. The original unresolved-endpoint rule is retained, so
+unresolved observations would invalidate the affected aggregate.
+
+The 50,000 crossed bootstrap draws independently resample context blocks
+and name triples (seed 2026100502), preserving all paired roles, orders,
+wordings and conditions. Each draw also resamples four replicate indices
+per control (seed 2026100503), shared across that control's metrics and
+references. Ratios and differences use the same paired bootstrap values.
+Both pointwise 95\% and Bonferroni intervals are reported for all 24 paired
+contrasts. These are twelve geometric contrasts (three controls, two metrics, two
+references) and twelve behavioural contrasts (three controls, recovery or
+top-1, compared with self or wording). A geometric ratio and difference are
+two expressions of the same contrast, with nulls 1 and 0 respectively.
+Other descriptive means and cell summaries have pointwise intervals.
+Study \chapterstudy{2}'s prespecified bounds apply to Study \chapterstudy{2} only. They are not criteria of this study.
+
+\paragraph{Interpretation fixed before inference.}
+A ratio whose interval lies below 1 indicates less signature change for
+wording directions than for that same-geometry control. An interval above
+1 indicates more. An interval around 1 is compatible with similarity
+generic to the edit geometry, but an imprecise interval spanning 1 is not
+evidence of equality. The mismatched control retains family-level wording
+information. The natural control asks whether wording turns are used less
+than name and context turns with the same geometry. Behavioural disruption
+qualifies the interpretation of a large null discrepancy. These comparisons
+do not independently manipulate recipient context or identify an algorithm.
+Intervals condition on the fitted assay and fixed source bank and omit
+selection and donor-population uncertainty.
+
+\paragraph{Verification.}
+Before the full run, zero perturbation reproduced self transfer and the
+wording difference's own perpendicular direction reproduced wording
+transfer exactly on the eight fixed calibration cases. All 460,800
+configuration/head/control/replicate injections passed matching checks.
+Signatures from suffix recomputation differed from full-sequence computation by at most
+$6.68\times10^{-6}$, below $5\times10^{-4}$ (\cref{c4:tab:null-calibration}). A failed calibration check would have stopped the study before inference. After inference, the
+fresh-engine singleton replays and the independent reconstruction passed, as
+summarised at the end of this appendix.
+
+\paragraph{Results in detail.}
+\Cref{c4:tab:null-means,c4:tab:null-contrasts} give the pooled discrepancies and all
+twelve geometric contrasts with pointwise and adjusted intervals.
+\Cref{c4:tab:null-behaviour,c4:tab:null-behaviour-contrasts} give behaviour. In
+mention-order-1 cells, wording discrepancies exceed those of random and
+name and context turns. In order-0 cells random turns match wording and
+name and context turns give larger point estimates (\cref{c4:tab:null-cell-comparison}).
+Mismatched turns track wording in every cell. All cells of each control are in \cref{c4:tab:null-cells-random,c4:tab:null-cells-mismatched,c4:tab:null-cells-natural}, cell behaviour is in \cref{c4:tab:null-cell-behaviour}, and configuration-level distributions are in \cref{c4:tab:null-distributions,c4:tab:null-draw-distributions}. The four replicates of each control
+differ by at most 0.008 in pooled $F$ (\cref{c4:tab:null-replicates}). Logit gaps
+below self transfer occur in 1,894--2,364 configurations per replicate, reflecting
+the small mean reductions in recovery. Only 24--51 configurations per replicate
+lose a correct self-transfer top-1 prediction, and 12--28 have negative recovery.
+
+\paragraph{Post hoc analyses.}
+The injected-difference analyses in \cref{c4:sec:geometric-null-results} were defined
+after all results were known and use only saved arrays. These are Study \chapterstudy{2}'s prespecified
+per-configuration relative injected differences, which recompute exactly from
+the saved head outputs, and its wording-versus-self discrepancies, together with
+Study \chapterstudy{3}'s saved layer vectors and discrepancies. Rank correlations and binned
+means use 50,000 crossed bootstrap draws (seed 2026100511) with pointwise
+intervals. The within-cell decomposition was added after the pooled correlation
+had been seen.
+
+\input{chapters/ai01/sections/geometric-null-tables}

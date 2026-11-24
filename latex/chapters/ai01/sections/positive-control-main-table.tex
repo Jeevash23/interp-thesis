@@ -1,0 +1,21 @@
+\begin{table}[htbp]
+\centering\small
+\caption{Study \chapterstudy{6} on the held-out bank (3,200 configurations from 20 context blocks and 20 name triples). Each row gives the distance of a positive control from the condition it is known to differ from, in clean wording separations, over the 176 END heads except the three held name movers (\headLH{16}{15}, \headLH{20}{12}, \headLH{15}{14}). Values are means with Bonferroni-adjusted crossed-bootstrap intervals (six-quantity family). A control detects its change when the adjusted lower limit exceeds 1. The reading ``below 0.5'' means that the adjusted upper limit is below Study~\chapterstudy{2}'s full-discrepancy bound. The lower rows give, on the same rows and coordinates, the wording-versus-self discrepancy, the distance between self transfer at full and reduced dose, and the full replay anchor (pointwise 95\% intervals).}
+\label{c4:tab:positive-control}
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & \multicolumn{2}{c}{Zero replacement} & \multicolumn{2}{c}{Mean replacement} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Comparison & Distance & Reading & Distance & Reading \\
+\midrule
+$N_1$ vs clean recipient & $0.530\ci{0.480}{0.582}$ & intermediate & $0.495\ci{0.446}{0.547}$ & intermediate \\
+$N_2$ vs self transfer at dose $\kappa$ & $0.422\ci{0.383}{0.462}$ & below 0.5 & $0.412\ci{0.377}{0.451}$ & below 0.5 \\
+$O$ vs clean recipient & $1.951\ci{1.821}{2.069}$ & detected & $1.874\ci{1.756}{1.981}$ & detected \\
+\addlinespace
+Wording vs self transfer & $0.169\ci{0.151}{0.188}$ & & $0.187\ci{0.166}{0.209}$ & \\
+Self transfer: dose 1 vs $\kappa$ & $0.271\ci{0.251}{0.292}$ & & $0.285\ci{0.265}{0.305}$ & \\
+$X$: from clean recipient / from donor & 1.000 / 0.000 & & 1.000 / 0.000 & \\
+\bottomrule
+\end{tabular}
+\end{table}

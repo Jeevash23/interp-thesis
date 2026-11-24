@@ -1,0 +1,105 @@
+%======================================================================
+\section{Study \chapterstudy{2} finds why the first-order estimates fail}
+\label{c8:sec:study2}
+
+Unless stated otherwise, the results below are means over the \NConfModels{} confirmation models at full strength, with 95\% bootstrap intervals over models. Study \chapterstudy{2} recomputed the reference, Study \chapterstudy{1}'s first-order estimate, from its own derivatives. It equals Study \chapterstudy{1}'s saved model-level values (\RefCheckValues{} values, largest difference \RefCheckMax{}). The reference's error ratio is \RatioRefFull{} \RatioCIRefFull{}. This is the mean over models of each model's ratio of the two errors. The mean absolute errors themselves are those of \cref{c8:sec:effects}, \MaeFOFull{} for the reference and \MaeZeroFull{} for predicting zero change.
+
+\subsection{Only mean replacement improves on the reference}
+\label{c8:sec:arms}
+
+\Cref{c8:tab:arms} and \cref{c8:fig:ratios} give the three arms. \textbf{Mean replacement (arm~a)} lowers the error ratio to \RatioAFull{} \RatioCIAFull{}, a change of \ChangeAFull{} \ChangeCIAFull{}. Its error ratio is lower than the reference's in \LowerThanRefA{} of \NConfModels{} models (\cref{c8:fig:models}). Its effects are smaller. Predicting zero change has a mean absolute error of \MaeZeroAFull{} under mean replacement, against \MaeZeroRefFull{} under silencing. At full strength its estimate still cannot be told apart from predicting zero change (difference in mean absolute error \MaeDiffAFull{}, \MaeDiffCIAFull{}). At half strength it beats predicting zero change, with an error ratio of \RatioAHalf{} \RatioCIAHalf{} (difference \MaeDiffAHalf{}, \MaeDiffCIAHalf{}). Its estimates are biased upwards (\BiasAFull{}, \BiasCIAFull{}). They also give more wrong signs than the reference, \WrongAFull\% (change \WrongChangeAFull{}, \WrongChangeCIAFull{}). They still pick out the influential cell types better than anatomy, with a top-10 precision of \TopTenAFull{} against \AnatAFull{}.
+
+\begin{table}[t]
+\centering
+\caption{The reference and the three arms of Study \chapterstudy{2}. The error ratio is the mean absolute error divided by that of predicting zero change on the same cases, so a ratio below 1 is better than predicting zero change. Change is the paired difference in error ratio from the reference. Against zero change gives the decision on the interval for the difference in mean absolute error. Wrong signs is the fraction of large effects estimated with the opposite sign. Top-10 is the precision of the ten largest estimates, with anatomy (three synaptic steps) on the same cases in brackets. Means over \NConfModels{} models with 95\% bootstrap intervals.}
+\label{c8:tab:arms}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llllllll@{}}
+\toprule
+Estimate & $s$ & Error ratio & Change & \makecell[l]{Against\\ zero change} & \makecell[l]{Signed\\ error} & \makecell[l]{Wrong\\ signs} & \makecell[l]{Top-10\\ (anatomy)} \\
+\midrule
+\tableinput{chapters/ai0609/generated/s2-table-arms.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{chapters/ai0609/figures/s2-fig1-error-ratios.pdf}
+\caption{Error ratio of every estimator of Study \chapterstudy{2} in the \NConfModels{} confirmation models, at full strength (filled) and half strength (open), with 95\% bootstrap intervals over models. Black marks the reference, Study \chapterstudy{1}'s first-order estimate. Blue marks the three arms, each of which changes one thing. Orange marks the exact readout applied to the linearised trajectory, and the linearised readout applied to the exact trajectory. Green marks the two stages of the readout on the linearised trajectory, with one stage exact and the other linearised.}
+\label{c8:fig:ratios}
+\end{figure}
+
+\textbf{The mean-response index (arm~b)} builds the index from each response's temporal mean in place of its peak. It changes nothing detectable. Its error ratio is \RatioBFull{} \RatioCIBFull{}, a change of \ChangeBFull{} \ChangeCIBFull{}, and its estimate is worse than predicting zero change (\MaeDiffBFull{}, \MaeDiffCIBFull{}). It gives fewer wrong signs, \WrongBFull\% (change \WrongChangeBFull{}, \WrongChangeCIBFull{}). It screens as well as the peak index (\TopTenBFull{} against \TopTenRefFull{}).
+
+\textbf{The second-order estimate (arm~c)} is far worse than the first-order one. Its error ratio is \RatioCFull{} \RatioCICFull{}, with a large upward bias (\BiasCFull{}, \BiasCICFull{}) and \WrongCFull\% wrong signs. It changes the ranking little. Its top-10 precision changes by \TopFirstCFull{} (\TopFirstCICFull{}) from the first-order estimate's. Mean replacement is the only arm that improves on the reference, so by the prespecified rule it dominates.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.56\linewidth]{chapters/ai0609/figures/s2-fig3-per-model.pdf}
+\caption{Per-model error ratios at full strength for arm~(a), arm~(b) and the exact readout on the linearised trajectory, each plotted against the reference. The solid line marks equal error ratios, and the dashed line marks predicting zero change.}
+\label{c8:fig:models}
+\end{figure}
+
+\subsection{The nonlinearity is in the readout}
+\label{c8:sec:mechanism}
+
+\begin{table}[t]
+\centering
+\caption{Where the nonlinearity lies (silencing, peak index, full strength). The share of error removed is $1-\mathrm{MAE}/\mathrm{MAE}_{\text{first order}}$ per model. Against zero change is the mean absolute error minus that of predicting zero change. Means over \NConfModels{} models with 95\% bootstrap intervals.}
+\label{c8:tab:mechanism}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}Ylllr@{}}
+\toprule
+Estimator & Error ratio & Share of error removed & Against zero change & Wrong signs \\
+\midrule
+\tableinput{chapters/ai0609/generated/s2-table-mechanism.tex}
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\enlargethispage{\baselineskip}The readout's nonlinearity, not the network's, accounts for Study \chapterstudy{1}'s error. \Cref{c8:tab:mechanism} gives the estimators of \cref{c8:sec:counterfactual}, each of which removes one of the two sources. Applying the linearised readout to the exactly simulated trajectories does not help. Its error ratio is \RatioCfNetFull{} \RatioCICfNetFull{}, and it removes \RecNetZPFull\% of the first-order error, which means that it adds error. Applying the exact readout to the linearised trajectory removes \RecReadZPFull\%. Its error ratio is \RatioCfReadFull{} \RatioCICfReadFull{} and lies below 1 in \BelowOneCfRead{} of \NConfModels{} models. It beats predicting zero change (difference \MaeDiffCfReadFull{}, \MaeDiffCICfReadFull{}), and only \WrongCfReadFull\% of large effects get the wrong sign. In error removed, the two estimators differ by \ReadMinusNetZPFull{} (\ReadMinusNetCIZPFull{}). \Cref{c8:fig:s2-scatter} shows the difference case by case. The same holds for the mean-response index (\RecReadZMFull\% against \RecNetZMFull\%) and under mean replacement (\RecReadMPFull\% against \RecNetMPFull\%, \cref{c8:app:tables}).
+
+The network's trajectories are not linear either. The linear approximation misses \TraceLinZero\% of the change in the readout traces (median per model). Adding the second derivative reduces this only to \TraceQuadZero\% (median ratio of the two errors \TraceRatioZero{}). These errors matter much less than the readout's, because the index turns each trace into one response and then divides.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{chapters/ai0609/figures/s2-fig2-predicted-vs-exact.pdf}
+\caption{Estimated against exact change in direction selectivity for all \PostCases{} scored silencing cases of the confirmation models at full strength, from the post hoc case file. The left panel shows the reference, the estimates of \cref{c8:fig:s1-scatter}b. The right panel shows the exact readout applied to the linearised trajectory. Estimates are clipped to $\pm1.5$ for display, and the line marks equality.}
+\label{c8:fig:s2-scatter}
+\end{figure}
+
+\subsection{Within the readout, the ratio stage dominates}
+\label{c8:sec:split}
+
+The split of Amendment~1 separates the two stages of the readout on the linearised trajectory (\cref{c8:tab:mechanism}, green in \cref{c8:fig:ratios}). Applying the exact ratio to the floored linear responses removes \RecRatioZPFull\% of the first-order error. Its error ratio is \RatioSplitRatioFull{} \RatioCISplitRatioFull{} and lies below 1 in \BelowOneSplitRatio{} of \NConfModels{} models. It also beats predicting zero change (\MaeDiffSplitRatioFull{}, \MaeDiffCISplitRatioFull{}). Making only the responses exact and linearising the ratio makes the estimate far worse (error ratio \RatioSplitRespFull{} \RatioCISplitRespFull{}). A linearised ratio applied to large changes of the responses overshoots, as the second-order term does. By the prespecified rule the ratio stage dominates (difference in error removed \RatioMinusRespZPFull{}, \RatioMinusRespCIZPFull{}). The pattern is the same with the mean-response index, whose response stage is the rectification alone. There the exact ratio removes \RecRatioZMFull\% and exact responses remove \RecRespZMFull\%. The two stages interact strongly. Making both exact removes more than the two single changes added together (\InteractionZPFull{}, \InteractionCIZPFull{}), so neither stage alone accounts for the whole effect.
+
+\subsection{Why the second-order estimate overshoots}
+\label{c8:sec:second}
+
+This subsection is post hoc. The second-order term of \cref{c8:eq:second} has two parts. The network's part is $\tfrac12 s^2\,\nabla F\cdot K$, and the readout's curvature is $\tfrac12 s^2\,J^{\top}(\nabla^2F)J$. The readout's part makes up \PostShareReadout\% of the term's absolute size (mean over models). The term is concentrated in the cases where the linearised trajectory changes the index's denominator by more than the denominator's own size. These are \PostLargeDenFrac\% of cases, but they carry \PostLargeDenShare\% of the term. The Taylor series of a ratio in the strength converges only while the denominator's change stays below the denominator itself. In these cases the second-order term therefore diverges. Here the mean absolute error is \PostLargeSecond{} for the second-order estimate, \PostLargeFirst{} for the first-order estimate and \PostLargeZero{} for predicting zero change. In the remaining cases the first-order estimate is about as good as predicting zero change (\PostRestFirst{} against \PostRestZero{}). The second-order estimate is worse there (\PostRestSecond{}), and it beats the first-order estimate in \PostRestSecondBelowFirst{} of \NConfModels{} models. So the curvature available to a second-order correction does not repair the estimate anywhere in these models. Study \chapterstudy{1}'s failure lies mostly in the cases where silencing changes the response by a large fraction.
+
+\subsection{Silencing strength}
+\label{c8:sec:s2-strength}
+
+In the development models the exact readout on the linearised trajectory keeps an error ratio below 1 at every strength, from \DevCfReadPointOne{} to \DevCfReadFull{}, while the reference's error ratio rises (\cref{c8:tab:s2-development}). The reference's error ratio goes from \DevRefPointOne{} at strength 0.1 to \DevRefFull{} at full silencing. It passes 1 between strengths 0.25 and 0.5, as Study \chapterstudy{1}'s errors do (\cref{c8:fig:s1-strength}). Under mean replacement, arm~(a)'s error ratio stays below 1 up to strength 0.75 (\DevAThreeQ{}). The second-order estimate is worse than the first-order one at every strength. In the confirmation models at half strength, the reference's error ratio is \RatioRefHalf{} \RatioCIRefHalf{}, and the exact readout on the linearised trajectory reaches \RatioCfReadHalf{} \RatioCICfReadHalf{}.
+
+\subsection{Mismatched baselines}
+\label{c8:sec:mismatch}
+
+We also used each intervention's derivative to estimate the effects of the other. The silencing derivative estimates the effects of mean replacement with an error ratio of \RatioMisMeanFull{} \RatioCIMisMeanFull{}. That is \MisMeanMinusMatchedFull{} \MisMeanMinusMatchedCIFull{} above the matched estimate, the one built for mean replacement itself. It also loses its advantage in screening. Its top-10 precision, \TopTenMisMeanFull{}, equals that of anatomy (\AnatMisMeanFull{}, difference \MisMeanTopAnatFull{}, \MisMeanTopAnatCIFull{}). In the other direction, the derivative of mean replacement estimates the effects of silencing with an error ratio of \RatioMisZeroFull{} \RatioCIMisZeroFull{}. This is lower than the silencing derivative's own (difference \MisZeroMinusRefFull{}, \MisZeroMinusRefCIFull{}).
+
+\subsection{The predictions}
+\label{c8:sec:predictions}
+
+Of the \PredPrimaryTotal{} predictions hashed before the development phase, \PredPrimaryHeld{} hold (\cref{c8:app:predictions}). The failures concern three things. Arm~(c) did far worse than predicted. Its error ratio and wrong-sign rate lay far above the predicted ranges, and its bias went beyond the predicted bound. Arm~(a)'s wrong-sign rate was higher than predicted. And the mismatched silencing derivative was expected to keep its screening advantage, which it did not. Of the \PredAddendumTotal{} predictions informed by the development results, \PredAddendumHeld{} hold. The exception is arm~(b), which was predicted to be worse than the reference and is not detectably different.
+
+%======================================================================
+\section{Computational cost}
+\label{c8:sec:cost}
+
+At this scale exact silencing costs about as much as the first-order estimate. Per model and for both stimuli, exact silencing of the \SimulatedTypes{} cell types with a path to the readouts took \TimeExactFull{}~s at one strength and \TimeExactBoth{}~s at both strengths. Study \chapterstudy{1}'s first-order estimates for the eight readouts took \TimeGradient{}~s (\TimeForward{}~s for the forward pass and \TimeBackwardEach{}~s for each readout's backward pass). Exact silencing at one strength was thus slightly faster (model-mean time ratio \TimeRatioFull{}), and at two strengths it took \TimeRatioBoth{} times as long. The two costs scale with different quantities. Exact silencing costs one simulation per intervention, here about \TimePerType{}~s per cell type and strength. The first-order estimate costs one backward pass per readout, about as much as \BackwardOverType{} silencing simulations, and it serves every strength at once. It saves computation only when the interventions of interest outnumber the readouts by more than this factor. With \SimulatedTypes{} cell types and eight readouts, the FlyVis models are close to the break-even point. These timings cover the simulation and differentiation on one NVIDIA RTX 4050 Laptop GPU, in single precision with \BatchSize{} silencing simulations per batch. They exclude model loading, adaptation to the grey screen, and file input and output.
+
+Study \chapterstudy{2}'s forward recursions for the first and second derivatives of all \NSimTypes{} cell types took \TimeTangentsZero{}~s per model on the GPU. That is \TimeRatioTangents{} times as long as exact silencing of all of them at one strength. Exact mean replacement took \TimeRatioExactMean{} times as long as exact silencing. Study \chapterstudy{2} also prespecified a practical rule, which we call the flag rule. It screens with Study \chapterstudy{1}'s derivatives, simulates the \FlagBudgetPrimary{} cell types with the largest estimates for each stimulus, and predicts zero change for the rest. It removes \FlagRecTenZero\% of the error of predicting zero change in \FlagSecTenZero{}~s per model. That is \FlagPerSecTenZero{} of the error per second, against \ExhaustivePerSec{} per second for simulating every cell type. So the rule never pays in these models at any of the budgets tried (\cref{c8:app:tables}).

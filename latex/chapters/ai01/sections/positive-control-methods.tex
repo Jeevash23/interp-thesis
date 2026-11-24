@@ -1,0 +1,46 @@
+\section{Positive controls for the signature (Study \chapterstudy{6})}
+\label{c4:app:positive-control}
+
+\paragraph{Scope and freezes.}
+Study \chapterstudy{6} asks whether the 176-head signature registers a change in the downstream computation that is known in advance. Its protocol and predictions were written and hashed before any inference on its banks, then approved by the author. The code, banks, bootstrap indices and inherited inputs were frozen before calibration, and the development choices before held-out inference (\cref{c4:tab:extension-freezes}). The held-out test is prospective. It reuses the F10/F11 pair, the twelve source heads, the 176 END heads, the fitted scales and the mean-replacement bank of Study \chapterstudy{2}, without refitting. Inference ran on a GPU. On the calibration bank, GPU and CPU signatures agreed within $2.4\times10^{-5}$ logits.
+
+\paragraph{Banks.}
+Names come from the same declared lists as Study \chapterstudy{2}, excluding every name in any earlier study's data. This left 120 single-token names, of which 84 are used. Context blocks are the 16 unused location/object pairs of Study \chapterstudy{2}'s declared pool and 12 new pairs whose location words appear in no earlier prompt. The calibration, development and held-out banks have 2, 6 and 20 context blocks and 2, 6 and 20 disjoint name triples, crossed with both roles, mention orders and wordings (32, 288 and 3,200 configurations). Names and blocks are disjoint between banks, and no clean or corrupted prompt string occurs in an earlier study. Rows were built by tokenisation alone.
+
+\paragraph{Conditions.}
+Besides the clean recipient $\Rr$, its wording donor $\Dd$, the corrupted recipient $\Cc$, wording transfer and self transfer, Study \chapterstudy{6} measures three positive controls and two comparison conditions.
+\begin{itemize}
+  \item $N_1$ is the clean recipient with the three primary name-mover heads held at their mean-bank values at END, in the base pass and in every ablated pass of the signature. Their input-dependent output, and with it a route carrying a large share of the direct effect on the answer, is removed, so the answer must come through other heads~\citep{wang2023ioi,mcgrath2023hydra,rushing2024selfrepair}.
+  \item $N_2$ is self transfer with the same heads held in the same way, which places the same route change in the partially repaired runs in which all of our comparisons are made.
+  \item $O$ is order-donor transfer, which reversed the effect of the edit in Study \chapterstudy{2} (\cref{c4:tab:confirmation-behavior}).
+  \item $S_\kappa$ is self transfer with its differences multiplied by a dose $\kappa\le1$, chosen on development data so that its recovery matches that of $N_2$. It is $N_2$'s comparator, the same route at the same behavioural level.
+  \item $X$ is the corrupted recipient with its whole layer-13 residual stream replaced by the clean donor's, so that its downstream computation is the donor's. It anchors the unit and is not a test.
+\end{itemize}
+
+\paragraph{Development stage.}
+On the development bank, candidate name movers are END heads with positive mean direct logit attribution to the logit gap, computed through the final LayerNorm with each run's scale held fixed, whose mean END attention to the indirect object exceeds their attention to both subject mentions. Candidates were ranked by attribution. The top three were held if they carried at least 20\% of the clean logit gap by direct attribution, if $N_1$ kept pairwise accuracy at 90\% or above and at least half of the clean gap, and if $N_2$ kept at least half of self transfer's recovery and pairwise accuracy of 75\% or above. Otherwise the rule tried the top two, then the top one. The dose $\kappa$ is the value in $\{0.50,0.55,\ldots,1.00\}$ whose development recovery is closest to $N_2$'s. Development data fixed these choices and nothing else.
+
+\paragraph{Primary rule.}
+For signatures $\Ee$ and $\Ee'$ of one configuration under one reference, with the fixed scaling $W$,
+\begin{equation}
+d(\Ee,\Ee') = \frac{\|W(\Ee-\Ee')\|_K}{\|W(\Dd-\Rr)\|_K},
+\label{c4:eq:control-distance}
+\end{equation}
+where the norms run over the set $K$ of END heads other than the three held heads. The holding changes the held heads' own coordinates mechanically, so they are left out. This is the normalised distance of \cref{c4:sec:geometry} restricted to $K$. The primary quantities are $d(N_1,\Rr)$, $d(N_2,S_\kappa)$ and $d(O,\Rr)$ under both references, six in all, with Bonferroni-adjusted crossed-bootstrap intervals (50,000 draws, resampling blocks and triples). A control detects its change when the adjusted lower limit exceeds one clean wording separation. An adjusted upper limit below 0.50, the full-discrepancy bound of Study \chapterstudy{2}, means that Study \chapterstudy{2}'s similarity bound could not have distinguished the change. $N_2$ is compared with $S_\kappa$ rather than with the recipient because partial repair alone already places a run about one separation from the recipient (Table~\ref{c4:tab:positive-control-geometry}). Secondary quantities have pointwise intervals.
+
+\paragraph{Verification.}
+Calibration on the fresh calibration bank passed before development. Causal-prefix and full-sequence signatures agreed within $1.9\times10^{-5}$ logits for every condition type, including heads held in every recomputed pass. Held heads equalled the bank exactly. The full replay reproduced the donor within $7.2\times10^{-7}$. Self transfer at zero dose reproduced the corrupted run exactly. The frozen-scale attribution of the whole final residual reproduced the logit gap within $6.7\times10^{-6}$. Between the protocol freeze and the input freeze, the complete code was run once on Study \chapterstudy{2}'s 32 calibration rows as a test. This showed preliminary values for those rows, and nothing was changed.
+
+\paragraph{Development results.}
+The rule held \headLH{16}{15}, \headLH{20}{12} and \headLH{15}{14}, the top three candidates, at the first attempt (\cref{c4:tab:positive-control-development}). They carried 43.7\% of the clean logit gap by direct attribution. Holding them kept 86.9\% of the clean gap with 100\% pairwise accuracy ($N_1$), and 70.9\% of self transfer's recovery with 88.5\% pairwise accuracy ($N_2$). The dose $\kappa=0.80$ matched $N_2$'s recovery most closely.
+
+\paragraph{Held-out results.}
+Study \chapterstudy{2}'s clean gates passed on the held-out bank, and no denominator was unresolvable. The anchor reproduced the donor exactly, at distance 1 from the recipient and 0 from the donor under both references. \Cref{c4:tab:positive-control-geometry,c4:tab:positive-control-behaviour} give every condition's distances, margins and behaviour, and \cref{c4:tab:positive-control-secondary} the prespecified secondary quantities. Over all 176 heads, including the held ones, the route-change distances under zero and mean replacement are 0.599 and 0.577 for $N_1$ and 0.484 and 0.485 for $N_2$. No route-change distance reaches one separation in any wording and order cell. The dose change of self transfer alone moves the signature 0.271/0.285 separations, about two thirds of the route change in repaired runs.
+
+\paragraph{Predictions.}
+The predictions hashed with the protocol expected the order donor to be detected, $N_1$ probably to be detected (0.8--2.0 separations) and $N_2$ most likely to be intermediate (0.4--1.0). The order donor and the range for $N_2$ were right. $N_1$ fell short of its predicted range, and $N_2$ fell below 0.50. The backup heads also recovered more of the lost direct attribution (81\%) than predicted (20--60\%).
+
+\paragraph{Replays and audit.}
+In fresh processes, eight fixed held-out configurations were replayed one prompt and one head at a time for every condition on the GPU (largest error $2.7\times10^{-5}$ logits) and for three conditions on the CPU ($2.1\times10^{-5}$). An independent reconstruction from the saved arrays and bootstrap indices reproduced every primary mean, interval and reading (largest difference $4.4\times10^{-16}$).
+
+\input{chapters/ai01/sections/positive-control-tables}

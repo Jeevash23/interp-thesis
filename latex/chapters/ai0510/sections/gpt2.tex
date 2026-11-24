@@ -1,0 +1,180 @@
+\section{GPT-2 on indirect-object identification (Study \chapterstudy{4})}\label{c7:sec:gpt2}
+
+Study~\chapterstudy{4} asks whether the results of Studies~\chapterstudy{1}--\chapterstudy{3} hold in a language model.
+Those studies use small networks and tasks with 27 inputs. We designed Study~\chapterstudy{4} after their results were
+known. The protocol, the predictions and the prompt lists were hashed after the protocol was approved and before any
+model was run. A development phase followed. Then the protocol, code and development settings were frozen, and the
+held-out confirmation ran. Two amendments and one addendum informed by the development results were recorded before the
+data they concern (\cref{c7:app:gpt2-history}).
+
+\subsection{Design and predictions}\label{c7:sec:gpt2-design}
+
+\paragraph{Task and variables.} The task is indirect-object identification (IOI) in GPT-2
+Small~\citep{wang2023ioi}, introduced in \cref{sec:bg-ioi}. We use the two variables of the IOI causal model of the MIB
+benchmark~\citep{mueller2025mib}, which are the indirect object's position and its identity. For the results of
+Studies~\chapterstudy{1}--\chapterstudy{3} to apply, every combination of values must be an ordinary prompt whose
+answer follows from the two variables. The \emph{position} variable $a$ is therefore which name repeats, with the first
+clause unchanged. With $a=0$ the second name repeats (ABBA), and with $a=1$ the first repeats (BABA). The \emph{token}
+variable $b$ is which ordered pair of a task's three names $(n_0,n_1,n_2)$ fills the first clause, namely
+$(n_b,n_{b+1})$. The answer is $n_{(a+b)\bmod 3}$. It changes when either variable changes, as in the additive tasks of
+Studies~\chapterstudy{1}--\chapterstudy{3}. The nuisance is the template. A task is a name triple and \NTemplates{}
+templates, which give \NPrompts{} prompts of \NTokens{} tokens each. Three of them follow.
+\begin{center}\small
+\begin{tabular}{@{}ccll@{}}
+\toprule
+$a$ & $b$ & Prompt & Answer \\
+\midrule
+0 & 0 & When Laura and Bob went to the park, Bob gave a book to & Laura \\
+1 & 0 & When Laura and Bob went to the park, Laura gave a book to & Bob \\
+0 & 1 & When Bob and Tom went to the park, Tom gave a book to & Bob \\
+\bottomrule
+\end{tabular}
+\end{center}
+Names and template words come from fixed lists, and every item is one GPT-2 token. Development and held-out tasks
+share no name and no word. A task is used only if GPT-2 answers all \NPrompts{} prompts with a margin of at least
+\CompetenceMargin{} logit. This is the competence margin of Studies~\chapterstudy{2} and~\chapterstudy{3}, and we call
+the check the competence gate. Development used the first
+\NTasksDev{} development draws that passed the gate. Confirmation was to use the first \NTasksConf{} held-out draws that
+passed it.
+
+\paragraph{Sites and alignments.} The primary arm (arm a) aligns both variables at one site. That site is the residual
+stream after block $L$ at every position from the first name onward, \SiteDim{} numbers in all. It carries everything
+the variables affect on the way to the output. The final position alone carries only part of it, because later
+name-mover heads read the name from the name positions. Per task, arm a has five alignments. Three use DAS with
+rank 1, 2 or 4 per variable, with $P_AP_B=0$ by construction, trained on the single queries
+in which the swapped variable changes. The fourth uses the conditional-mean contrasts of each variable, made
+orthogonal. The fifth uses random orthogonal subspaces of rank 2.
+
+Three secondary arms vary the site or the fitting. Arm a$'$ uses the final position alone, after the same block.
+Arm b uses the MIB assignment, with position at heads 7.3, 7.9 and 8.6 and token at head 8.10, all at the final
+position. Arm c fits subspaces one variable at a time at arm a's site, so they need not be orthogonal. A further arm,
+arm d, fits subspaces one variable at a time in Study~\chapterstudy{2}'s \TrnNetworks{} trained networks. The learning
+rate, number of DAS steps and layer were chosen on development tasks by fixed rules that use single queries only. For
+GPT-2 Small they gave learning rate \LrSmall, \StepsSmall{} steps and layer \LayerSmall{}, the latest of \CandSmall.
+The tie band is \TieBand{}, set from measured numerical noise.
+
+\paragraph{Queries, panels and costs.} Every alignment's census holds all \NSingle{} single queries, \NSinglePerVar{}
+per variable, and all \NJoint{} joint queries. A query passes if the predicted name's logit exceeds the larger of the
+other two names' logits by more than the tie band. The full-domain single panel holds the single queries in which the
+swapped variable changes, \NFullA{} for position and \NFullB{} for token. A test drawn from it alternates the two
+variables. The joint panel holds the \NJointPanel{} joint queries in which both variables change. As in
+Studies~\chapterstudy{1}--\chapterstudy{3}, a single query costs \CostSingle{} model calls and a joint query
+\CostJoint. The detection probabilities of \cref{c7:sec:setting} are exact for a given task. The margin rule flags an
+alignment if any of its joint queries whose two reduced single queries pass has $\sigma>1$. A joint failure is
+irreducible if both of those single queries pass. Intervals are 95\% bootstrap intervals over tasks (\NBoot{}
+resamples), or Clopper--Pearson intervals for shares.
+
+\paragraph{Predictions.} Three predictions were carried over from Studies~\chapterstudy{1}--\chapterstudy{3} and
+hashed before any model was run.
+(1) Among alignments at one site that pass every single query, at most 10\% fail a joint query. (2) If any fails only
+jointly, the margin rule flags at least half of them and at most 10\% of the others, with an area under the ROC curve
+of at least 0.8. (3) Joint minus full-domain single detection at \Budget{} calls is negative, as it was in
+Study~\chapterstudy{2} (\TrnContrastOneTwenty). The protocol needs at least 10 alignments that pass every single query
+to score predictions 1 and 2. Further predictions concerned arms b, c and d. An amendment added an arm on the bigger
+GPT-2 Medium before any of its computation, and it carried predictions 1--3 to that model (\cref{c7:sec:gpt2-medium}).
+
+\subsection{Results}\label{c7:sec:gpt2-results}
+
+Of the \GateDrawnSmall{} held-out draws, \GatePassedSmall{} passed GPT-2 Small's competence gate. In
+\GateWrongNamePctSmall\% of the draws that failed the gate, GPT-2 preferred the wrong name on some prompt. The GPT-2 Small confirmation
+therefore rests on \GatePassedSmall{} tasks, as the protocol prescribes when fewer than \NTasksConf{} pass. GPT-2
+Medium's confirmation rests on \GatePassedMedium{} tasks (\cref{c7:sec:gpt2-medium}). \Cref{c7:tab:gpt2-onesite} gives
+the one-site results for both models, and \cref{c7:tab:gpt2-predictions} scores every prediction.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}Yrr@{}}
+\toprule
+& GPT-2 Small & GPT-2 Medium \\
+\midrule
+Confirmation tasks & \GatePassedSmall & \GatePassedMedium \\
+Alignments & \AlignS & \AlignM \\
+Alignments passing every single query & \PerfectS & \PerfectM \\
+\quad of which failing a joint query & -- & \JointOnlyM \\
+Joint minus full-domain single detection, \Budget{} calls & \ContrastS{}\ci{\ContrastCILoS}{\ContrastCIHiS} & \ContrastM{}\ci{\ContrastCILoM}{\ContrastCIHiM} \\
+Joint minus all-single detection, \Budget{} calls (addendum) & \ContrastAllS{}\ci{\ContrastAllCILoS}{\ContrastAllCIHiS} & \ContrastAllM{}\ci{\ContrastAllCILoM}{\ContrastAllCIHiM} \\
+DAS, full-domain single failure rate, position (\%) & \RateFullAS & \RateFullAM \\
+DAS, full-domain single failure rate, token (\%) & \RateFullBS & \RateFullBM \\
+DAS, position queries whose donor shares the position (\%) & \RateUnchangedAS & \RateUnchangedAM \\
+DAS, joint-panel failure rate (\%) & \RateJointS & \RateJointM \\
+Irreducible share of joint-panel failures (\%) & \IrrShareS & \IrrShareM \\
+\bottomrule
+\end{tabularx}
+\caption{Study~\chapterstudy{4}, one site (arm a), confirmation tasks. Rates are means over the DAS alignments (ranks 1, 2 and 4).
+Detection differences are means over DAS alignments, with 95\% bootstrap intervals over tasks. Single tests alternate
+the two variables. A single query costs \CostSingle{} model calls and a joint query \CostJoint.}
+\label{c7:tab:gpt2-onesite}
+\end{table}
+
+\paragraph{Joint tests detect failures that the prespecified single tests miss.} At equal cost, a joint test of
+\Budget{} model calls detects far more failing alignments than a single test drawn from the full-domain panel. The
+difference in detection probability is \ContrastS{} in GPT-2 Small and \ContrastM{} in GPT-2 Medium
+(\cref{c7:tab:gpt2-onesite}). It is positive at every budget, starting from \ContrastSAtTwelve{} at 12 calls in GPT-2
+Small. This result goes against Prediction 3, which was carried over from Study~\chapterstudy{2} and expected the
+opposite sign. Prediction 3 does not hold in either model, and in both it fails beyond sampling error.
+
+\paragraph{The position subspace carries name information.} DAS of rank 2 and 4 fails none of the full-domain single
+queries, which are the queries it is trained on. Rank 2 trained on half of them fails \SplitHeldOutS\% of the other
+half. All these queries change the swapped variable. Other single position queries tell a different story. In them the
+donor has the recipient's own position but other names, so they lie outside the full-domain panel. In GPT-2 Small
+rank-2 DAS fails \UnchRTwoS\% of them and rank-4 DAS \UnchRFourS\%. The same two fail \JointRTwoS\% and \JointRFourS\%
+of the joint panel. The position subspace thus leaks names. A joint query always brings a second donor's names into the
+recipient through the position subspace, so it meets this leak on every draw. A full-domain position query changes the
+position at the same time, and the leak goes unseen.
+
+We also compared joint tests with single tests that draw from all single queries, which include the queries that
+reveal the leak. This comparison was added after the development results were seen, and it is descriptive. Joint tests
+still detect more failing alignments, but by much less. The difference is \ContrastAllS{} in GPT-2 Small and
+\ContrastAllM{} in GPT-2 Medium at \Budget{} calls, and \ContrastAllSAtTwelve{} in GPT-2 Small at 12 calls.
+
+\paragraph{Joint-only failures and the margin rule.} No GPT-2 Small alignment passes all \NSingle{} single queries.
+Rank-2 DAS comes closest, and it still fails at least \MinSingleFailRTwoS{} on every task. In GPT-2 Medium
+\PerfectWordM{} alignments pass every single query, all of them DAS of rank 2. That is fewer than the 10 the protocol
+needs, so Predictions 1 and 2 are not testable in either model. What happened in GPT-2 Medium is still informative.
+All \PerfectWordM{} fail joint queries, between \MedJointFailMin{} and \MedJointFailMax{} of the \NJoint{} each, and
+the margin rule flags all \PerfectWordM. In Study~\chapterstudy{2}, by contrast, \TrnPerfectJointFail{} of
+\TrnPerfect{} such alignments failed jointly.
+
+\paragraph{The final position and MIB's heads.} At the final position alone (arm a$'$), DAS fails \EndRateA\% of the
+position queries and \EndRateB\% of the token queries of the full-domain panel. This was predicted, because the name
+that is said is read from the name positions after this site. With MIB's assignment (arm b), \HeadsRateB\% of the token
+queries at head 8.10 fail, against \HeadsRateA\% of the position queries at heads 7.3, 7.9 and 8.6. Under the
+counterfactual model, head 8.10 cannot change which name is said. Both tests then detect every arm-b alignment, so its
+contrast is zero. Prediction 4, that arm b's contrast would exceed arm a's, does not hold. Arm a's contrast is larger
+by \HeadsMinusOneAbs{}\ci{\HeadsMinusOneCILoAbs}{\HeadsMinusOneCIHiAbs}.
+
+\paragraph{Subspaces fitted one variable at a time.} At arm a's site in GPT-2 Small, separately fitted subspaces
+overlap little. The median $\|P_AP_B\|$ is \SepOverlapMedian, with a range of \SepOverlapMin{} to \SepOverlapMax, so
+Prediction 5a holds. Their joint failure rate falls rather than rises with the overlap (Spearman \SepSpearman, interval
+\SepSpearmanCI), so Prediction 5b does not hold. In Study~\chapterstudy{2}'s \TrnNetworks{} networks (arm d),
+\DPerfect{} of \DAlign{} separately fitted alignments pass every single query. \DJointOnly{} of these fail a joint
+query, a share of \DShare\% (interval \DShareCI). For Study~\chapterstudy{2}'s orthogonal alignments the figure was
+\TrnPerfectJointFail{} of \TrnPerfect{} (\TrnPerfectShare\%). The overlap separates the joint-only ones with an area
+under the ROC curve of \DAuroc{} (interval \DAurocCI). Both Predictions 6a and 6b hold beyond sampling error. The
+margin rule flags \DFlagged{} of the \DJointOnly{} joint-only alignments and \DFlaggedOther{} of the other
+single-passing alignments.
+
+\subsection{GPT-2 Medium}\label{c7:sec:gpt2-medium}
+
+On GPT-2 Medium the settings rules chose layer \LayerMedium, again the latest candidate. The learning rate and number
+of steps were the same as for GPT-2 Small. The cost rule of the amendment allowed \NTasksMedium{} confirmation tasks
+within the arm's budget. It took \GateDrawnMedium{} held-out draws to find the first \GatePassedMedium{} that passed
+GPT-2 Medium's competence gate. The arm spent \ArmSpent{} in all. Its results are in \cref{c7:tab:gpt2-onesite} and the
+paragraphs above.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}lUV@{}}
+\toprule
+& Prediction (hashed before any model was run) & Result \\
+\midrule
+\tableinput{chapters/ai0510/generated/table-gpt2-predictions.tex}
+\bottomrule
+\end{tabularx}
+\caption{Study~\chapterstudy{4}, every prediction scored on the confirmation tasks. ``Beyond sampling error'' means
+that the whole 95\% interval lies on the predicted side or, for a failed prediction, on the other side. GPT-2 Medium's
+predictions (1--3) were hashed with Amendment 2, before any of its computation.}
+\label{c7:tab:gpt2-predictions}
+\end{table}

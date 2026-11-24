@@ -1,0 +1,121 @@
+\section{Mean ablation changes which sites a sweep flags}
+\label{c3:sec:sweeps}
+
+\subsection{Design}\label{c3:auto:5.1}
+A patching sweep patches every layer at every token position and reports the sites whose effect is large. Study~\chapterstudy{2} runs three such sweeps on fresh prompts, each with 64 donors per recipient. We call each sweep a panel.
+\begin{itemize}
+  \item \textbf{Agreement, GPT-2 Small.} \GroupsSvaGpt{} recipient groups.
+  \item \textbf{Agreement, Qwen3-0.6B.} The first \GroupsSvaQwen{} of the same groups.
+  \item \textbf{IOI, GPT-2 Small.} \GroupsIoiGpt{} prompts with canonical ABC donors, in which names, place and object all change.
+\end{itemize}
+Agreement sites are the residual stream after every block at the adjective, the head noun, every later position and the final token. Earlier positions hold the same tokens in donor and recipient, so patching them leaves the output unchanged. Both directions are run. The IOI sweep runs the noising direction at every block and position, patching ABC donor states into the clean prompt.
+
+At each site, every donor is patched individually. We use the average of these 64 patches as the reference. It is the quantity mean ablation would estimate if the network were linear in the patched activation. Below, ``misclassified'' means only that a method's flag disagrees with this average. The average is a reference rather than a known truth. Mean ablation patches the centroid of all 64 donors. We also patch the centroids of eight mixed banks of eight (MIX8). In the agreement grid we further patch banks that share the final noun (NOUN8) and banks that share the adjective (ADJ8). The normalised effect is a ratio of group-mean margins, defined for each direction as follows.
+\begin{itemize}
+  \item Restoration. (patched $-$ corrupted)/(clean $-$ corrupted).
+  \item Destruction. (clean $-$ patched)/(clean $-$ corrupted).
+  \item IOI noising. (clean $-$ patched)/(clean $-$ mean margin on the donor prompts).
+\end{itemize}
+A site is flagged as important when its absolute normalised effect is at least $\tau=0.05$. For each panel, the prespecified primary count is the number of sites whose flag under mean ablation differs from their flag under the individual average. It comes with a 98.33\% interval that allows for the three panels. This count was redefined before the freeze, but after the development outputs of all three panels had been seen. It changed from the sites flagged by mean ablation alone to all sites whose flags differ. For the IOI panel those development outputs came from two of its test prompts (\cref{c3:app:extra}). A post hoc check shows that the IOI result survives both changes. Under the original definition the count is \IoiOrigDef{}~\mbox{\IoiOrigDefCI}. With the two prompts dropped it is \IoiNoDev{}~\mbox{\IoiNoDevCI}, and with the four calibration prompts dropped it is \IoiNoCal{}~\mbox{\IoiNoCalCI}. Each lower limit is at least 1. Several further outcomes are prespecified secondary ones. They are the counts of false positives and false negatives, the false-discovery share, the Spearman correlations, the bias by position, the counts for the bank partitions and the counts at $\tau=0.10$. The remaining analyses in this section are post hoc.
+
+\subsection{Misclassified sites}\label{c3:auto:5.2}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{chapters/ai03/figures/fig-sweeps-sva.pdf}
+\caption{Agreement sweeps (Study~\chapterstudy{2}). Effect is the normalised effect of individual patches, averaged over donors and groups. Bias is mean ablation minus that average, on a symmetric log scale. Circles mark sites that mean ablation flags and the individual average does not, and crosses mark the reverse ($\tau=0.05$). Positions run from the adjective through the head noun (head) and the words after it to the final token. Earlier positions cannot change. Restore and destroy are the restoration and destruction directions.}
+\label{c3:fig:sweeps-sva}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{chapters/ai03/figures/fig-sweeps-ioi.pdf}
+\caption{IOI noising sweep in GPT-2 Small (Study~\chapterstudy{2}), with 64 canonical ABC donors per prompt. Markers are as in \cref{c3:fig:sweeps-sva}. Positions are aligned across the two templates. Prefix is the opening of the prompt, N1 and N2 the first two names, PLACE and OBJ the place and object words, punct the punctuation after the place, S2 the repeated subject and END the final token, the second ``to''.}
+\label{c3:fig:sweeps-ioi}
+\end{figure}
+
+Mean ablation gets the large effects right but misclassifies some sites in every panel. \Cref{c3:fig:sweeps-sva,c3:fig:sweeps-ioi} show the maps. Individual patches give the expected pattern. In agreement, the effect sits at the head noun in early layers and moves to the final token in late layers. In IOI, it sits at the names early, at the repeated subject in the middle layers and at the final token late. Mean ablation reproduces the large effects and ranks sites similarly. The Spearman correlations of its absolute effects with those of the individual average are \SpearmanSvaGpt, \SpearmanSvaQwen{} and \SpearmanIoiGpt. Its misclassified sites are as follows (\cref{c3:tab:sweeps}).
+\newpage
+\begin{itemize}
+  \item Agreement, GPT-2 Small. \MisMeanSvaGpt{} of \SitesSvaGpt{} sites~\mbox{\MisMeanCISvaGpt}.
+  \item Agreement, Qwen3-0.6B. \MisMeanSvaQwen{} of \SitesSvaQwen{} sites~\mbox{\MisMeanCISvaQwen}.
+  \item IOI, GPT-2 Small. \MisMeanIoiGpt{} of \SitesIoiGpt{} sites~\mbox{\MisMeanCIIoiGpt}.
+\end{itemize}
+The intervals are 98.33\% bootstrap intervals. All three lower limits are at least one, as the prespecified prediction requires.
+
+\paragraph{Task competence.} The disagreements remain when only prompts the model answers correctly are kept. Qwen3-0.6B prefers the grammatical verb on the clean prompts of only \CorrectGroupsSvaQwen{} of the \GroupsSvaQwen{} sweep groups (\AccSvaQwen\%). Restricted to those groups, mean ablation misclassifies \MisRestrictedSvaQwen{} sites instead of \MisMeanSvaQwen. So the disagreement comes from prompts the model answers correctly. GPT-2 Small is correct in all \CorrectGroupsSvaGpt{} agreement groups. In IOI it prefers the indirect object on \CorrectGroupsIoiGpt{} of \GroupsIoiGpt{} prompts, and with the remaining prompt removed the count is \MisRestrictedIoiGpt.
+
+\begin{table}[t]
+\centering\small
+\caption{Sites flagged at $\tau=0.05$ (Study~\chapterstudy{2}), under the individual average and under mean ablation. Sites flagged by only one of the two are the misclassified sites. The interval is the prespecified 98.33\% bootstrap interval, and the flag counts are prespecified secondary outcomes. The last column repeats the count using only groups whose clean prompt the model answers correctly (post hoc), with the number of such groups in brackets.}
+\label{c3:tab:sweeps}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lcccccrc@{}}
+\toprule
+Panel & Sites & \multicolumn{2}{c}{Flagged by} & \multicolumn{2}{c}{Flagged only by} & Misclassified & Correct groups only \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+ & & Individual & Mean & Mean & Individual & & \\
+\midrule
+Agreement, GPT-2 Small & \SitesSvaGpt & \FlagIndSvaGpt & \FlagMeanSvaGpt & \FPMeanSvaGpt & \FNMeanSvaGpt & \MisMeanSvaGpt{}~\mbox{\MisMeanCISvaGpt} & \MisRestrictedSvaGpt{} (\CorrectGroupsSvaGpt/\GroupsSvaGpt) \\
+Agreement, Qwen3-0.6B & \SitesSvaQwen & \FlagIndSvaQwen & \FlagMeanSvaQwen & \FPMeanSvaQwen & \FNMeanSvaQwen & \MisMeanSvaQwen{}~\mbox{\MisMeanCISvaQwen} & \MisRestrictedSvaQwen{} (\CorrectGroupsSvaQwen/\GroupsSvaQwen) \\
+IOI, GPT-2 Small & \SitesIoiGpt & \FlagIndIoiGpt & \FlagMeanIoiGpt & \FPMeanIoiGpt & \FNMeanIoiGpt & \MisMeanIoiGpt{}~\mbox{\MisMeanCIIoiGpt} & \MisRestrictedIoiGpt{} (\CorrectGroupsIoiGpt/\GroupsIoiGpt) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{The disagreements are systematic}\label{c3:auto:5.3}
+The misclassified sites cluster on the map. \Cref{c3:tab:misclassified} in \cref{c3:app:extra} lists each one.
+\begin{itemize}
+  \item \textbf{Agreement, GPT-2 Small.} Every one is at the \FPWhereSvaGpt. The average of the individual patches there changes the margin by at most \FPIndHighSvaGpt\% of the clean-minus-corrupted difference. Mean ablation reports \FPMeanLowSvaGpt--\FPMeanHighSvaGpt\%, with the opposite sign \FPSignFlipsTextSvaGpt. On fresh prompts the same sites show the same shift under mean ablation, but there the small individual averages have the same sign (\cref{c3:sec:components}). So what repeats is the size and direction of the centroid's shift, while the sign of an average near zero varies.
+  \item \textbf{Agreement, Qwen3-0.6B.} Every misclassified site is at the final token. Mean ablation alone flags the \FPWhereSvaQwen, with the opposite sign \FPSignFlipsTextSvaQwen. At these sites the bias is positive in every restoration block. For destruction it is positive in early blocks and negative in late ones. Mean ablation also shrinks one individual-average effect below the threshold, at the \FNWhereSvaQwen. The effect there is \FNIndHighSvaQwen\% under individual patches and \FNMeanHighSvaQwen\% under mean ablation.
+  \item \textbf{IOI.} Mean ablation flags the \FPWhereIoiGpt, each time moving a weak individual effect further in the same direction. It also misses an individual-average effect at the \FNWhereIoiGpt. That effect is \FNIndHighIoiGpt\% under individual patches, and mean ablation reports it as \FNMeanHighIoiGpt\% with the opposite sign.
+\end{itemize}
+The largest biases in IOI sit at the two name positions, \BiasNOneIoiGpt{} and \BiasNTwoIoiGpt{} averaged over all blocks. There the individual-patch effects are large enough that every flag stays the same.
+
+\paragraph{Weak effects, wide donor spread.} Most misclassified sites combine an individual-average effect below the threshold with more donor spread than is usual for their layer. We ranked each site's 64-donor spread within its layer. The median percentile is \SpreadPctMisSvaGpt, \SpreadPctMisSvaQwen{} and \SpreadPctMisIoiGpt{} at misclassified sites, against \SpreadPctOtherSvaGpt, \SpreadPctOtherSvaQwen{} and \SpreadPctOtherIoiGpt{} at the other sites a patch can change. The effects are weak in absolute terms rather than relative to every other site. Their median percentile of absolute individual effect is \EffPctMisSvaGpt, \EffPctMisSvaQwen{} and \EffPctMisIoiGpt. Bias and effect are correlated across sites, with Spearman $\rho$ of \BiasEffectRhoSvaGpt, \BiasEffectRhoSvaQwen{} and \BiasEffectRhoIoiGpt. But the bias grows more slowly. On log scales its slope against the effect is \BiasEffectSlopeSvaGpt, \BiasEffectSlopeSvaQwen{} and \BiasEffectSlopeIoiGpt, all below 1 (\cref{c3:fig:weak-sites} in \cref{c3:app:extra}, which leaves out sites that every patch leaves unchanged). Weak sites are therefore exposed. Take the sites with an absolute individual effect below 0.05. The bias is larger than the effect at \WeakBiasOverSvaGpt{} of \WeakSitesSvaGpt{} of them in the agreement sweep of GPT-2 Small, at \WeakBiasOverSvaQwen{} of \WeakSitesSvaQwen{} in that of Qwen3-0.6B and at \WeakBiasOverIoiGpt{} of \WeakSitesIoiGpt{} in the IOI sweep. It exceeds the threshold itself at \WeakBiasAboveTauSvaGpt, \WeakBiasAboveTauSvaQwen{} and \WeakBiasAboveTauIoiGpt{} of them.
+
+\paragraph{The individual average hides effects too.} At the misclassified sites individual donors have large effects of both signs, which cancel in the average.
+\begin{itemize}
+  \item \textbf{Size.} The mean absolute effect of a single donor is \CancAbsSvaGpt, \CancAbsSvaQwen{} and \CancAbsIoiGpt{} in normalised units, against an absolute average of \CancAvgSvaGpt, \CancAvgSvaQwen{} and \CancAvgIoiGpt.
+  \item \textbf{Sign.} \CancOppSvaGpt\%, \CancOppSvaQwen\% and \CancOppIoiGpt\% of donors move the margin against the sign of the average.
+  \item \textbf{Comparison.} At the other weak sites, the mean absolute single-donor effect is \WeakAbsSvaGpt, \WeakAbsSvaQwen{} and \WeakAbsIoiGpt, and \WeakOppSvaGpt\%, \WeakOppSvaQwen\% and \WeakOppIoiGpt\% of donors oppose the average.
+\end{itemize}
+So these are among the weak sites where the choice of donor matters most, with different donors pushing in opposite directions. The individual average cancels this donor-dependent effect. Mean ablation replaces it with a one-directional shift that the donors lack on average. Which summary is right depends on the question. Sometimes the word that varies is irrelevant to the task, as the distractor's identity is for agreement. Then a near-zero average answers the question and the mean-ablation flag is spurious. Where the varying word matters, the average hides a real dependence on the donor. A sweep that should detect both needs the spread of per-donor effects as well as their mean.
+
+\subsection{Remedies at equal budget, and where they apply}
+\label{c3:sec:remedies}
+The agreement banks separate the causes (\cref{c3:tab:budget}, whose counts are prespecified secondary outcomes). NOUN8 banks share the final noun. That is the token at the patched position for every misclassified agreement site, and the flags of these banks match the individual average's at every site in both models. ADJ8 banks share the adjective but mix the final noun, and they misclassify about as many sites as the full centroid. Bank size, 8 against 64 donors, leaves the count unchanged. This suggests a remedy, which we call the token rule. It is to \emph{group donors by the token at the patched position}, patch each group's centroid and average the scores. Position by position, the rule uses three kinds of group. At the adjective it uses the ADJ8 banks, whose donors share every token up to it and so match the individual average exactly. At the head noun and the next two words it uses a single group, which is mean ablation. At the final token it uses the NOUN8 banks. Scored this way (post hoc), its flags match the individual average's everywhere in both models, with mean absolute errors of \TokRuleMaeSvaGpt{} and \TokRuleMaeSvaQwen.
+
+The budget counts patched runs per recipient and site, and takes the donors' activations as given. Token grouping and MIX8 need the activations of all 64 donors, while sampled donors need only their own. One forward pass per donor supplies its activations at every site. Patching sampled donors individually is the natural alternative (post hoc, \cref{c3:tab:cost} in \cref{c3:app:extra}). Take first mean ablation's own cost of one evaluation. A single sampled donor per input then disagrees with the full average at \SampleOneMisSvaGpt, \SampleOneMisSvaQwen{} and \SampleOneMisIoiGpt{} sites on average, against \MisMeanSvaGpt, \MisMeanSvaQwen{} and \MisMeanIoiGpt{} for mean ablation. Its mean absolute error is \SampleOneMaeSvaGpt, \SampleOneMaeSvaQwen{} and \SampleOneMaeIoiGpt, against \MeanAblMaeSvaGpt, \MeanAblMaeSvaQwen{} and \MeanAblMaeIoiGpt. A single draw is noisy, though. The middle 95\% of draws disagree at \SampleOneMisRangeSvaGpt, \SampleOneMisRangeSvaQwen{} and \SampleOneMisRangeIoiGpt{} sites. At eight evaluations per recipient and site, eight sampled donors do about as well as token grouping. In agreement they misclassify \EqSampleMisSvaGpt{} and \EqSampleMisSvaQwen{} sites on average, against zero for token grouping. In 95\% of draws the count is \EqSampleMisRangeSvaGpt{} and \EqSampleMisRangeSvaQwen. Their mean absolute error is \EqSampleMaeSvaGpt{} and \EqSampleMaeSvaQwen, against the rule's \TokRuleMaeSvaGpt{} and \TokRuleMaeSvaQwen. In IOI they misclassify \EqSampleMisIoiGpt{} sites on average, against \EqMeanMisIoiGpt{} for the full centroid and \EqMixMisIoiGpt{} for MIX8. At the final token the token banks hold the varying word fixed. Their error there is \FinalTokNounSvaGpt{} and \FinalTokNounSvaQwen, against \FinalTokSampleSvaGpt{} and \FinalTokSampleSvaQwen{} for eight sampled donors. Which summary wins depends on whether the centroid's bias or the sampling noise is larger at a site (\cref{c3:sec:heads}).
+
+\begin{table}[t]
+\centering\small
+\caption{Methods against the 64-donor individual average (Study~\chapterstudy{2}). The counts are prespecified secondary outcomes, and the errors and sampled donors are post hoc. Each cell gives the misclassified sites at $\tau=0.05$ and, in brackets, the mean absolute error in normalised effect over sites a patch can change. Evaluations per recipient and site are in the header, and the individual average uses 64. NOUN8 banks here are used at every position, while the token rule uses them at the final token only (see text). For eight sampled donors, eight of the saved individual patches are drawn per recipient and direction, the same eight at every site, 1,000 times. The cell gives the mean count, the range that covers 95\% of draws and the mean error. Bank scores are averaged with equal weight, and every group is kept. The sampled donors come from the same 64 as the reference, which slightly favours sampling.}
+\label{c3:tab:budget}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+ & Centroid (1) & MIX8 (8) & NOUN8 (8) & ADJ8 (8) & 8 sampled donors (8) \\
+\midrule
+Agreement, GPT-2 Small & \EqMeanMisSvaGpt{} (\EqMeanMaeSvaGpt) & \EqMixMisSvaGpt{} (\EqMixMaeSvaGpt) & \EqNounMisSvaGpt{} (\EqNounMaeSvaGpt) & \EqAdjMisSvaGpt{} (\EqAdjMaeSvaGpt) & \EqSampleMisSvaGpt, \EqSampleMisRangeSvaGpt{} (\EqSampleMaeSvaGpt) \\
+Agreement, Qwen3-0.6B & \EqMeanMisSvaQwen{} (\EqMeanMaeSvaQwen) & \EqMixMisSvaQwen{} (\EqMixMaeSvaQwen) & \EqNounMisSvaQwen{} (\EqNounMaeSvaQwen) & \EqAdjMisSvaQwen{} (\EqAdjMaeSvaQwen) & \EqSampleMisSvaQwen, \EqSampleMisRangeSvaQwen{} (\EqSampleMaeSvaQwen) \\
+IOI, GPT-2 Small & \EqMeanMisIoiGpt{} (\EqMeanMaeIoiGpt) & \EqMixMisIoiGpt{} (\EqMixMaeIoiGpt) & -- & -- & \EqSampleMisIoiGpt, \EqSampleMisRangeIoiGpt{} (\EqSampleMaeIoiGpt) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The token rule has a limited scope. The IOI sweep patched individual donors, the full centroid and MIX8 banks only. For the rule, the group sizes it would produce therefore show where it can apply (\cref{c3:tab:ioi-groups} in \cref{c3:app:extra}). At \TokSharedPositions{} of the 14 positions, including the final ``to'', every donor carries the same token. The rule then makes one group of 64 and is identical to mean ablation, and \IoiMisAtEnd{} of the \MisMeanIoiGpt{} misclassified IOI sites are at the final token. At the two names and the repeated subject it makes about \TokGroupsNOne, \TokGroupsNTwo{} and \TokGroupsSTwo{} groups per prompt, of mean size \TokSizeNOne--\TokSizeSTwo. That is close to individual patching, at close to its cost. At the place and object it makes about \TokGroupsPlace{} and \TokGroupsObj{} groups, of mean size \TokSizePlace{} and \TokSizeObj.
+The rule therefore helps where a single varying token at the patched position carries the donor spread, as at the agreement final noun. At a position all donors share, the spread comes from earlier context and the rule reduces to mean ablation. Sampling a few donors individually applies at every site. \Cref{c3:sec:heads} tests both on fresh prompts at the head level.
+
+\newpage
+\subsection{Why a few per cent of sites matter}\label{c3:auto:5.5}
+Mean ablation misclassifies \MisRateSvaGpt\%, \MisRateSvaQwen\% and \MisRateIoiGpt\% of sites in the three panels. A rate that low could be noise around one threshold. Three results show that it is not.
+\begin{itemize}
+  \item \textbf{The misclassifications are systematic.} They sit at one or two positions per panel, and within a direction and block range the bias has one sign. Noise would scatter them. At the same budget of eight evaluations they vanish when the token at the patched position is held fixed (agreement). They nearly vanish when eight donors are patched individually (\cref{c3:tab:budget}). So they come from how the donors are combined rather than from the number of evaluations.
+  \item \textbf{The reference is stable.} We split each group's donors at random into two halves of 32. The two halves give individual averages that disagree with each other at \SplitHalfSvaGpt, \SplitHalfSvaQwen{} and \SplitHalfIoiGpt{} sites on average, and at most \SplitHalfMax{} in \SplitDraws{} splits (post hoc).
+  \item \textbf{They hold across thresholds.} The count falls at larger thresholds, with some reversals, because the misclassified sites are weak (\cref{c3:fig:threshold} in \cref{c3:app:extra}). It stays above zero for every threshold from 0.02 up to \TauNonzeroUpToSvaGpt{} in GPT-2 agreement, \TauNonzeroUpToSvaQwen{} in Qwen3-0.6B and \TauNonzeroUpToIoiGpt{} in IOI. The largest threshold examined is 0.20. At $\tau=0.02$, 0.10 and 0.20 the counts are \TauTwoSvaGpt, \TauTenSvaGpt{} and \TauTwentySvaGpt{} in GPT-2 agreement. They are \TauTwoSvaQwen, \TauTenSvaQwen{} and \TauTwentySvaQwen{} in Qwen3-0.6B, and \TauTwoIoiGpt, \TauTenIoiGpt{} and \TauTwentyIoiGpt{} in IOI.
+\end{itemize}
+Two more results show why a low rate still matters.
+\begin{itemize}
+  \item \textbf{They are a larger share of the flagged set.} Most sites go unflagged, so the disagreements weigh more among the sites a sweep reports. Of the sites mean ablation flags, \FDPMeanSvaGpt\%, \FDPMeanSvaQwen\% and \FDPMeanIoiGpt\% are left unflagged by the individual average. That is the false-positive share if the average is taken as the reference. Let $k$ be the number of sites the individual average flags. The $k$ sites with the largest effects under mean ablation include \TopKOverlapSvaGpt{} of \TopKSvaGpt, \TopKOverlapSvaQwen{} of \TopKSvaQwen{} and \TopKOverlapIoiGpt{} of \TopKIoiGpt.
+  \item \textbf{They lie where a sweep makes its decisions.} The largest absolute effect of any misclassified site, under either method, is \MisSiteMaxSvaGpt, \MisSiteMaxSvaQwen{} and \MisSiteMaxIoiGpt. The strongest sites reach \EffectMaxSvaGpt, \EffectMaxSvaQwen{} and \EffectMaxIoiGpt. The median distance from $\tau$ is \DistMeanSvaGpt, \DistMeanSvaQwen{} and \DistMeanIoiGpt{} under mean ablation and \DistIndSvaGpt, \DistIndSvaQwen{} and \DistIndIoiGpt{} under the individual average. Strong sites are flagged under any method. The decisions a sweep has to make concern sites in this band.
+\end{itemize}
+At these sites, in addition, both summaries miss what individual donors do, as the cancellation result shows. A sweep that is right about the largest effects can still be wrong about which weak sites deserve attention.

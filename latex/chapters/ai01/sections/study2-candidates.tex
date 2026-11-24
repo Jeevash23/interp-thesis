@@ -1,0 +1,26 @@
+\begin{table}[H]
+\centering\footnotesize
+\caption{The complete Study \chapterstudy{2} candidate set. All entries are percentages. Behavioural columns give the lowest pairwise / top-1 accuracy across both families and orders. Classification minima span both references and all family--order cells. Selection means average those eight cells. Eligibility requires behavioural rates of at least 95 / 85 in every bank, fitting classification of at least 80 and selection classification of at least 90. Eligible pairs are ranked by their selection minimum, then mean.}
+\label{c4:tab:confirmation-candidates}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Pair & Screening PW / top-1 & Fitting PW / top-1 & Selection PW / top-1 \\
+\midrule
+F10/F11 & 100.0 / 100.0 & 100.0 / 100.0 & 100.0 / 93.8 \\
+F10/F13 & 100.0 / 100.0 & 100.0 / 100.0 & 100.0 / 96.9 \\
+F11/F12 & 100.0 / 100.0 & 99.2 / 98.4 & 100.0 / 93.8 \\
+F12/F13 & 100.0 / 100.0 & 99.2 / 98.4 & 100.0 / 96.9 \\
+\bottomrule
+\end{tabular}
+\par\medskip
+\begin{tabular}{@{}lrrrl@{}}
+\toprule
+Pair & Fitting min. & Selection min. & Selection mean & Decision \\
+\midrule
+F10/F11 & 97.7 & 96.9 & 99.0 & Selected \\
+F10/F13 & 98.4 & 91.4 & 97.9 & Eligible \\
+F11/F12 & 97.7 & 93.0 & 96.9 & Eligible \\
+F12/F13 & 93.8 & 71.9 & 91.4 & Fails selection \\
+\bottomrule
+\end{tabular}
+\end{table}

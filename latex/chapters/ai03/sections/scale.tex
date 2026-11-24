@@ -1,0 +1,70 @@
+\section{The prespecified tests in a larger model}
+\label{c3:sec:scale}
+
+The models so far are small. Studies~\chapterstudy{1}--\chapterstudy{4} use GPT-2 Small and Qwen3-0.6B, and Studies~\chapterstudy{3} and \chapterstudy{4} use GPT-2 Small only. Study~\chapterstudy{5} repeats three of their prespecified tests in Qwen3-1.7B~\citep{yang2025qwen3}, in float32, on a rented cloud GPU.
+\begin{itemize}
+  \item \textbf{R1.} Study~\chapterstudy{4}'s ordering of mean ablation's bias by component size (H7 and H8 of \cref{c3:sec:components}).
+  \item \textbf{R2.} Study~\chapterstudy{3}'s finding that mean ablation leaves single-head flags unchanged at $\tau=0.05$ (H1 of \cref{c3:sec:heads}).
+  \item \textbf{R3.} Study~\chapterstudy{2}'s finding that mean ablation misclassifies sites in residual-stream sweeps (\cref{c3:sec:sweeps}).
+\end{itemize}
+
+\subsection{Frozen design}\label{c3:auto:9.1}
+The protocol and predictions were hashed before any prompt was built and before the model ran on a task prompt. The prompts come from the generators of Studies~\chapterstudy{3} and \chapterstudy{4} with new seeds. There are \LgGroups{} agreement groups and \LgIoiPrompts{} IOI prompts in templates O0 and W0 (\cref{c3:app:prompts}), each with its full set of donors, plus separate calibration and development prompts. Every prompt string is new, because the \LgPriorStrings{} strings of the earlier studies were excluded. Qwen3-1.7B has 28 layers with 16 heads each. Five panels share the prompts.
+\begin{itemize}
+  \item \textbf{A.} Study~\chapterstudy{4}'s design at the agreement final token. It patches the residual stream, the MLP output and the attention-layer output of every layer, and every single head, in both directions (\LgSitesRes, \LgSitesMlp, \LgSitesAttn{} and \LgSitesHead{} site-directions). Its single heads form Study~\chapterstudy{3}'s agreement setting.
+  \item \textbf{B1 and B2.} Study~\chapterstudy{3}'s IOI settings, with every head at the final token and at the repeated subject (\LgHSitesIoiEnd{} head-sites each).
+  \item \textbf{C1 and C2.} Study~\chapterstudy{2}'s residual-stream sweeps of the agreement and IOI prompts (\LgSwSvaSites{} and \LgSwIoiSites{} sites).
+\end{itemize}
+Methods, normalised effects, thresholds and statistics follow the three earlier studies, whose frozen analyses were reused with only the model's dimensions, file paths and seeds changed.
+
+\paragraph{Decision rules.} R1 replicates if both H7 and H8 hold. R2 keeps Study~\chapterstudy{3}'s rule, under which averaging changes the flagged heads in a setting if the lower limit of the 98.33\% interval is at least 1. A lower limit of 0 is weak evidence on its own, so the protocol added a criterion for replication. The lower limit must be 0 and the upper limit at most 2\% of the setting's head-sites. A setting that meets neither rule is inconclusive. R3 replicates in a panel if the lower limit of its 97.5\% interval (two panels) is at least 1.
+
+\paragraph{Competence gates.} Qwen3-0.6B fell short of Study~\chapterstudy{3}'s accuracy gate, so the protocol fixed gates for both tasks in advance, measured on the intact model and the test prompts before any patching. The agreement panels required the grammatical verb to win on at least 90\% of the clean recipients and of the corrupted recipients, and the IOI panels required the indirect object to beat the subject on at least 90\% of the prompts. Qwen3-1.7B reached \LgGateClean\% and \LgGateCorrupt\% in agreement and \LgGateIoi\% in IOI, so all five panels ran.
+
+\paragraph{Execution.} A patch at one position leaves the earlier positions unchanged, so the run computed those positions once per recipient and ran several sites in one batch. Calibration compared this arrangement with the one-site, full-recomputation design of Studies~\chapterstudy{2}--\chapterstudy{4} in \LgEngineComparisons{} comparisons, with a maximum difference of \LgEngineMax{} logits. \Cref{c3:app:scale} gives the checks, the three amendments made during the run, each of which left the computation unchanged, and the cost.
+
+\subsection{Results}\label{c3:auto:9.2}
+\begin{table}[t]
+\centering\small
+\caption{Component-level results in Qwen3-1.7B (Study~\chapterstudy{5}, panel A, prespecified, final token, both directions). Columns are as in \cref{c3:tab:components}. Each cell gives the misclassified site-directions against the average of individual patches at $\tau=0.05$, with the mean absolute error in normalised effect in units of $10^{-3}$ in brackets. The interval for mean ablation is the 98.75\% bootstrap interval. Sampled donors give the mean over 1,000 draws.}
+\label{c3:tab:scale-components}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrccccrr@{}}
+\toprule
+Component & Sites & Flagged & Mean ablation & Token groups & MIX8 & 8 sampled & Bias & Spread \\
+\midrule
+Residual stream & \LgSitesRes & \LgFlagIndRes & \LgMisRes{}~\mbox{\LgMisCIRes} (\LgMeanErrRes) & \LgTokMisRes{} (\LgTokErrRes) & \LgMixMisRes{} (\LgMixErrRes) & \LgSampleMisRes{} (\LgSampleErrRes) & \LgBiasRes & \LgSpreadRes \\
+MLP output & \LgSitesMlp & \LgFlagIndMlp & \LgMisMlp{}~\mbox{\LgMisCIMlp} (\LgMeanErrMlp) & \LgTokMisMlp{} (\LgTokErrMlp) & \LgMixMisMlp{} (\LgMixErrMlp) & \LgSampleMisMlp{} (\LgSampleErrMlp) & \LgBiasMlp & \LgSpreadMlp \\
+Attention layer & \LgSitesAttn & \LgFlagIndAttn & \LgMisAttn{}~\mbox{\LgMisCIAttn} (\LgMeanErrAttn) & \LgTokMisAttn{} (\LgTokErrAttn) & \LgMixMisAttn{} (\LgMixErrAttn) & \LgSampleMisAttn{} (\LgSampleErrAttn) & \LgBiasAttn & \LgSpreadAttn \\
+Single head & \LgSitesHead & \LgFlagIndHead & \LgMisHead{}~\mbox{\LgMisCIHead} (\LgMeanErrHead) & \LgTokMisHead{} (\LgTokErrHead) & \LgMixMisHead{} (\LgMixErrHead) & \LgSampleMisHead{} (\LgSampleErrHead) & \LgBiasHead & \LgSpreadHead \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{R1. The ordering by component size replicates.}
+The mean absolute bias falls from \LgBiasRes{} for the residual stream to \LgBiasMlp{} for MLP outputs, \LgBiasAttn{} for attention-layer outputs and \LgBiasHead{} for single heads. All three adjacent differences have intervals above zero (\LgDiffResMlp{}~\mbox{\LgDiffCIResMlp}, \LgDiffMlpAttn{}~\mbox{\LgDiffCIMlpAttn} and \LgDiffAttnHead{}~\mbox{\LgDiffCIAttnHead}). The median donor spread falls in the same order, from \LgSpreadRes{} to \LgSpreadMlp, \LgSpreadAttn{} and \LgSpreadHead{} (\cref{c3:tab:scale-components}). Mean ablation misclassifies \LgMisRes{} residual-stream site-directions~\mbox{\LgMisCIRes} and \LgMisMlp{} MLP sites~\mbox{\LgMisCIMlp}, and every attention-layer and single-head flag matches the individual average. As in GPT-2 Small, token grouping has a smaller error than eight sampled donors for every kind of component, below the 2.5th percentile of the sampled-donor errors in each.
+
+\begin{table}[t]
+\centering\small
+\caption{Single-head flags in Qwen3-1.7B (Study~\chapterstudy{5}, panels A, B1 and B2, prespecified). Misclassified head-sites under mean ablation against the average of individual patches at $\tau=0.05$, with the 98.33\% interval. The finding of Study~\chapterstudy{3} replicates in a setting if the lower limit is 0 and the upper limit is at most the 2\% bound. It is contradicted if the lower limit is at least 1. Token grouping and eight sampled donors (mean over 1,000 draws) are as in \cref{c3:tab:heads}.}
+\label{c3:tab:scale-heads}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrcrccl@{}}
+\toprule
+Setting & Head-sites & Flagged & Mean ablation & Bound & Token groups & 8 sampled & Outcome \\
+\midrule
+Agreement, final token & \LgHSitesAgr & \LgHFlagAgr & \LgHMisAgr{}~\mbox{\LgHMisCIAgr} & \LgHBoundAgr & \LgHTokMisAgr & \LgHSampleMisAgr & \LgHVerdictAgr \\
+IOI, final token & \LgHSitesIoiEnd & \LgHFlagIoiEnd & \LgHMisIoiEnd{}~\mbox{\LgHMisCIIoiEnd} & \LgHBoundIoiEnd & as mean & \LgHSampleMisIoiEnd & \LgHVerdictIoiEnd \\
+IOI, repeated subject & \LgHSitesIoiSTwo & \LgHFlagIoiSTwo & \LgHMisIoiSTwo{}~\mbox{\LgHMisCIIoiSTwo} & \LgHBoundIoiSTwo & \LgHTokMisIoiSTwo & \LgHSampleMisIoiSTwo & \LgHVerdictIoiSTwo \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{R2. Single-head flags hold in two settings and change in the third.}
+In agreement, mean ablation flags exactly the head-sites the individual average flags (\LgHMisAgr{}~\mbox{\LgHMisCIAgr}). At the IOI final token it changes one flag (\LgHMisIoiEnd{}~\mbox{\LgHMisCIIoiEnd}). Head \LgHChangedIoiEndA{} moves from \LgHChangedIndIoiEndA{} to \LgHChangedMeanIoiEndA, just across the threshold. Both settings replicate Study~\chapterstudy{3} (\cref{c3:tab:scale-heads}). At the repeated subject, mean ablation changes \LgHMisIoiSTwo{} flags~\mbox{\LgHMisCIIoiSTwo}, which contradicts Study~\chapterstudy{3}'s finding. Both are layer-0 heads that the individual average flags and mean ablation does not. Head \LgHChangedIoiSTwoA{} falls from \LgHChangedIndIoiSTwoA{} to \LgHChangedMeanIoiSTwoA{} and head \LgHChangedIoiSTwoB{} from \LgHChangedIndIoiSTwoB{} to \LgHChangedMeanIoiSTwoB. Grouping the donors by their name at that position costs \LgHTokEvalsIoiSTwo{} evaluations per head-site on average. It gives both heads their individual-average effects and keeps every flag. A plausible reading, untested here, is that a first-layer head at the repeated subject carries mostly the name at that position, so its donors differ as much as the residual stream's do where donors carry different words. The robustness of single heads found in GPT-2 Small therefore holds for most heads in Qwen3-1.7B, with these early heads at a position where the donors' words differ as the exception.
+
+\paragraph{R3. Residual-stream sweeps misclassify in both tasks.}
+Mean ablation misclassifies \LgSwSvaMis{} of \LgSwSvaSites{} agreement sites~\mbox{\LgSwSvaMisCI} and \LgSwIoiMis{} of \LgSwIoiSites{} IOI sites~\mbox{\LgSwIoiMisCI}, so R3 replicates in both panels. The rates, \LgSwSvaRate\% and \LgSwIoiRate\%, lie in or near the range of Study~\chapterstudy{2} (\MisRatePctLow--\MisRatePctHigh\%). In agreement the misclassified sites lie at the \LgSwSvaWhere. In IOI they lie at the \LgSwIoiWhere. These are the positions where the donors' words differ and the positions after them. Grouping donors by the final noun at every position removed every agreement misclassification in the smaller models. Here it misclassifies \LgSwSvaNounMis{} sites, \LgNounMisAdj{} of them at the adjective, where its banks still mix adjectives. The token rule of \cref{c3:sec:remedies} groups by the adjective at that position. It misclassifies \LgTokRuleMis{} site, at the \LgTokRuleWhere{} in block \LgTokRuleBlock. There the rule falls back to mean ablation and moves an individual-average effect of \LgTokRuleInd{} to \LgTokRuleMean.
+
+\paragraph{Numerical checks.}
+The numerical checks passed except for a narrow failure in the IOI replays. Calibration passed, with a maximum logit error of \LgCalMax. All \LgTestRows{} test recipients, each counted once per panel, passed their built-in identity and target-entry checks (largest error \LgCheckMax). The replays recomputed the first test recipients of each panel in new processes. They passed in agreement and failed narrowly in IOI. Every agreement replay matched the test outputs within \LgReplayAgrMax{} logits. But \LgReplayOverPrimary{} primary replays of IOI recipients differed by \LgReplayLow{} to \LgReplayMax{} logits, above the protocol's tolerance of 0.001. Under the protocol this stopped the study for review. A post hoc bound shows what differences of this size could do. They move a normalised effect by at most \LgReplayBound, while the effect closest to $\tau$ lies \LgReplayClosest{} from it. No flag or count therefore depends on them. The results are reported with this disclosure (\cref{c3:app:scale}).

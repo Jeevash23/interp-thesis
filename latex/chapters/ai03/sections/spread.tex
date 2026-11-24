@@ -1,0 +1,52 @@
+\section{The gap follows donor spread}
+\label{c3:sec:spread}
+
+\subsection{One donor population, four ways to split it}\label{c3:auto:4.1}
+To isolate spread, Study~\chapterstudy{1} keeps the donor population fixed and changes only how donors are grouped. A simple comparison of word pools would not do this. Swapping one noun pool for another changes three things at once, which words appear, how far they lie from the recipient and how much they vary. For each recipient, the 64 donors are indexed by context $s$ (the adjective) and final noun $n$, each from 0 to 7. Both orders are randomised per recipient. A policy $K\in\{1,2,4,8\}$ and a rotation $r\in\{0,\dots,7\}$ define the bank
+\begin{equation}
+B_{K,r}=\{\,(s,\;(r+\lfloor sK/8\rfloor)\bmod 8): s=0,\dots,7\,\}.
+\end{equation}
+Each bank holds eight different prompts, one per context, with exactly $K$ distinct final nouns (\cref{c3:fig:partitions}). Across the eight rotations, every donor appears exactly once for each $K$. The average of $R_B$ over the eight banks is therefore the same for every policy, and we verified this to floating-point precision. The only thing that changes is which donors are averaged together.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{chapters/ai03/figures/fig-partitions.pdf}
+\caption{Four ways to split the same 64 donors into eight banks. Each row is a bank, each column a context, and each number a final noun. Every column contains every noun once in every panel, so all four splits use the same donors. $K$ is the number of distinct final nouns in a bank.}
+\label{c3:fig:partitions}
+\end{figure}
+
+Mixing final nouns in a bank raised the gap in every recipient. The primary endpoint averages the absolute gap $|D_B|$ within each recipient over the three intermediate final-token sites, both directions and all eight rotations. It then takes $K{=}8$ minus $K{=}1$. The difference is \GroupDiffGpt{} logits in GPT-2 Small and \GroupDiffQwen{} in Qwen3-0.6B (\cref{c3:tab:grouping}). It is positive for all 64 recipients in each model. Same-noun banks have almost no gap, so the ratio of the two means is large (\GroupFoldGpt-fold and \GroupFoldQwen-fold). The absolute gap at $K{=}8$ is the more useful summary. It is about \GroupKeightShareGpt\% and \GroupKeightShareQwen\% of the clean-minus-corrupted margin difference. Most of the rise comes with the second noun. In probability the gaps are small, at most \ProbGapMaxGpt{} and \ProbGapMaxQwen{} (prespecified secondary), because these prompts give both verbs low probability (\cref{c3:sec:discussion}). At the head-noun position, which precedes the final noun, the grouping cannot matter, because every bank contains the same eight states there. As expected, the centroid-patch outcomes there agree across policies to within \AnchorMaxGpt{} logits.
+
+\begin{table}[t]
+\centering\small
+\caption{Balanced grouping (Study~\chapterstudy{1}). Mean absolute pooling gap in logits for each grouping policy $K$, averaged over three intermediate final-token sites, both directions and eight rotations within each of 64 recipients. The difference $K{=}8$ minus $K{=}1$ is the primary endpoint, with 97.5\% bootstrap intervals adjusted for the two models. The full curve is a prespecified secondary result. Fold changes in the text are ratios of the unrounded means.}
+\label{c3:tab:grouping}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Model & $K{=}1$ & $K{=}2$ & $K{=}4$ & $K{=}8$ & Difference, $K{=}8$ minus $K{=}1$ \\
+\midrule
+GPT-2 Small & \GroupKGpt & \GroupKtwoGpt & \GroupKfourGpt & \GroupKeightGpt & \GroupDiffGpt{}~\mbox{\GroupDiffCIGpt} \\
+Qwen3-0.6B & \GroupKQwen & \GroupKtwoQwen & \GroupKfourQwen & \GroupKeightQwen & \GroupDiffQwen{}~\mbox{\GroupDiffCIQwen} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{The gap rises with the spread of each bank}\label{c3:auto:4.2}
+\Cref{c3:eq:quadratic} predicts that the gap should track the spread of each bank, whatever its labels, if the curvature along the donors' directions of variation is similar across banks. Mixing nouns raises the mean squared radius of a GPT-2 bank from \RadiusKoneGpt{} at $K{=}1$ through \RadiusKtwoGpt{} and \RadiusKfourGpt{} to \RadiusKeightGpt{} at $K{=}8$. In Qwen it rises from \RadiusKoneQwen{} to \RadiusKeightQwen. This is a prespecified secondary result. The rise is as $1-1/K$ predicts for the part of the spread that comes from the final noun.
+
+The rest of this subsection is a post hoc analysis of Study~\chapterstudy{1}'s saved outputs. We regress $\log|D_B|$ on $\log r^2_B$ across all banks, with a separate intercept for every recipient, site and direction. The slope is \SlopeGpt{}~\mbox{\SlopeCIGpt} in GPT-2 Small and \SlopeQwen{}~\mbox{\SlopeCIQwen} in Qwen3-0.6B, with recipient-bootstrap intervals (\cref{c3:fig:spread}). Both are slightly below the value of 1 that \cref{c3:eq:quadratic} gives under that condition. Spread alone explains \RsqSpreadGpt{} and \RsqSpreadQwen{} of the within-cell variance. Most of this comes from the contrast between same-noun banks and the rest. Spread and $K$ are also nearly collinear by construction. The policy labels alone explain \RsqKGpt{} and \RsqKQwen, and adding $K$ to spread raises $R^2$ only from \RsqSpreadThreeGpt{} to \RsqBothGpt{} (Qwen \RsqSpreadThreeQwen{} to \RsqBothQwen). The relation also holds with $K$ fixed. Across the eight rotations of one policy, whose banks differ only a little in spread, the slope is \SlopeWithinGpt{}~\mbox{\SlopeWithinCIGpt} and \SlopeWithinQwen{}~\mbox{\SlopeWithinCIQwen}. Across $K=2$, 4 and 8 alone it is \SlopeHighKGpt{}~\mbox{\SlopeHighKCIGpt} and \SlopeHighKQwen{}~\mbox{\SlopeHighKCIQwen}. These smaller differences in spread explain at most \RsqWithinHigh{} of the variance. The data are consistent with a spread effect. Mixed-noun banks have much more spread, and their gaps are larger by about the amount the spread predicts. An earlier six-model study (P2, \cref{c3:app:history}) moved the donors of restoration-direction banks halfway towards their centroid. That kept \STwoRadiusLow--\STwoRadiusHigh\% of the absolute gap, which corresponds to slopes of \STwoSlopeLow--\STwoSlopeHigh{} in the same coordinates. So the gap fell with spread there too, though by less than the slope above implies.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{chapters/ai03/figures/fig-spread.pdf}
+\caption{The pooling gap grows with the spread of the bank (Study~\chapterstudy{1}, post hoc). Each point is one bank at one of the three intermediate final-token sites, in one direction. Both axes are centred on the mean of the recipient, site and direction to which the bank belongs, which is the comparison made by the fitted model. Large markers are medians for each policy $K$. The dashed line is the fitted slope, and the dotted line has slope 1.}
+\label{c3:fig:spread}
+\end{figure}
+
+\Cref{c3:app:curvature} adds two analyses. The first is a post hoc calculation for \CurvBanks{} GPT-2 Small banks from Study~\chapterstudy{2}. The exact second-order term of \cref{c3:eq:quadratic} predicts the measured gap almost exactly when the donors share the final noun ($R^2=\CurvRsqNoun$). When they carry different final nouns, it overpredicts the gap by \CurvRatioMixed\% in mean absolute value. At the final token, nearly all of the spread comes from the identity of the final noun. Banks that share the adjective but vary the final noun have almost the same gap as fully mixed banks.
+
+\newpage
+\subsection{The bias is large relative to weak effects}\label{c3:auto:4.3}
+The second prediction concerns the size of the bias relative to the effect being measured. At weak sites the bias can be several times the effect. In a post hoc comparison, \cref{c3:tab:bias} in \cref{c3:app:extra} sets two quantities side by side at each final-token site. One is the effect of individual patches ($R$ minus the unpatched recipient). The other is the centroid bias ($M-R$) for $K{=}1$ and $K{=}8$ banks. In GPT-2 Small the deepest site is where the patch carries most of the answer. There the bias is a few per cent of the effect (ratios \RatioGptRestoreThree{} and \RatioGptDestroyThree). Qwen3-0.6B differs. Its deepest-site ratios are \RatioQwenRestoreThree{} and \RatioQwenDestroyThree, because in the destruction direction its individual patches there move the margin by only \EffectQwenDestroyThreeAbs{} logits. At the two earlier sites, individual patches move the margin by only \WeakEffectLow--\WeakEffectHigh{} logits, while the mixed-noun bias is \WeakBiasLow--\WeakBiasHigh{} logits in absolute size. There the bias is up to \MaxBiasRatioGpt{} times the effect in GPT-2 Small and \MaxBiasRatioQwen{} times in Qwen3-0.6B. In units of the full clean-minus-corrupted margin difference (\CleanMinusCorruptGpt{} and \CleanMinusCorruptQwen{} logits), it reaches \MaxBiasGapGpt\% and \MaxBiasGapQwen\%. Same-noun banks remove almost all of it.
+
+Qwen prefers the grammatical verb on \PairAccQwen\% of the clean prompts in this experiment, against \PairAccGpt\% for GPT-2. Its results therefore describe pooling on these prompts rather than a reliable agreement mechanism. In GPT-2 Small the $K{=}8$ bias favours the clean answer at every site and in both directions. In Qwen3-0.6B it changes sign at two of the six sites, so its direction cannot be corrected by a fixed rule. The next section asks how often bias of this size changes which sites a sweep reports as important.

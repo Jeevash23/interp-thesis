@@ -1,0 +1,60 @@
+\section{A prespecified test across components}
+\label{c3:sec:components}
+
+Mean ablation misclassified residual-stream sites in Study~\chapterstudy{2} but left every single-head flag unchanged in Study~\chapterstudy{3}. The spread relation of \cref{c3:sec:spread} suggests that the difference comes from the size of what is patched. Study~\chapterstudy{4} tests this directly. On fresh agreement prompts in GPT-2 Small it patches four kinds of component at the same position, the final token, in both directions.
+\begin{itemize}
+  \item The residual stream after each block.
+  \item Each MLP output.
+  \item Each attention-layer output, which is the sum of all heads including the projection bias.
+  \item Each single head, as in Study~\chapterstudy{3}.
+\end{itemize}
+That gives 12 layers of each of the first three kinds and 144 heads, \CompSites{} site-directions in all.
+
+\subsection{Frozen design}\label{c3:auto:8.1}
+The prompts follow the agreement design of Studies~\chapterstudy{2} and \chapterstudy{3}. There are 64 fresh test groups, each with the $8\times 8$ grid of donors, plus separate calibration and development groups (\cref{c3:app:components}). At every site the study compares the same methods as Study~\chapterstudy{3} with the average of the 64 individual patches. These are mean ablation, token grouping (eight banks that share the final noun), MIX8, and eight sampled donors (1,000 draws). The study also measures the donors' spread in the residual space, mapping heads through $W_O$. The protocol, code, prompts and development records were frozen before any test output. The development run of four groups informed the predictions. We number them H5--H8 here to continue Study~\chapterstudy{3}'s H1--H4, and the frozen protocol numbers them 1--4.
+\begin{itemize}
+  \item \textbf{H5, misclassification.} The count of sites whose flag under mean ablation differs from the individual average at $\tau=0.05$, per kind, with a 98.75\% stratified bootstrap interval that allows for four kinds. The prediction was misclassifications for the residual stream and the MLP outputs (lower limit at least 1), and none for attention-layer outputs and single heads (lower limit 0).
+  \item \textbf{H6, equal budget.} Token grouping against eight sampled donors by mean absolute error. Token grouping wins if its error is below the 2.5th percentile of the sampled-donor errors. Sampled donors win if it is above the 97.5th, and otherwise neither wins. The prediction was that token grouping wins for all four kinds, because at the final token its banks hold the varying word fixed.
+  \item \textbf{H7, ordering.} The mean absolute centroid bias is ordered residual stream > MLP output > attention-layer output > single head. This is supported if all three adjacent differences have bootstrap 95\% intervals above zero.
+  \item \textbf{H8, spread.} The median donor spread has the same order, and the order of kinds by spread matches the order by bias.
+\end{itemize}
+
+\subsection{Results}\label{c3:auto:8.2}
+\begin{table}[t]
+\centering\small
+\caption{Component-level results (Study~\chapterstudy{4}, prespecified, GPT-2 Small, final token, both directions). ``Flagged'' counts site-directions that the average of individual patches flags at $\tau=0.05$. For each method the first number is the count of misclassified site-directions. The second, in brackets, is the mean absolute error in normalised effect in units of $10^{-3}$. The interval for mean ablation is the prespecified 98.75\% bootstrap interval. Sampled donors give the mean over 1,000 draws. Bias is the mean absolute difference between mean ablation and the individual average. Spread is the median mean squared radius of the 64 donors in the residual space.}
+\label{c3:tab:components}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrccccrr@{}}
+\toprule
+Component & Sites & Flagged & Mean ablation & Token groups & MIX8 & 8 sampled & Bias & Spread \\
+\midrule
+Residual stream & \CompSitesRes & \CompFlagIndRes & \CompMisRes{}~\mbox{\CompMisCIRes} (\CompMeanErrRes) & \CompTokMisRes{} (\CompTokErrRes) & \CompMixMisRes{} (\CompMixErrRes) & \CompSampleMisRes{} (\CompSampleErrRes) & \CompBiasRes & \CompSpreadRes \\
+MLP output & \CompSitesMlp & \CompFlagIndMlp & \CompMisMlp{}~\mbox{\CompMisCIMlp} (\CompMeanErrMlp) & \CompTokMisMlp{} (\CompTokErrMlp) & \CompMixMisMlp{} (\CompMixErrMlp) & \CompSampleMisMlp{} (\CompSampleErrMlp) & \CompBiasMlp & \CompSpreadMlp \\
+Attention layer & \CompSitesAttn & \CompFlagIndAttn & \CompMisAttn{}~\mbox{\CompMisCIAttn} (\CompMeanErrAttn) & \CompTokMisAttn{} (\CompTokErrAttn) & \CompMixMisAttn{} (\CompMixErrAttn) & \CompSampleMisAttn{} (\CompSampleErrAttn) & \CompBiasAttn & \CompSpreadAttn \\
+Single head & \CompSitesHead & \CompFlagIndHead & \CompMisHead{}~\mbox{\CompMisCIHead} (\CompMeanErrHead) & \CompTokMisHead{} (\CompTokErrHead) & \CompMixMisHead{} (\CompMixErrHead) & \CompSampleMisHead{} (\CompSampleErrHead) & \CompBiasHead & \CompSpreadHead \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{chapters/ai03/figures/fig-components.pdf}
+\caption{Bias of mean ablation across components (Study~\chapterstudy{4}). The left panel plots the absolute difference between mean ablation and the average of individual patches against the donors' spread in the residual space, with one point per site-direction. Black rings mark misclassified sites. The right panel gives the mean absolute bias per layer for each kind of component, coloured as on the left. Dashed lines mark the threshold $\tau=0.05$.}
+\label{c3:fig:components}
+\end{figure}
+
+\paragraph{H5. Misclassification in the residual stream and at one MLP site.}
+Mean ablation misclassifies \CompMisRes{} residual-stream site-directions~\mbox{\CompMisCIRes}, \CompMisMlp{} MLP site~\mbox{\CompMisCIMlp}, and no attention-layer~\mbox{\CompMisCIAttn} or single-head site~\mbox{\CompMisCIHead} (\cref{c3:tab:components}). The residual-stream prediction meets the prespecified rule (lower limit at least 1), and the MLP prediction falls short of it. For attention-layer outputs and single heads the rule asked only for a lower limit of 0, which is weak evidence on its own. The stronger result is the observed count of zero, with an upper limit of one site in each kind. The four kinds behave as follows.
+\begin{itemize}
+  \item \textbf{Residual stream.} The misclassifications repeat Study~\chapterstudy{2}'s pattern on fresh prompts. Of them, \CompMisDestroyRes{} are in the destruction direction in blocks \CompMisDestroyBlocksRes. There the average of the individual patches changes the margin by at most \CompMisDestroyIndMaxRes\% of the clean-minus-corrupted difference, and mean ablation reports \CompMisDestroyMeanLowRes--\CompMisDestroyMeanHighRes\%. The other \CompMisRestoreRes{} are restoration sites in blocks \CompMisRestoreBlocksRes, whose weak individual-average effects the centroid pushes over the threshold.
+  \item \textbf{MLP outputs.} The single misclassified site is the one the development run pointed to, the layer-0 MLP in the destruction direction (individual average \CompMisDestroyIndMlp, mean ablation \CompMisDestroyMeanMlp). Its interval reaches zero, so the prediction of misclassification is not supported by the prespecified rule.
+  \item \textbf{Attention-layer outputs and single heads.} Every flag matched the individual average, as predicted.
+\end{itemize}
+The pattern holds at the prespecified secondary thresholds. Mean ablation misclassifies \CompMisTwoRes{} and \CompMisTenRes{} residual-stream site-directions at $\tau=0.02$ and 0.10, \CompMisTwoMlp{} and \CompMisTenMlp{} MLP sites, and zero attention-layer or single-head sites. The residual-stream count falls to \CompMisTenRes{} at $\tau=0.10$ because most of its misclassified sites lie between the two thresholds.
+
+\paragraph{H7 and H8. Bias follows the size of the component.}
+Across the four kinds of component, the bias is largest for the residual stream and smallest for single heads. The mean absolute bias falls from \CompBiasRes{} for the residual stream to \CompBiasMlp{} for MLP outputs, \CompBiasAttn{} for attention-layer outputs and \CompBiasHead{} for single heads. All three adjacent differences have intervals above zero (H7 supported). The median donor spread falls in the same order, \CompSpreadRes, \CompSpreadMlp, \CompSpreadAttn{} and \CompSpreadHead, so the order of components by spread matches their order by bias (H8 supported, \cref{c3:fig:components}). Within a component the relation is weaker. Across the layers of the residual stream, MLP outputs and attention-layer outputs the bias shows little relation to spread (log--log slopes \CompSlopeRes, \CompSlopeMlp{} and \CompSlopeAttn). Across single heads it does (\CompSlopeHead). Spread sets the scale of the bias between components, while the curvature of what follows varies from layer to layer.
+
+\paragraph{H6. Token grouping beats sampled donors for every component.}
+At the final token the token banks hold the varying word fixed, and token grouping has the smaller error for every kind of site. Its errors are \CompTokErrRes, \CompTokErrMlp, \CompTokErrAttn{} and \CompTokErrHead{} ($\times 10^{-3}$), against \CompSampleErrRes, \CompSampleErrMlp, \CompSampleErrAttn{} and \CompSampleErrHead{} for eight sampled donors, each below the 2.5th percentile of the sampled-donor errors (H6 supported). As in Study~\chapterstudy{3}, the difference for single heads is too small to matter for the flags. Token grouping keeps every flag, and eight sampled donors change \CompSampleMisHead{} flags per draw on average. A prespecified secondary comparison of bias with sampling noise, as in \cref{c3:sec:heads}, separates the components in the same way. Near the threshold, mean ablation's bias exceeds the eight-donor standard deviation for the residual stream and MLP outputs and falls below it for single heads. \Cref{c3:app:components} gives this comparison and lists every site-direction that any method flags. Study~\chapterstudy{5} repeats H7 and H8 in Qwen3-1.7B, where both hold (\cref{c3:sec:scale}).

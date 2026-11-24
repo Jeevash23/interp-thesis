@@ -1,0 +1,294 @@
+\section{Prompts}
+\crefalias{section}{appendix}\label{c3:app:prompts}
+
+\paragraph{Agreement.}
+The two templates are ``At the station, the [adjective] [head] near the [distractor]'' and ``At the office, the [adjective] [head] beside the [distractor]''. The prompt ends at the distractor and the answer is the next token, ``is'' or ``are''. Head nouns and distractors come from a pool of \SvaNounPool{} nouns. Their singular and plural forms are single tokens in both tokenisers, as are the \SvaAdjPool{} adjectives. A beginning-of-sequence token is prepended. For GPT-2 it is \texttt{<|endoftext|>}, and for Qwen it is its configured beginning-of-sequence token, also \texttt{<|endoftext|>}. The recipient's final noun never occurs among its donors. Study~\chapterstudy{1} used 64 test groups. Study~\chapterstudy{2} used 64 fresh groups for GPT-2 Small and the first 32 of them for Qwen3-0.6B, a size fixed in advance from the measured run time. Study~\chapterstudy{3} used 64 further fresh test groups, with separate groups for calibration and development, and Study~\chapterstudy{4} another 64, with four calibration and four development groups.
+
+\paragraph{IOI.}
+Family O (Studies~\chapterstudy{1} and \chapterstudy{2}) holds these four templates.
+\begin{itemize}
+  \item When [N1] and [N2] went to the [place], [S] gave a [object] to
+  \item After [N1] and [N2] visited the [place], [S] handed a [object] to
+  \item While [N1] and [N2] were at the [place], [S] passed a [object] to
+  \item Before [N1] and [N2] left the [place], [S] offered a [object] to
+\end{itemize}
+Family W (Study~\chapterstudy{2}) holds the \NumTemplatesW{} templates of \citet{wang2023ioi} that contain both a place and an object, written without the final name. An example is ``Then, [N1] and [N2] went to the [place]. [S] gave a [object] to''. In ABBA order N1 is the indirect object and N2 the subject. BABA swaps them. In Studies~\chapterstudy{2} and \chapterstudy{3} the \NumNames{} names, \NumPlaces{} places and \NumObjects{} objects are single GPT-2 tokens (Study~\chapterstudy{1} used \SOnePlaces{} places and \SOneObjects{} objects), and no beginning-of-sequence token is used, following \citet{wang2023ioi}. ABC donors replace N1, N2 and S with three distinct names, none equal to the recipient's two names. Names-only donors (N) keep the recipient's place and object. Names-place-object donors (NPO) replace both with different words. The Study~\chapterstudy{2} sweep uses templates O0 and W0, the first family-O template above and the family-W example, with 64 NPO donors per prompt. Study~\chapterstudy{3} uses the same two templates, with 64 fresh test prompts and separate calibration and development prompts, each with 64 NPO donors.
+
+\paragraph{Circuit nodes.}
+Four groups of heads are kept at the final token. They are the name movers \headpar{9}{9}, \headpar{10}{0} and \headpar{9}{6}, the backup name movers \headpar{10}{10}, \headpar{10}{6}, \headpar{10}{2}, \headpar{10}{1}, \headpar{11}{2}, \headpar{9}{7}, \headpar{9}{0} and \headpar{11}{9}, the negative name movers \headpar{10}{7} and \headpar{11}{10}, and the S-inhibition heads \headpar{7}{3}, \headpar{7}{9}, \headpar{8}{6} and \headpar{8}{10}. Induction heads \headpar{5}{5}, \headpar{5}{8}, \headpar{5}{9}, \headpar{6}{9} and duplicate-token heads \headpar{0}{1}, \headpar{0}{10}, \headpar{3}{0} are kept at the second subject mention. Previous-token heads \headpar{2}{2}, \headpar{4}{11} are kept at the token after the first subject mention. Heads are written layer.head, both counted from zero.
+
+\section{Numerical checks}
+\crefalias{section}{appendix}\label{c3:app:numerics}
+
+Every study calibrated its interventions before collecting data, and every test run repeated the target-entry check.
+\begin{itemize}
+  \item \textbf{Identity.} Patching a recipient with its own activation reproduces its logits. The largest identity error is \NumIdentityMax{} logits in Studies~\chapterstudy{1} and \chapterstudy{2}, whose test runs repeated this check, and the largest error in any calibration check is \ConfCalMax{} in Study~\chapterstudy{3} and \CompCalMax{} in Study~\chapterstudy{4}.
+  \item \textbf{Duplicate donors.} A centroid of eight identical donors equals that donor.
+  \item \textbf{Positions that cannot change (Studies~\chapterstudy{1} and \chapterstudy{2}).} A patch at a position before the first token that differs between donor and recipient leaves the output unchanged. A final-block patch at the last token reproduces the donor's logits.
+  \item \textbf{Target entries only.} Every patch changes exactly the intended entries of the activation, and the measured change elsewhere is exactly zero.
+\end{itemize}
+In the circuit assay, keeping every node reproduces the unpatched model, and the kept nodes are recomputed and not frozen. Logit tolerances are 0.001. Experiment A and Studies~\chapterstudy{1}, \chapterstudy{3} and \chapterstudy{4} also checked probabilities against $2\times10^{-5}$. The sweeps checked logits only.
+
+Each study also ran a fixed set of test cases a second time, in a separate process. Study~\chapterstudy{1} reran four agreement groups per model and eight circuit cases. Study~\chapterstudy{2} reran three recipients per family and correctness stratum and two recipients per sweep panel. Study~\chapterstudy{3} reran the first two test recipients of each setting, and Study~\chapterstudy{4} the first two test groups. The reruns of Studies~\chapterstudy{1} and \chapterstudy{2} \NumReplayText, as did those of Studies~\chapterstudy{3} and \chapterstudy{4} (\cref{c3:app:heads,c3:app:components}).
+
+Inference in Studies~\chapterstudy{1}--\chapterstudy{4} used Python 3.12.14, PyTorch 2.13.0 with CUDA 13.0, Transformers 5.16.1 and NumPy 2.5.2 on one NVIDIA RTX 4050 laptop GPU. Study~\chapterstudy{5} ran in the cloud (\cref{c3:app:scale}). The GPT-2 Small revision is \texttt{607a30d7}, and the Qwen3-0.6B revision is \texttt{c1899de2}. Every weight file matched its recorded SHA-256 digest before each study.
+
+\section{Earlier studies}
+\crefalias{section}{appendix}\label{c3:app:history}
+
+\paragraph{P1 (12 September 2026).}
+This pilot on GPT-2 Small and Medium compared mean and individual patches at eight residual sites and summarised the six outside the final block. It found small aggregate gaps (\SOneGapSmall{} and \SOneGapMedium{} logits), most of which entered before the final normalisation. Halving every donor's distance from the bank centroid reduced them by \SOneHalfReductionSmall\% and \SOneHalfReductionMedium\%. P2 superseded it.
+
+\paragraph{P2 (September 2026).}
+This study ran \STwoInterventions{} residual interventions on six float32 checkpoints from four families. The checkpoints were GPT-2 Small, Medium and Large, Pythia-410M, TinyLlama-1.1B and Qwen3-0.6B. It covered three tasks (IOI, agreement and key--value retrieval) with narrow and broad eight-donor banks. It split the gap into a part that enters while the patched state propagates through the remaining blocks and a part that enters at the final normalisation. The propagation part was larger in all six models. Two later findings limit that result.
+\begin{itemize}
+  \item Agreement banks at the final token mixed several word identities, whereas most other task and position cells did not. Agreement at the final token therefore supplied \STwoShareLow--\STwoShareHigh\% of the aggregate difference between the propagation and normalisation parts, so the comparison confounded task with donor spread. Study~\chapterstudy{1} was designed to remove that confound.
+  \item Shrinking the donors of restoration-direction banks halfway towards the centroid kept \STwoRadiusLow--\STwoRadiusHigh\% of the gap. The gap therefore falls with spread, though by less than the Study~\chapterstudy{1} slope implies (\cref{c3:sec:spread}).
+\end{itemize}
+A head-level ranking check found no reversals larger than 0.05 logits. It did not include the three main name-mover heads, so it says little about circuit conclusions. A bfloat16 extension to Qwen3-1.7B passed calibration but failed its full-run numerical checks and is not used. Study~\chapterstudy{5} runs that model in float32 (\cref{c3:sec:scale}).
+
+\section{Second-order prediction and the source of spread}
+\crefalias{section}{appendix}\label{c3:app:curvature}
+
+\paragraph{Second-order prediction (post hoc).}
+For \CurvBanks{} agreement banks from Study~\chapterstudy{2} we computed the right-hand side of \cref{c3:eq:quadratic} exactly. These are GPT-2 Small banks from \CurvGroups{} groups, at the final token of blocks 2, 5 and 8, in both directions, and of the three kinds described in the next paragraph. The Hessian of the margin at each bank centroid was obtained by automatic differentiation.
+\begin{itemize}
+  \item \textbf{Small spread.} For banks whose donors share the final noun, the second-order term predicts the measured gap almost exactly ($R^2=\CurvRsqNoun$, slope \CurvSlopeNoun).
+  \item \textbf{Large spread.} For banks whose donors carry different final nouns, the prediction tracks the measured gap (correlation at least \CurvCorrMixed) but explains less of it ($R^2=\CurvRsqMixed$ against the identity line). It is also too large on average, by \CurvRatioMixed\% in mean absolute value.
+\end{itemize}
+At large spread the second-order term overpredicts the gap, so higher-order terms reduce it on net. Across all banks, predicted and measured gaps have the same sign in \CurvSignAll\% of cases. The analysis covers GPT-2 Small only.
+
+\paragraph{Which part of the spread comes from the final noun?}
+Study~\chapterstudy{2} splits each fresh agreement grid in two more ways (\cref{c3:sec:sweeps}). ADJ8 banks share the adjective but vary the final noun. NOUN8 banks share the final noun but vary the adjective. At the final token, banks with one adjective and eight final nouns have nearly the same spread and gap as fully mixed banks (MIX8). Averaged over all blocks and both directions, their gaps in GPT-2 Small are \EndGapAdjSvaGpt{} and \EndGapMixSvaGpt{} logits, against \EndGapNounSvaGpt{} for banks with one final noun. In Qwen3-0.6B the three are \EndGapAdjSvaQwen, \EndGapMixSvaQwen{} and \EndGapNounSvaQwen. Nearly all of the spread at the final token comes from the identity of the final noun itself.
+
+\section{Additional results}
+\crefalias{section}{appendix}\label{c3:app:extra}
+
+\paragraph{Bias and effect by site (Study~\chapterstudy{1}).}
+\Cref{c3:tab:bias} gives, for each of the three intermediate final-token sites of \cref{c3:sec:spread}, the effect of individual patches and the centroid bias of same-noun ($K{=}1$) and mixed-noun ($K{=}8$) banks (post hoc).
+
+\begin{table}[ht]
+\centering\small
+\caption{Effect of individual patches and centroid bias at the three intermediate final-token sites (Study~\chapterstudy{1}, blocks 2, 5, 8 in GPT-2 Small and 6, 13, 20 in Qwen3-0.6B). Effect is the average individual-patch margin minus the unpatched recipient's margin. Bias is the centroid-patch margin minus the average individual-patch margin. Values are logits averaged over 64 recipients and eight rotations. The ratio is the $K{=}8$ bias divided by the absolute effect. These comparisons are post hoc.}
+\label{c3:tab:bias}
+\begin{tabular}{@{}llcrrrr@{}}
+\toprule
+Model & Direction & Site & Effect & Bias, $K{=}1$ & Bias, $K{=}8$ & Ratio \\
+\midrule
+GPT-2 Small & restore & 1 & \EffectGptRestoreOne & \BiasKoneGptRestoreOne & \BiasKeightGptRestoreOne & \RatioGptRestoreOne \\
+ & & 2 & \EffectGptRestoreTwo & \BiasKoneGptRestoreTwo & \BiasKeightGptRestoreTwo & \RatioGptRestoreTwo \\
+ & & 3 & \EffectGptRestoreThree & \BiasKoneGptRestoreThree & \BiasKeightGptRestoreThree & \RatioGptRestoreThree \\
+ & destroy & 1 & \EffectGptDestroyOne & \BiasKoneGptDestroyOne & \BiasKeightGptDestroyOne & \RatioGptDestroyOne \\
+ & & 2 & \EffectGptDestroyTwo & \BiasKoneGptDestroyTwo & \BiasKeightGptDestroyTwo & \RatioGptDestroyTwo \\
+ & & 3 & \EffectGptDestroyThree & \BiasKoneGptDestroyThree & \BiasKeightGptDestroyThree & \RatioGptDestroyThree \\
+\midrule
+Qwen3-0.6B & restore & 1 & \EffectQwenRestoreOne & \BiasKoneQwenRestoreOne & \BiasKeightQwenRestoreOne & \RatioQwenRestoreOne \\
+ & & 2 & \EffectQwenRestoreTwo & \BiasKoneQwenRestoreTwo & \BiasKeightQwenRestoreTwo & \RatioQwenRestoreTwo \\
+ & & 3 & \EffectQwenRestoreThree & \BiasKoneQwenRestoreThree & \BiasKeightQwenRestoreThree & \RatioQwenRestoreThree \\
+ & destroy & 1 & \EffectQwenDestroyOne & \BiasKoneQwenDestroyOne & \BiasKeightQwenDestroyOne & \RatioQwenDestroyOne \\
+ & & 2 & \EffectQwenDestroyTwo & \BiasKoneQwenDestroyTwo & \BiasKeightQwenDestroyTwo & \RatioQwenDestroyTwo \\
+ & & 3 & \EffectQwenDestroyThree & \BiasKoneQwenDestroyThree & \BiasKeightQwenDestroyThree & \RatioQwenDestroyThree \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Experiment A by template family.}
+\Cref{c3:tab:families} repeats the error-stratum results of \cref{c3:tab:reference} for each family. The pattern is the same in both. Names-place-object donors lower error agreement sharply under mean ablation, and bank size does not matter. Pooled over the two families and averaged over the two sizes, the content main effect is \ContentMainMean{} points~\mbox{\ContentMainMeanCI} under mean ablation and \ContentMainRes{}~\mbox{\ContentMainResCI} under resampling. The size main effect is \SizeMainMean{}~\mbox{\SizeMainMeanCI} and \SizeMainRes{}~\mbox{\SizeMainResCI}.
+
+\begin{table}[ht]
+\centering\small
+\caption{Agreement with GPT-2 Small's errors by template family (Study~\chapterstudy{2}), in per cent. Family O holds the four templates of Study~\chapterstudy{1}, family W the thirteen templates of \citet{wang2023ioi} that contain both a place and an object.}
+\label{c3:tab:families}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{Family O} & \multicolumn{2}{c}{Family W} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Ablation & Reference & Circuit & No heads & Circuit & No heads \\
+\midrule
+Mean & N8 & \ErrCircNEightMeanFamO & \ErrEmptyNEightMeanFamO & \ErrCircNEightMeanFamW & \ErrEmptyNEightMeanFamW \\
+ & N128 & \ErrCircNBigMeanFamO & \ErrEmptyNBigMeanFamO & \ErrCircNBigMeanFamW & \ErrEmptyNBigMeanFamW \\
+ & NPO8 & \ErrCircNPOEightMeanFamO & \ErrEmptyNPOEightMeanFamO & \ErrCircNPOEightMeanFamW & \ErrEmptyNPOEightMeanFamW \\
+ & NPO128 & \ErrCircNPOBigMeanFamO & \ErrEmptyNPOBigMeanFamO & \ErrCircNPOBigMeanFamW & \ErrEmptyNPOBigMeanFamW \\
+\midrule
+Resample & N8 & \ErrCircNEightResFamO & \ErrEmptyNEightResFamO & \ErrCircNEightResFamW & \ErrEmptyNEightResFamW \\
+ & N128 & \ErrCircNBigResFamO & \ErrEmptyNBigResFamO & \ErrCircNBigResFamW & \ErrEmptyNBigResFamW \\
+ & NPO8 & \ErrCircNPOEightResFamO & \ErrEmptyNPOEightResFamO & \ErrCircNPOEightResFamW & \ErrEmptyNPOEightResFamW \\
+ & NPO128 & \ErrCircNPOBigResFamO & \ErrEmptyNPOBigResFamO & \ErrCircNPOBigResFamW & \ErrEmptyNPOBigResFamW \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Top-1 agreement and logit averaging (prespecified secondary).}
+\Cref{c3:tab:reference-secondary} gives the two secondary summaries that the Study~\chapterstudy{2} protocol listed for Experiment A. The first is agreement of the full-vocabulary top token with the intact model's, under mean ablation and resampling. The second is the two-name choice made after averaging the donors' logits.
+
+\begin{table}[ht]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Unrestricted top-1 agreement and the choice after averaging donor logits (Study~\chapterstudy{2}, Experiment A, prespecified secondary), in per cent and weighted to the screened population. Top-1 compares the full-vocabulary top token with the intact model's. Under resampling it is the expected agreement over donors. Logit average is the two-name choice made from the donors' averaged logits.}
+\label{c3:tab:reference-secondary}
+\input{chapters/ai03/generated/reference-secondary.tex}
+\end{table}
+
+\paragraph{Random circuits.}
+\Cref{c3:tab:random} gives the agreement of the five random circuits of \cref{c3:sec:circuit-study4} next to the IOI circuit and the empty control in every cell (post hoc).
+
+\begin{table}[ht]
+\centering\small
+\caption{Agreement with GPT-2 Small's choice between the two names for the IOI circuit, five random 26-head circuits and the no-heads control (Study~\chapterstudy{2} recipients, random circuits post hoc), in per cent and weighted to the screened population. Each random circuit has the same number of heads as the IOI circuit in every layer and position role and shares none of its heads. ``Random'' gives the mean over the five circuits and, in brackets, the lowest and highest.}
+\label{c3:tab:random}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrcrrcr@{}}
+\toprule
+ & & \multicolumn{3}{c}{Model errors} & \multicolumn{3}{c}{Correct cases} \\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+Ablation & Reference & Circuit & Random & No heads & Circuit & Random & No heads \\
+\midrule
+Mean & N8 & \ErrCircNEightMean & \RandErrNEightMean{} (\RandErrNEightMeanRange) & \ErrEmptyNEightMean & \OkCircNEightMean & \RandOkNEightMean{} (\RandOkNEightMeanRange) & \OkEmptyNEightMean \\
+ & N128 & \ErrCircNBigMean & \RandErrNBigMean{} (\RandErrNBigMeanRange) & \ErrEmptyNBigMean & \OkCircNBigMean & \RandOkNBigMean{} (\RandOkNBigMeanRange) & \OkEmptyNBigMean \\
+ & NPO8 & \ErrCircNPOEightMean & \RandErrNPOEightMean{} (\RandErrNPOEightMeanRange) & \ErrEmptyNPOEightMean & \OkCircNPOEightMean & \RandOkNPOEightMean{} (\RandOkNPOEightMeanRange) & \OkEmptyNPOEightMean \\
+ & NPO128 & \ErrCircNPOBigMean & \RandErrNPOBigMean{} (\RandErrNPOBigMeanRange) & \ErrEmptyNPOBigMean & \OkCircNPOBigMean & \RandOkNPOBigMean{} (\RandOkNPOBigMeanRange) & \OkEmptyNPOBigMean \\
+\midrule
+Resample & N8 & \ErrCircNEightRes & \RandErrNEightRes{} (\RandErrNEightResRange) & \ErrEmptyNEightRes & \OkCircNEightRes & \RandOkNEightRes{} (\RandOkNEightResRange) & \OkEmptyNEightRes \\
+ & N128 & \ErrCircNBigRes & \RandErrNBigRes{} (\RandErrNBigResRange) & \ErrEmptyNBigRes & \OkCircNBigRes & \RandOkNBigRes{} (\RandOkNBigResRange) & \OkEmptyNBigRes \\
+ & NPO8 & \ErrCircNPOEightRes & \RandErrNPOEightRes{} (\RandErrNPOEightResRange) & \ErrEmptyNPOEightRes & \OkCircNPOEightRes & \RandOkNPOEightRes{} (\RandOkNPOEightResRange) & \OkEmptyNPOEightRes \\
+ & NPO128 & \ErrCircNPOBigRes & \RandErrNPOBigRes{} (\RandErrNPOBigResRange) & \ErrEmptyNPOBigRes & \OkCircNPOBigRes & \RandOkNPOBigRes{} (\RandOkNPOBigResRange) & \OkEmptyNPOBigRes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Error discrimination.}
+\Cref{c3:tab:discrimination} gives, for the IOI circuit, each random circuit and the empty control, how often the ablated model picks the subject on the model's error and correct prompts, and how well its margin separates the two (post hoc).
+
+\begin{table}[p]
+\centering\scriptsize
+\renewcommand{\arraystretch}{0.96}
+\caption{Error discrimination on the Study~\chapterstudy{2} recipients (post hoc). P(subject) is the population-weighted probability that the ablated model picks the subject on model-error and model-correct prompts (under resampling, the expected share over donors). The odds ratio compares the two. AUROC is that of the ablated indirect-object-minus-subject margin for separating error from correct prompts (centroid margin under mean ablation, mean donor margin under resampling). Brackets are 95\% stratified bootstrap intervals (2,000 draws). ``Within template'' is the AUROC computed only between prompts of the same template.}
+\label{c3:tab:discrimination}
+\input{chapters/ai03/generated/error-discrimination.tex}
+\end{table}
+
+\paragraph{Sweep figures.} \Cref{c3:fig:weak-sites} plots the bias of mean ablation against the effect of individual patches at every sweep site, and \cref{c3:fig:threshold} the number of misclassified sites as the threshold varies (both post hoc).
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.55\linewidth]{chapters/ai03/figures/fig-weak-sites.pdf}
+\caption{Absolute bias of mean ablation against the absolute effect of individual patches, one point per site and direction (Study~\chapterstudy{2}). Sites that no patch can change are omitted, as are sites whose effect or bias falls below the axis limits. The dashed line is the flagging threshold $\tau=0.05$, and the dotted line marks equal bias and effect. Points above the dotted line are sites where the bias is larger than the effect itself.}
+\label{c3:fig:weak-sites}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.55\linewidth]{chapters/ai03/figures/fig-threshold.pdf}
+\caption{Sites misclassified by mean ablation against the individual average, as the flagging threshold varies (Study~\chapterstudy{2}, post hoc). The dashed line marks the prespecified $\tau=0.05$.}
+\label{c3:fig:threshold}
+\end{figure}
+
+\paragraph{Sampled donors at increasing cost (post hoc).}
+\Cref{c3:tab:cost} compares mean ablation, the token rule as defined in \cref{c3:sec:remedies} and $k$ donors sampled per input with the 64-donor individual average, as in \cref{c3:tab:budget}. For each $k$, the same $k$ donors are drawn for every site of a recipient and direction, \SampleDraws{} times. These draws are separate from those of \cref{c3:tab:budget}, so the eight-donor values differ slightly. The cells give the mean count of misclassified sites and the mean absolute error. At equal cost a single sampled donor already disagrees less often than the centroid, and every further doubling of $k$ lowers the error.
+
+\begin{table}[ht]
+\centering\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Mean ablation, the token rule and sampled donors against the 64-donor individual average (Study~\chapterstudy{2} sweeps, post hoc). Each cell gives the number of misclassified sites at $\tau=0.05$ (for sampled donors, the mean over \SampleDraws{} draws) and, in brackets, the mean absolute error in normalised effect over sites a patch can change, in units of $10^{-3}$. Evaluations are per recipient and site. The token rule needs eight at the adjective and final token and one elsewhere. The sampled donors come from the same 64 as the reference.}
+\label{c3:tab:cost}
+\input{chapters/ai03/generated/sampled-donors.tex}
+\end{table}
+
+\paragraph{Misclassified sweep sites.}
+\Cref{c3:tab:misclassified} lists every site whose flag differs between mean ablation and the individual average at $\tau=0.05$, with its distance from the threshold under both methods and the behaviour of single donors there (post hoc). \Cref{c3:tab:ioi-groups} gives the token groups at every IOI position. The bank-level spread relation in the sweeps has log--log slopes of \SweepSlopeSvaGpt{} and \SweepSlopeSvaQwen{} in the two agreement panels, almost entirely from the final token, where the banks differ in spread. The IOI banks are random draws with similar spread, so spread explains little of their gaps there (slope \SweepSlopeIoiGpt, $R^2=\SweepRsqIoiGpt$).
+
+\begin{table}[p]
+\centering\footnotesize
+\caption{Every site misclassified by mean ablation at $\tau=0.05$ (Study~\chapterstudy{2}, post hoc). Effects are normalised. Distance is the absolute effect minus $\tau$, negative below the threshold. The last two columns give the mean absolute effect of a single donor and the percentage of donors whose effect has the opposite sign to the individual average. Blocks are zero-based.}
+\label{c3:tab:misclassified}
+\input{chapters/ai03/generated/misclassified-sites.tex}
+\end{table}
+
+\begin{table}[ht]
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Groups that the rule ``group donors by the token at the patched position'' gives at each position of the IOI sweep prompts (Study~\chapterstudy{2}, 64 prompts with 64 donors each, post hoc). ``Final'' is the last token, the second ``to''. Where there is one group the rule is identical to mean ablation. Where groups have one or two members it is close to individual patching.}
+\label{c3:tab:ioi-groups}
+\input{chapters/ai03/generated/ioi-token-groups.tex}
+\end{table}
+
+\paragraph{Changes after the Study~\chapterstudy{2} freeze.}
+After all runs had finished, four changes were made to the frozen analyses, each recorded with its file digests.
+\begin{itemize}
+  \item Strata and population sizes in Experiment A now come from the selection record and not from the test-run margin sign. No recipient changed sign, so the estimates are identical.
+  \item Main effects were added, as the protocol asked.
+  \item The sweep analysis refuses a panel with fewer than its planned number of groups, which changes no number.
+  \item Sites that no patch can change are left out of the weak-site bias averages and the rank correlations of the sweeps. Primary counts are unaffected.
+\end{itemize}
+Two of the recorded disclosures concern the sweeps. First, the IOI sweep had no separate development split. Its calibration used four of its 64 test prompts and its development run two. Before the freeze, after the development outputs of all three panels had been seen, the primary count was changed from false positives alone to false plus missed sites. Without those two prompts the IOI count is \IoiWithoutTwo{} instead of \MisMeanIoiGpt, with the same lower limit (\cref{c3:sec:sweeps}). Second, the sweep calibrations checked logits but not probabilities. The other disclosures (a one-group Qwen development run, \NumNames{} names rather than the 58 the protocol states, the replay comparison, provenance records and write audits) change no result. The full record is \recordswhere.
+
+\section{Prompts, checks and head-sites in Study~\chapterstudy{3}}
+\crefalias{section}{appendix}\label{c3:app:heads}
+
+\paragraph{Prompts and checks.} All prompts are new. No prompt string from P1, P2, Study~\chapterstudy{1} or Study~\chapterstudy{2} appears (\ConfPriorStrings{} excluded strings), and each task has its own calibration and development prompts, so no test prompt was used for either. Calibration checked the identity, duplicate-donor and target-entry conditions of \cref{c3:app:numerics}. All \ConfCalibrations{} calibrations passed (one for each GPT-2 Small setting and one for Qwen3-0.6B), with a largest logit error of \ConfCalMax. Every patch changed only its target entries, and the first two test recipients of each setting, run a second time in a separate process, \ConfReplayText.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{chapters/ai03/figures/fig-heads.pdf}
+\caption{Every head-site in Study~\chapterstudy{3} (GPT-2 Small, fresh prompts). The top row shows the normalised effect under the average of 64 individual patches, and dots mark the head-sites it flags ($\tau=0.05$). The bottom row shows mean ablation minus that average, on a symmetric log scale. No head-site changes its flag, so no site is marked. The columns are agreement at the final token (restoration and destruction) and IOI noising at the final token and at the repeated subject.}
+\label{c3:fig:heads}
+\end{figure}
+
+\paragraph{Head-sites.} \Cref{c3:fig:heads} maps every head-site, and \cref{c3:tab:heads-flagged} lists every head-site that the individual average, mean ablation, token grouping or MIX8 flags at $\tau=0.05$ in Study~\chapterstudy{3}, with its normalised effect under each. Each is flagged by all four. All other head-sites have absolute effects below 0.05 under all four. The complete list, \HSitesTotal{} head-sites with effects and flags, is \recordswhere. The flagged IOI heads are the expected ones (a post hoc comparison). At the final token, \HCircFlagIoiEnd{} of the \HFlagIndIoiEnd{} flagged heads are among the circuit's \HCircHeadsIoiEnd{} final-token heads, which are the name movers, backup and negative name movers and S-inhibition heads (\cref{c3:sec:circuit}). At the repeated subject, \HCircFlagIoiSTwo{} of the \HFlagIndIoiSTwo{} are among its \HCircHeadsIoiSTwo{} induction and duplicate-token heads.
+
+\paragraph{Prespecified secondary interval.} The protocol asked for a bootstrap interval for the difference between token grouping's error and the expected error of eight sampled donors. In units of $10^{-4}$ it is~\mbox{\HTokDiffErrCIAgr} in agreement,~\mbox{\HTokDiffErrCIIoiEnd} at the IOI final token and~\mbox{\HTokDiffErrCIIoiSTwo} at the repeated subject. On inspection after the results (post hoc), these intervals are shifted towards token grouping. A bootstrap replicate holds fewer distinct groups than the sample, which raises the sampled donors' error against the replicate's individual average while token grouping's error stays almost the same. Each interval lies wholly below the point difference of the two errors in \cref{c3:tab:heads}, and at the IOI final token, where sampled donors have the smaller error, it reaches values that favour token grouping. The conclusions of \cref{c3:sec:heads} therefore rest on the prespecified percentile rule of H2.
+
+\begin{table}[ht]
+\centering\scriptsize
+\caption{Every Study~\chapterstudy{3} head-site flagged by IND, mean ablation, TOK or MIX8 at $\tau=0.05$ (GPT-2 Small, with zero-based layers and heads). Effects are normalised. IND is the average of the 64 individual patches, TOK token grouping and MIX8 the average of eight mixed bank centroids. At the IOI final token TOK equals mean ablation.}
+\label{c3:tab:heads-flagged}
+\input{chapters/ai03/generated/heads-flagged.tex}
+\end{table}
+
+\section{Prompts, checks and sites in Study~\chapterstudy{4}}
+\crefalias{section}{appendix}\label{c3:app:components}
+
+\paragraph{Prompts and checks.} The 64 test groups follow the agreement design of Studies~\chapterstudy{2} and \chapterstudy{3}, with four calibration and four development groups kept separate. No prompt string from any earlier study appears (\CompPriorStrings{} excluded strings), and no test prompt overlaps the calibration or development prompts. Calibration passed, with a largest logit error of \CompCalMax, and every patch changed only its target entries. The first two test groups, run a second time in a separate process, \CompReplayText.
+
+\paragraph{Bias against noise (secondary outcome).} The prespecified band holds the site-directions whose individual-average effect lies between 0.025 and 0.10. There are \CompBnNearRes, \CompBnNearMlp, \CompBnNearAttn{} and \CompBnNearHead{} of them. At these site-directions mean ablation's median bias was \CompBnBiasRes, \CompBnBiasMlp, \CompBnBiasAttn{} and \CompBnBiasHead, against eight-donor standard deviations of \CompBnSdRes, \CompBnSdMlp, \CompBnSdAttn{} and \CompBnSdHead. The bias exceeds the noise for the residual stream and MLP outputs, roughly matches it for attention-layer outputs and falls below it for single heads.
+
+\paragraph{Sites.} \Cref{c3:tab:components-flagged} lists every Study~\chapterstudy{4} site-direction that the individual average, mean ablation, token grouping or MIX8 flags at $\tau=0.05$, with its normalised effect under each. All other site-directions have absolute effects below 0.05 under all four. The complete list, \CompSites{} site-directions with effects, flags, spread and eight-donor standard deviation, is \recordswhere.
+
+\begin{table}[ht]
+\centering\scriptsize
+\renewcommand{\arraystretch}{0.98}
+\caption{Every Study~\chapterstudy{4} site-direction flagged by IND, mean ablation, TOK or MIX8 at $\tau=0.05$ (GPT-2 Small, final token, with zero-based layers and heads). Effects are normalised. IND is the average of the 64 individual patches, TOK token grouping and MIX8 the average of eight mixed bank centroids.}
+\label{c3:tab:components-flagged}
+\input{chapters/ai03/generated/components-flagged.tex}
+\end{table}
+
+
+\section{Execution, checks and head-sites in Study~\chapterstudy{5}}
+\crefalias{section}{appendix}\label{c3:app:scale}
+
+\paragraph{Model and execution.} Qwen3-1.7B is the released post-trained checkpoint (revision \texttt{70d244cc}), run on raw text as Qwen3-0.6B was. Its weights were downloaded inside the cloud image and checked against their recorded SHA-256 digests. The runs used float32 weights and activations, eager attention, deterministic algorithms and no TF32, with Python 3.12.10, PyTorch 2.13.0 with CUDA 13.0 and Transformers 5.16.1, on NVIDIA A10G GPUs rented from Modal, up to four at a time. Before the protocol was written, a smoke test on the same platform reproduced saved results of Studies~\chapterstudy{2}--\chapterstudy{4} to within \LgSmokeMax{} logits.
+
+\paragraph{The study engine.} A patch at one position leaves every earlier position unchanged. For each recipient and position the run therefore computed the earlier positions once, and ran only the patched position and those after it for each donor vector. Up to 16 sites that share a position ran in one batch, each entry of the batch patching only its own site. Calibration compared this engine with the one-site, full-recomputation design of Studies~\chapterstudy{2}--\chapterstudy{4}. It covered every component kind at three layers, every sweep position and every head of one layer. The largest difference over \LgEngineComparisons{} comparisons was \LgEngineMax{} logits, in the IOI sweep. The run also made three checks for every test recipient. It patched the recipient's own activation back in at the kinds of site its panel patches. It compared the cached computation of the unpatched recipient with a full forward pass. And it checked that every write changed only its target entries.
+
+\paragraph{Calibration, development and the cost rule.} Calibration checked identity, duplicate donors, positions that cannot change, the final block and target entries, with a largest logit error of \LgCalMax{} and a largest probability error of \LgCalProb. Development ran all five panels on four agreement groups and four IOI prompts. The protocol allowed fewer test prompts if development projected the rest of the run above a fixed amount. The projection was \$\LgProjected, below that amount, so all \LgGroups{} groups and \LgIoiPrompts{} prompts ran. Calibration, development and this decision were frozen before the competence gates and any test output.
+
+\paragraph{Amendments.} Three changes were made after the code was frozen, each recorded with file hashes before the stage it affected. Each left the computation unchanged.
+\begin{itemize}
+  \item The first development run exhausted the GPU's memory before writing any output, because the engine kept every site's full-vocabulary logits until a direction was finished. From then on, each site's logits were reduced to the two-token margin as soon as its batch ended.
+  \item A dropped network connection on the computer that started the runs cancelled a later development run. From then on each stage ran entirely in the cloud and its records were copied back afterwards. Results already saved were kept and reused.
+  \item The record frozen before the gates was widened to include every development record.
+\end{itemize}
+
+\paragraph{Replays.} There were three kinds of replay. The first two test recipients of each panel ran again in new containers with the study engine. The first recipient of each panel ran with the one-site, full-recomputation engine. As a secondary check, the first recipient of each panel ran on an NVIDIA L4. Every agreement replay matched the test outputs within \LgReplayAgrMax{} logits. In IOI, \LgReplayOverPrimary{} primary replays differed by \LgReplayLow{} to \LgReplayMax{} logits and the secondary one by \LgReplayLFour, above the protocol's tolerance of 0.001. The IOI computations in this model therefore differ between runs by about the size of the largest calibration difference. The protocol stops a study at a failed check for review. A post hoc bound divides each panel's largest replay difference by its denominator. If every test recipient carried that much noise, no normalised effect could move by more than \LgReplayBound. The effect closest to $\tau$ lies \LgReplayClosest{} from it, so no flag or count depends on these differences. The results were accepted with this disclosure. The analysis, which is frozen code, was started while the replays were still running, so its results were known before the replay outcome.
+
+\paragraph{Verification and cost.} An independent script that imports none of the study's code recomputed every primary count, bias and spread from the raw arrays, redrew the bootstrap intervals with its own seeds and checked the hash of every array, the freezes and the separation of the prompts. Everything agreed apart from the replays above. The run used about \LgGpuHours{} GPU-hours and cost \$\LgCostRun{} by the provider's billing report, or \$\LgCostTotal{} with the smoke test.
+
+\paragraph{Head-sites.} \Cref{c3:tab:scale-heads-flagged} lists every Study~\chapterstudy{5} head-site that the individual average, mean ablation, token grouping or MIX8 flags at $\tau=0.05$, with its normalised effect under each. All other head-sites have absolute effects below 0.05 under all four.
+
+\begin{table}[ht]
+\centering\scriptsize
+\renewcommand{\arraystretch}{0.98}
+\caption{Every Study~\chapterstudy{5} head-site flagged by IND, mean ablation, TOK or MIX8 at $\tau=0.05$ (Qwen3-1.7B, with zero-based layers and heads). Effects are normalised. IND is the average of the 64 individual patches, TOK token grouping and MIX8 the average of eight mixed bank centroids. At the IOI final token TOK equals mean ablation.}
+\label{c3:tab:scale-heads-flagged}
+\input{chapters/ai03/generated/large-heads-flagged.tex}
+\end{table}

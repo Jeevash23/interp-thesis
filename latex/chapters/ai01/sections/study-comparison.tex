@@ -1,0 +1,22 @@
+\begin{table}[t]
+\centering\small
+\caption{Study \chapterstudy{1} and Study \chapterstudy{2} on their final banks. Accuracy is in percent. Recovery and $\rho$ have pointwise 95\% intervals. Paired geometry values use zero / mean replacement. The injected-vector row instead gives cosine / relative difference, which is post hoc in Study \chapterstudy{1} and a prespecified secondary result in Study \chapterstudy{2}. Margin counts give the adjusted intervals that favour the recipient / favour the donor / are inconclusive, with $K=12$ in Study \chapterstudy{1} and $K=16$ in Study \chapterstudy{2}. The $A<0.10$ and $F<0.50$ bounds were specified for Study \chapterstudy{2} only. Study \chapterstudy{1} discrepancies are post hoc descriptions, not retrospective pass decisions.}
+\label{c4:tab:study-comparison}
+\begin{tabularx}{\linewidth}{@{}lYY@{}}
+\toprule
+Measure & Study \chapterstudy{1} & Study \chapterstudy{2} \\
+\midrule
+Configurations & 1,152 & 3,200 \\
+Blocks $\times$ name triples & $12\times12$ & $20\times20$ \\
+Top-1: corrupted $\to$ edited (clean) & 35.8 $\to$ 86.7 (93.1) & 33.9 $\to$ 90.7 (96.8) \\
+Recovery (logits) & 2.125\ci{1.832}{2.431} & 2.332\ci{2.072}{2.608} \\
+Restored fraction $\rho$ & 0.507\ci{0.450}{0.568} & 0.507\ci{0.455}{0.560} \\
+Margin counts & 8/0/0 & 8/0/0 \\
+Mean $A$; Study \chapterstudy{2} bound 0.10 & 0.039 / 0.047 & 0.027 / 0.034 \\
+Mean $F$; Study \chapterstudy{2} bound 0.50 & 0.194 / 0.219 & 0.159 / 0.174 \\
+Adjusted upper limits: $A$; $F$ & Not prespecified & 0.035 / 0.044; 0.182 / 0.200 \\
+Mean edited distance $q_R$ & 0.985 / 0.920 & 1.077 / 0.965 \\
+Injected vectors: cosine / relative difference & 0.92 / 0.41 & 0.925 / 0.388 \\
+\bottomrule
+\end{tabularx}
+\end{table}

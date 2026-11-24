@@ -1,0 +1,154 @@
+\section{Trained networks (Study \chapterstudy{2})}\label{c7:sec:trained}
+
+\subsection{Networks and alignments}\label{c7:auto:5.1}
+
+Study~\chapterstudy{2} uses the same two task families, with 25 new tables per family. Each table gets four
+architectures, transformers with model width 16 or 64 and MLPs with hidden width 16 or 64, which makes
+\TrnNetworks{} networks in all. Each transformer reads \texttt{[BOS, a, b, n]} with learned token and position
+embeddings. It has one causal attention layer with two heads and pre-LayerNorm, an MLP four times as wide as the
+model, and a final LayerNorm. Its site is the residual stream at the last position after attention, as in
+Study~\chapterstudy{1}. Each MLP reads the one-hot input and has two hidden ReLU layers. Its site is the first hidden
+layer after the ReLU. Networks were trained in double precision on all 27 inputs to classify the table value. They
+had to classify every input correctly with a logit margin of at least 1 (Appendix~\ref{c7:app:trained}). All
+\TrnCompetent{} networks met this standard, \TrnFirstAttempt{} at the first of up to three initialisations.
+
+Each network received six orthogonal alignments. Three are DAS alignments with rank 1, 2 or 4 per variable, trained
+on the 972 single interchanges of the full-domain single panel. One is DAS with rank 2 trained only on the 144
+queries of the restricted single panel. One takes the conditional-mean contrasts of $A$ and $B$, made orthogonal by
+symmetric orthogonalisation. The last is a pair of random subspaces of rank 2. A full-domain DAS alignment is
+therefore scored on the queries it was trained on, and passing every single query measures how well it fits them. A
+post hoc held-out split below asks what this does to the comparison. For every alignment we took the census of all
+1,458 single and 19,683 joint queries. The protocol, code and seeds were frozen at \TrnFreezeTime, after development
+on four tables per family and before any final network was trained. The protocol records the development results.
+Unlike Study~\chapterstudy{1}, there is no validity label independent of the tests. The study instead measures how
+single and joint tests relate to each other.
+
+\subsection{Results}\label{c7:auto:5.2}
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}l l c c c c c c@{}}
+\toprule
+& & \multicolumn{2}{c}{Failure rate (\%)} & Irreducible & \multicolumn{2}{c}{Pass all singles} & Detection \\
+\cmidrule(lr){3-4}\cmidrule(lr){6-7}
+Architecture & Family & singles & joint & share (\%) & $n$ & fail a joint & joint $-$ singles \\
+\midrule
+\input{chapters/ai0510/generated/table-trained-cells.tex}
+\end{tabular}
+\caption{Study~\chapterstudy{2}, full-domain DAS alignments (ranks 1, 2 and 4, with 75 per row). Failure rates are
+means over alignments of the failure rate in the full-domain single panel and the joint panel. The irreducible share
+is the fraction of joint-panel failures that do not trace to a failing single query on a natural recipient.
+\emph{Pass all singles} counts only these full-domain DAS alignments. It gives how many fail none of the 1,458 single
+queries (\TrnPerfectDas{} in all) and how many of those fail a joint query (\TrnJointOnlyDasCount{} in all). The
+counts in the text (\TrnPerfect{} and \TrnPerfectJointFailWord) also include mean-contrast alignments, and
+\cref{c7:tab:multisite}, unlike this table, counts all alignment kinds. The last column is the mean difference in
+detection probability between a joint test and a full-domain single test of 120 model calls.}
+\label{c7:tab:trained}
+\end{table}
+
+\paragraph{Linear alignments in trained networks are approximate, and the condition holds on the whole joint panel.}
+The full-domain DAS alignments fail on average \TrnSingleRate\% of full-domain single queries and \TrnJointRate\% of
+joint-panel queries (\cref{c7:tab:trained}). Joint failure rates track single failure rates closely and are on average
+a little lower (\cref{c7:fig:trained}a). Of the \TrnCandidates{} alignments, \TrnPerfect{} pass every single query.
+\TrnPerfectMlp{} of them are in MLPs and \TrnPerfectTransformer{} in transformers, all of the latter on additive
+tasks. No alignment of a lookup-task transformer passes every single query. The best of such a network's alignments
+still fails \TrnLookupTransformerBest\% of full-domain single queries (median over networks). What follows about
+alignments that pass every single query therefore rests mainly on MLPs, on \TrnPerfectTransformer{} alignments for
+transformers, and on none for lookup-task transformers. No single edit that changes a variable lands on its target.
+We measured this post hoc as the smallest distance between such an edit and its target, relative to the typical
+distance between natural states. It is \TrnLandMinAll{} over all alignments and \TrnLandMinPerfect{} over the
+\TrnPerfect{} that pass every single query. Both single edits of a joint-panel query change their variable, so the
+condition of \cref{c7:cor:irreducible} holds for every joint-panel query of these \TrnPerfect{} alignments.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{chapters/ai0510/figures/fig-trained.pdf}
+\caption{Study~\chapterstudy{2}. (a) Failure rates of the \TrnDas{} full-domain DAS alignments in the full-domain single panel and
+the joint panel. (b) Expected share of these alignments detected by a test drawn from each panel, at budgets of 12 to
+120 model calls, computed from the census. Every curve is capped at \TrnCeiling, because \TrnNeverFail{} alignments
+pass every query of the full-domain single and joint panels.}
+\label{c7:fig:trained}
+\end{figure}
+
+\paragraph{Joint-only failures are rare and sparse.}
+Although the condition of \cref{c7:cor:irreducible} holds for every joint-panel query of the \TrnPerfect{} alignments
+that pass every single query, only \TrnPerfectJointFailWord{} of them fail a joint query. They are
+\TrnJointOnlyDasCount{} DAS alignments of rank 2 and one mean-contrast alignment, \TrnJointOnlyMlp{} of them in MLPs
+and \TrnJointOnlyTransformer{} in a transformer. Post hoc, each fails between \TrnJointOnlyMinFailures{} and
+\TrnJointOnlyMaxFailures{} of the 19,683 joint queries. Of the seven, \TrnJointOnlyPanelCount{} fail queries of the
+joint panel, at most \TrnJointOnlyMaxPanelShare\% of them. The remaining one, \TrnJointOnlyOutsidePanel{}, fails only joint
+queries in which one variable keeps its value. A joint test of 120 calls would detect one of the seven with
+probability \TrnJointOnlyDetect\% on average and at most \TrnJointOnlyDetectMax\%. How far their single edits move
+from their targets does not single them out. The median relative distance is \TrnJointOnlyOffRange{} for these seven
+and \TrnPerfectOffRange{} for the alignments that fail no joint query.
+
+\paragraph{Few joint failures are irreducible.}
+Across the full-domain DAS alignments, \TrnIrrShare\% of joint-panel failures are irreducible. All but
+\TrnIrrInPerfect{} of the \TrnIrrChecked{} occur in alignments that also fail single queries. Per joint query the
+irreducible rate is \TrnIrrRate\%, against a single failure rate of \TrnSingleRate\%. Post hoc, each irreducible
+failure has both single edits off their targets, the nearer at a relative distance of at least \TrnSmallestOff.
+The prespecified exploratory analysis compared the two distances as scores. The larger of the two separated
+irreducible failures from passing joint queries slightly better than the smaller one (area under the ROC curve
+\TrnAucMax{} against \TrnAucMin), which is contrary to the protocol's expectation. The size of the divergence
+predicts these failures only weakly.
+
+\paragraph{The signed margin score picks out the joint-only failures (post hoc).}
+We took the \TrnMbQueries{} joint-panel queries of the full-domain DAS alignments whose two reduced single queries
+pass. Of these, \TrnMbIrreducible{} are irreducible failures. For each we computed the first-order changes of
+\cref{c7:prop:margin} (\cref{c7:eq:split} holds to \TrnMbIdentity). The unsigned score $\rho$ was the one we
+specified first. The signed score $\sigma$ was added to the same analysis before either had been computed, and both
+were computed in one run on these data. We chose $\sigma$ as the main score afterwards, because
+\cref{c7:prop:margin} says only drops can cause failures. We ranked the \TrnPerfect{} alignments that pass every
+single query by their largest $\sigma$ over all 19,683 joint queries. This puts the \TrnPerfectJointFailWord{}
+joint-only ones at positions \TrnMbRanksSigned{} (area under the ROC curve \TrnMbAlignAucSigned). The rule
+$\sigma>1$ flags \TrnMbRuleFlagged{} of the \TrnPerfect{} alignments, all of them joint-only. It misses
+\TrnMbMissed, the only transformer among the seven. Ranked by $\rho$, the seven are at positions \TrnMbRanks{}
+(\TrnMbAlignAuc). Query by query the order reverses. As a score for the failures, $\sigma$ has an area under the ROC
+curve of \TrnMbAucSigned{} and $\rho$ of \TrnMbAuc, against \TrnAucMin{} and \TrnAucMax{} for the two distances. The
+first-order change has the sign of the actual change in \TrnMbSign\% of cases but in only \TrnMbSignIrr\% for the
+failures. A failure whose first-order change points the wrong way in either ordering gets a negative $\sigma$, while
+$\rho$ ignores the sign. The rule $\sigma>1$ is precise but incomplete. Of the queries it flags, \TrnMbRuleTP{} fail
+and \TrnMbRuleFP{} pass, and it misses \TrnMbRuleFN{} failures. For the MLPs, the Lipschitz bound of
+\cref{c7:prop:margin}(b) shows without running them that \TrnMbLipCertified{} of the \TrnMbLipQueries{} joint-panel
+queries (\TrnMbLipShare\%) pass, and none of them fails.
+
+\paragraph{At the prespecified costs, joint tests detect fewer failing alignments than single tests.}
+The useful comparison is what a joint test adds to a single one. After a full-domain single test of 120 calls, a
+further 120 calls spent on joint queries detect a further \TrnAddonJoint\% of the \TrnDas{} full-domain DAS
+alignments. The same calls spent on more single queries detect a further \TrnAddonSingle\%. Both add-on figures
+are post hoc. The
+prespecified convention charges three model calls per single query and four per joint query. Under it, joint tests
+detect fewer alignments than full-domain single tests at each budget in \cref{c7:fig:trained}b. Joint minus single
+detection probability at 120 calls is \TrnContrastOneTwenty, with a 95\% interval of \TrnContrastOneTwentyCI{} from
+10,000 resamples of networks within each architecture and family. It is \TrnContrastTwelve{} at 12 calls, and
+negative in every cell of \cref{c7:tab:trained}. Post hoc, with the same resampling, we also compared other costs. At
+equal numbers of queries (30 of each) the difference is \TrnEqualQueries{} \TrnEqualQueriesCI, positive in
+\TrnEqualPositiveCells{} of the eight cells. If natural states are cached so that every query costs one call (120 of
+each), it is \TrnCached{} \TrnCachedCI, positive in \TrnCachedPositiveCells{} cells and within sampling error of
+zero. Minimal-pair singles detect fewer failing alignments than full-domain singles (\TrnDetectMinimalOneTwenty{}
+against \TrnDetectSingleOneTwenty{} at 120 calls). A minimal pair never changes the other variable, so it cannot
+reveal an edit that disturbs it. Restricted singles detect \TrnDetectRestrictedOneTwenty. Every detection curve is
+capped at \TrnCeiling, because \TrnNeverFail{} of the \TrnDas{} alignments pass every query of the full-domain single
+and joint panels, which contain the queries of the other panels.
+
+\paragraph{Held-out single queries (post hoc, exploratory).}
+A full-domain DAS alignment is trained on the full-domain single panel. A single test therefore scores it on its own
+training data, while every joint query is new to it. To see what this does to the comparison, we refitted the
+full-domain DAS alignments of every network with Study~\chapterstudy{2}'s settings on a random half of those queries
+(243 per variable) and took their census. The refitted alignments fail on average \TrnHoTrainRate\% of the single
+queries they were trained on, \TrnHoHeldRate\% of the held-out ones and \TrnHoJointRate\% of the joint panel.
+Held-out single queries are thus slightly harder to pass, and against them joint tests fall a little further behind.
+At 120 calls, with three and four calls per query, joint minus held-out single detection is \TrnHoContrast{} (95\%
+interval \TrnHoContrastCI). Against the training half it is \TrnHoTrainContrast. It is \TrnHoEqual{} at equal
+numbers of queries and \TrnHoCached{} with cached natural states. After a held-out single test of 120 calls, 120 more calls detect a further
+\TrnHoAddonJoint\% of the alignments with joint queries and \TrnHoAddonSingle\% with held-out single queries. Scoring
+single tests on their training queries therefore did not hide an advantage of joint tests. Of the \TrnHoPassChanged{}
+refitted alignments that pass every single query in which the swapped variable changes, \TrnHoPassBothFailJoint{} fail
+a joint query.
+
+\paragraph{Restricted fitting.}
+DAS alignments trained only on the restricted inputs fail \TrnCovRestricted\% of restricted single queries and
+\TrnCovFull\% of full-domain ones. Of the \TrnCovCandidates, \TrnCovPassRestricted{} pass every restricted query, and
+all \TrnCovFailFull{} fail some full-domain query.

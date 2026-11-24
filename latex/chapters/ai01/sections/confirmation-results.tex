@@ -1,0 +1,29 @@
+\subsection{Study \chapterstudy{2} replicates the wording-versus-self similarity within prespecified bounds}
+\label{c4:sec:confirmation-results}
+
+Selection by clean-prompt behaviour and signatures alone chose F10/F11, which passed independent qualification and every final clean gate (\cref{c4:tab:confirmation-candidates,c4:tab:confirmation-gates}). On the 3,200 final configurations the lowest clean classification rate was 94.1\%. Wording transfer raised top-1 accuracy from 33.9\% to 90.7\% (96.8\% clean). It recovered 2.332 logits, or 50.7\% of the clean--corrupted gap. All four adjusted recovery intervals were positive, and all eight distance-margin intervals favoured the clean recipient (\cref{c4:tab:confirmation-primary}). A post hoc analysis with the same adjusted intervals shows that the unedited corrupted signature already favours the recipient in six of these cells. It is inconclusive in the two F10, order~1 cells. The edit moves every cell further towards the recipient (\cref{c4:tab:baseline-margins}).
+
+The prespecified secondary geometry agrees with Study \chapterstudy{1}. Wording transfer moves the signature 0.460 (zero replacement) and 0.512 (mean replacement) of the way along the full-repair direction. It closes 0.296 and 0.320 of the distance to the clean recipient. All three alternative distances favour the recipient in every cell (\cref{c4:tab:confirmation-secondary-geometry}). \Cref{c4:tab:study-comparison} compares the two qualified studies. \Cref{c4:tab:geometric-null-ratios} adds the null ratios of the exploratory Study \chapterstudy{5}, computed on the Study \chapterstudy{2} bank (\cref{c4:sec:geometric-null-results}).
+
+\input{chapters/ai01/sections/study-comparison}
+
+\input{chapters/ai01/sections/geometric-null-main-table}
+
+All six random-control recovery intervals include zero (\cref{c4:tab:confirmation-behavior}). Wording transfer exceeds the mean residual-direction control by $2.330\ci{2.069}{2.607}$ logits. This is a prespecified secondary contrast with a pointwise 95\% interval. The paired role and order transformations do not add independent sampling units.
+
+Both prospective discrepancy predictions are supported (\cref{c4:fig:prospective-self-wording,c4:tab:confirmation-bounds}). The mean absolute difference along the donor axis, $A$, is $0.0274\ci{0.0209}{0.0348}$ under zero replacement and $0.0344\ci{0.0264}{0.0444}$ under mean replacement. The mean full-signature discrepancy, $F$, is $0.1586\ci{0.1374}{0.1816}$ and $0.1737\ci{0.1497}{0.1997}$ under the same two references. The adjusted upper limits, about 0.0348 and 0.0444 for average $A$ and 0.1816 and 0.1997 for average $F$, are the tightest bounds on the average discrepancies that these data support. They are tighter than the prespecified bounds of 0.10 and 0.50. Together with the gates, recovery and margins, these results satisfy all sixteen primary criteria.
+
+The bounds themselves are coarse. In Study \chapterstudy{5}, natural name and context directions with the same per-head geometry depart from self by 0.149 and 0.157 (\cref{c4:tab:geometric-null-ratios}), close to the wording value. The bounds therefore rule out large wording-specific effects. They do not rule out ordinary sensitivity to a change of direction. They are also bounds on averages, and the distributions still contain cases above the thresholds (\cref{c4:tab:confirmation-distributions}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{chapters/ai01/figures/prospective-self-wording.pdf}
+\caption{Study \chapterstudy{2} wording-versus-self discrepancies. Filled markers are pooled means with sixteen-quantity Bonferroni-adjusted intervals. Open markers are wording--order cells with pointwise 95\% intervals. Blue marks zero replacement and orange marks mean replacement. Vertical lines mark the prespecified average bounds, 0.10 for the absolute donor-axis difference $A$ and 0.50 for the full normalised discrepancy $F$.}
+\label{c4:fig:prospective-self-wording}
+\end{figure}
+
+The mean cosine of the injected twelve-head vectors is $0.925\ci{0.920}{0.931}$. Their mean relative difference, measured against the norm of the self vector, is $0.388\ci{0.374}{0.402}$. These prespecified secondary results have pointwise 95\% intervals. A post hoc descriptive calculation from the saved norms gives a mean per-configuration ratio $\|\delta_w\|/\|\delta_s\|=1.002$, which ranges from 0.832 to 1.202. The ratio of the two pooled mean norms is exactly 1, because the donor mapping permutes the complete bank. That does not mean the paired vectors are equal.
+
+Wording effects remain (\cref{c4:tab:confirmation-heterogeneity}). All eight signed axis differences by cell have positive pointwise 95\% intervals. The largest mean is for F10, order~1, under mean replacement, at $0.0581\ci{0.0406}{0.0783}$. These secondary intervals do not support a claim about all cells at once. Under that reference, mean $F$ ranges from 0.0972 (F11, order~0) to 0.2735 (F10, order~1). For F10, order~1, wording transfer recovers $0.460\ci{0.347}{0.575}$ fewer logits than self transfer. For F11, order~1, it recovers $0.143\ci{0.035}{0.245}$ more. Bounded average signature differences therefore coexist with differing behavioural effects.
+
+Study \chapterstudy{2} turns Study \chapterstudy{1}'s post hoc similarity into a prospective result on fresh names and contexts, within related wording families. Self transfer again produces recipient-favouring signatures, so proximity alone does not identify an effect specific to a cross-wording donor (Appendix~\ref{c4:app:newconfirmation}).

@@ -1,0 +1,64 @@
+\section{Stage 2 adds pairs of OFF-pathway inputs and the supplementary figures}
+\label{c9:sec:stage2}
+
+The second stage took up two questions that the first left open. Silencing any one of the four inputs of T5 barely changed the models' T5 responses on the first measurement, so we asked whether the models would respond once more than one input was removed. And the supplementary figures of \citet{strother2017emergence}, which hold its T4 responses to slower edges, had been unavailable. After the first stage was complete, we added a second stage for both questions, with its own plan, predictions, freeze and checks. The first stage's results, reported above, are unchanged by it.
+
+\subsection{Design}\label{c9:auto:4.1}
+\paragraph{Pairs.} \citet{serbe2016comprehensive} silenced the six pairs of Tm1, Tm2, Tm4 and Tm9 with one copy of shibire\textsuperscript{ts}, a deliberately weaker block, and compared them with single blocks of the same strength. Chapter~\ref{ch:ai0609} had simulated four of these pairs, in its development models only. We simulated all six pairs in the \NConfModels{} confirmation models, at half and full strength and at both speeds. The simulator, stimuli and measured window were those of Chapter~\ref{ch:ai0609}, and only the silenced types changed. Two checks confirmed that the simulations reproduced the saved results.
+\begin{itemize}
+  \item \textbf{Replay.} We simulated again the \STwoReplayCases{} development pair records of Chapter~\ref{ch:ai0609}. They were reproduced to within \STwoReplayWorst{} of the response scale.
+  \item \textbf{Intact responses.} The intact responses, simulated again for every model, matched the saved records to within \STwoBaselineWorst.
+\end{itemize}
+A one-copy block is partial, so half-strength silencing was prespecified as its counterpart, with full strength as a secondary arm. The pair findings were matched and scored with the first stage's frozen rules. The primary score is the agreement over the \STwoN{} tangential-cell pair findings at half strength.
+
+\paragraph{The supplementary figures.} The same two extractors, again blind to the models, extracted the supplementary figures (\STwoSupRowsA{} and \STwoSupRowsB{} rows). The merge followed the first stage's rules with two additions. Each figure panel is one experiment. An elementary entry also records the stimulus condition that a panel varies, which is its contrast or the duration of an OFF reset. Points that repeat a condition of the first stage were compared with it rather than scored again, and a contrast series was excluded, as in the first stage. The merged table holds \STwoSupFindings{} findings. Of these, \STwoSupPrimary{} are primary (T4 calcium during single edges at 30\degs), \STwoSupBehaviour{} are behavioural and \STwoSupExcluded{} are excluded. They were scored with the first stage's scorer, unchanged.
+
+\needspace{4\baselineskip}
+\paragraph{Order of work.} The steps ran in this order.
+\begin{enumerate}
+  \item The plan and predictions were hashed at \STwoRecordTime{} UTC, before any pair was simulated.
+  \item The pair records (\STwoFrozenRecords{} files), the merged supplement and the code were frozen at \STwoFreezeTime{} UTC. This was before the confirmation models' pair results were summarised and before any supplementary finding was compared with a model.
+  \item Separate scripts recomputed every score. All \STwoRecheckComparisons{} pair comparisons and all \STwoSupRecheckComparisons{} supplementary comparisons matched.
+\end{enumerate}
+
+\subsection{Pairs at half strength leave the models' responses unchanged}\label{c9:auto:4.2}
+At half strength the models put all \STwoN{} tangential-cell pair findings in \emph{unchanged}, with median ratios of \STwoHalfMedLow{} to \STwoHalfMedHigh{} (\cref{c9:tab:stage2}). The flies' findings were reduced in \STwoExpReduced{} and unchanged in \STwoExpUnchanged. The models therefore agreed in \STwoAgree{} (\STwoPct\%, 95\% interval \STwoLow\% to \STwoHigh\%), with $\kappa=\STwoKappa$. Most of this agreement comes from the \STwoOnN{} bright-edge findings, all unchanged on both sides. Of the \STwoOffN{} dark-edge findings, the flies' were reduced in \STwoOffExpReduced. The models agreed only on the \STwoOffAgree{} for \STwoOffAgreeNames, which the flies also left unchanged. Of the \STwoGratN{} grating findings, they agreed on \STwoGratAgree.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \setlength{\tabcolsep}{3pt}
+  \caption{Pair findings of the second stage by stimulus, on the first measurement. ``Flies'' and ``models'' give the categories of the findings, with counts where a group is mixed. The models' categories are given at half strength, the prespecified counterpart of a one-copy block, and at full strength.}
+  \label{c9:tab:stage2}
+  \footnotesize
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrllrlr@{}}
+    \toprule
+    Findings & $n$ & Flies & Models, half & Agree & Models, full & Agree \\
+    \midrule
+    \tableinput{chapters/ai11/generated/table-stage2-pairs.tex}
+    \bottomrule
+  \end{tabular*}
+\end{table}
+
+\paragraph{Pairs add up, but weakly.} Every pair lowered the models' T5 responses more than either of its single blocks. For every pair, the models' median dark-edge ratio lay below the medians of both its single blocks. At half strength the pair medians were \STwoPairMedHalfLow--\STwoPairMedHalfHigh{} against \STwoSingleMedHalfLow--\STwoSingleMedHalfHigh{} for single blocks, and at full strength \STwoPairMedFullLow--\STwoPairMedFullHigh{} against \STwoSingleMedFullLow--\STwoSingleMedFullHigh. The authors describe the same ordering in the flies. In the models, however, the combined effect at half strength stayed within the \DeltaPct\% margin.
+
+\paragraph{Full strength.} At full strength, \STwoOffFullReduced{} of the \STwoOffN{} dark-edge findings became \emph{reduced} (medians \STwoOffFullMedLow{} to \STwoOffFullMedHigh). \emph{Reduced} became the most common dark-edge category for \STwoFullPairsReduced{} pairs, \STwoFullPairsNames. In addition, \STwoOnFullReduced{} bright-edge findings that the flies left unchanged became \emph{reduced}. Agreement was \STwoFullAgree{} of \STwoN{} (\STwoFullPct\%, $\kappa=\STwoFullKappa$, $p\STwoFullKappaP$).
+
+\paragraph{Other scores.} The remaining scores were these.
+\begin{itemize}
+  \item \textbf{Partial single blocks.} Pooled with the \PartialN{} partial single blocks, agreement was \STwoSinglesAgree{} of \STwoSinglesN{} ($\kappa=\STwoSinglesKappa$).
+  \item \textbf{Behaviour.} The behavioural pair findings agreed in \STwoBehAgree{} of \STwoBehN. The flies' turning fell, and the models' stayed within the margin.
+  \item \textbf{Anatomy.} The sign of the anatomical drive agreed in \STwoConnAgree{} of \STwoN{} ($\kappa=\STwoConnKappa$, $p\STwoConnKappaP$). It predicts every reduction, and it also predicts a change wherever the flies show none.
+  \item \textbf{Single models.} Agreement had a median of \STwoPerModelMedian{} (range \STwoPerModelMin{} to \STwoPerModelMax).
+  \item \textbf{Both stages.} With the first stage's comparisons, agreement was \STwoBothAgree{} of \STwoBothN{} ($\kappa=\STwoBothKappa$).
+\end{itemize}
+
+\subsection{The supplementary figures}\label{c9:auto:4.3}
+\paragraph{Extraction.} The two extractions agreed on all \STwoSupUnitsMatched{} entries recorded by both, and on \STwoSupFindAgree{} of \STwoSupFindMatched{} findings ($\kappa=\STwoSupFindKappa$). In one behavioural panel the markers of two driver lines overlap. We read all \STwoSthMarkers{} of its markers from the figure's vector paths. This confirmed every entry of both extractions in that panel and settled the \STwoSupFindDiffer{} difference. In both extractions \STwoSupTies{} findings were split evenly. Of these, \STwoSupSettledText{} was settled from the authors' text, and \STwoSupMixed{} were left out of scoring.
+
+\paragraph{T4 responses at 30\degs.} The models again matched the flies for every type except Mi4. The flies' T4 calcium responses to bright edges were reduced after silencing Mi1 or Tm3 and unchanged after silencing Mi4 or Mi9, as at 90\degs. The models agreed in \STwoSupAgree{} of \STwoSupN{} ($\kappa=\STwoSupKappa$, $p\STwoSupKappaP$). For Mi4, \STwoMiFourShare\% of the models increased the response, with a median ratio of \STwoMiFourMed. Together with the first stage's comparisons, agreement was \STwoCombAgree{} of \STwoCombN{} (\STwoCombPct\%, $\kappa=\STwoCombKappa$, $p\STwoCombKappaP$).
+
+\paragraph{Behaviour and repeated points.} The supplementary behavioural findings agreed in \STwoSupBehAgree{} of \STwoSupBehN{} (\STwoSupBehPct\%, $\kappa=\STwoSupBehKappa$). The largest miss was Mi4. The models raised turning in all \STwoSupMiFourBehN{} of its findings, whereas the flies' turning was unchanged in \STwoSupMiFourBehFlyUnch. All \STwoRepeatsN{} supplementary points that repeat a condition of the first stage had the first stage's category. For \STwoRepeatsDirection{} of them, joint silencing of T4 and T5, the match is in direction only. The first stage took \emph{abolished} from the authors' statement, which significance marks cannot show.
+
+\subsection{Predictions}\label{c9:auto:4.4}
+All \STwoPredN{} predictions of the second stage held (\cref{c9:app:predictions}). They included three expectations. Pairs at half strength would stay unchanged in the models, agreement would come out near one half with $\kappa$ near zero, and every pair would fall below both its single blocks. The two predictions about the supplementary figures were written with the first stage's model results known, so they are a record rather than a test.

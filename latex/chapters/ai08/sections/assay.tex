@@ -1,0 +1,43 @@
+%======================================================================
+\section{Assay}
+\label{c5:sec:assay}
+
+\begin{figure}[t]
+\centering
+\resizebox{\linewidth}{!}{\begin{tikzpicture}[
+  box/.style={draw=black!55, rounded corners=2pt, align=left, inner sep=4pt, font=\footnotesize\linespread{1.25}\selectfont},
+  hl/.style={box, fill=NavyBlue!7},
+  arr/.style={-{Stealth[length=2.2mm]}, thick, black!70},
+  lab/.style={font=\footnotesize\bfseries, align=left}]
+\node[box, text width=5.3cm] (src) at (0,0) {%
+  \textbf{Source pair} (fixed place and object)\\[1pt]
+  clean: In the atrium, \underline{Maya} and Noah talked.\ Noah handed a parcel to\\
+  corrupted: \ldots\ \textit{Owen} handed a parcel to};
+\node[hl, text width=3.9cm, right=0.45cm of src] (sig) {%
+  \textbf{Fixed signal} $\delta$\\[1pt]
+  clean $-$ corrupted outputs of twelve heads (layers \mbox{6--12}) at the repeated name; cached once, scaled by a strength};
+\node[box, text width=5.3cm, right=0.45cm of sig, yshift=1.22cm] (m) {%
+  \textbf{Matched recipient} (same name order)\\[1pt]
+  In the library, \underline{Maya} and Noah talked.\ \textit{Owen}\,{\scriptsize$+\delta$} handed a note to\\
+  margin rises: \OneMatched{} logits (Study~\chapterstudy{1})};
+\node[box, text width=5.3cm, right=0.45cm of sig, yshift=-1.22cm] (o) {%
+  \textbf{Opposite recipient} (reversed order)\\[1pt]
+  In the library, Noah and \underline{Maya} talked.\ \textit{Owen}\,{\scriptsize$+\delta$} handed a note to\\
+  margin falls by \OneOppositeMag{} logits (Study~\chapterstudy{1})};
+\draw[arr] (src) -- (sig);
+\draw[arr] (sig.east) -- ++(0.22,0) |- (m.west);
+\draw[arr] (sig.east) -- ++(0.22,0) |- (o.west);
+\end{tikzpicture}}
+\caption{The assay. A source sentence and its corrupted copy differ only at the repeated name, where Noah is replaced by Owen. We cache the difference in the outputs of twelve attention heads at that position. We then add it at the same position to corrupted recipient sentences. The intended answer (underlined) is the name that the clean sentence makes correct. The margin is its logit minus that of the repeated name. The same cached signal raises the margin when the recipient names the two people in the source's order, and lowers it when the order is reversed. Studies~\chapterstudy{2} and~\chapterstudy{3} then hold or replace chosen variables at the final position, the token ``to'', to find where this happens.}
+\label{c5:fig:assay}
+\end{figure}
+
+\paragraph{Model and sentences.} We use GPT-2 Medium~\citep{radford2019gpt2}, which has 24 blocks of 16 attention heads and a residual width of 1,024. It runs in float32 with deterministic settings, and nothing is trained. Sentences follow four templates (\cref{c5:app:prompts}). Two are used in Studies~\chapterstudy{1} and~\chapterstudy{2}, for example ``In the \{place\}, A and B talked. S handed a \{object\} to''. Two further wordings are used for the confirmation data of Study~\chapterstudy{3}. In \emph{order~0} the intended answer is named first. In \emph{order~1} the repeated name, which is the subject, is named first. Each name triple gives two role assignments, and its third name replaces the repeated subject in the corrupted sentence. Study~\chapterstudy{3} adds a second corruption, the \emph{reversed-role} corruption. It replaces the repeated subject with the intended answer, which makes the original subject correct. What we measure is the \emph{intended-answer margin}. It is the logit of the clean sentence's answer minus that of its subject, read at the final position of the corrupted, edited sentence.
+
+\paragraph{The fixed signal.} A source pair is a clean sentence and its corrupted copy, always with the same place and object (``atrium'' and ``parcel''). We use twelve heads, written layer.head and numbered from zero. They are 6.4, 6.15, 7.2, 7.4, 7.11, 8.15, 9.3, 10.1, 10.12, 11.6, 11.14 and 12.14. For each head we take its contribution to the residual stream at the repeated name, clean minus corrupted. These twelve heads were fixed in pilot work on the same task that came before the studies of Chapter~\ref{ch:ai01}, which uses them as its source heads. The vectors are computed once per source pair and cached. Each is multiplied by a \emph{strength} and added to the attention output of the head's block at the repeated-name position of each recipient. Heads in one block are summed. A source shares the recipient's names and roles unless we say otherwise. Each recipient receives two sources that differ only in name order. The \emph{matched} source has the recipient's order and the \emph{opposite} source has the reverse. Studies~\chapterstudy{2} and~\chapterstudy{3} rescale each head's vector to the norm of the same head's vector in the order-0 source that has the recipient's own names and roles (and, in Study~\chapterstudy{3}, the same corruption). The matched and opposite signals then have equal norms head by head (\cref{c5:app:normalization}).
+
+\paragraph{Order contrast and interventions.} Our main quantity is the \emph{order contrast} $D$. It is the mean margin with the matched signal minus the mean margin with the opposite signal, averaged over roles, wordings and both recipient orders. Studies~\chapterstudy{2} and~\chapterstudy{3} intervene only on variables at the final position, and every later computation responds normally. A \emph{clamp} applies the signal but holds a variable at the value it takes in the same recipient without the signal. The \emph{removal} fraction is $(D - D_{\text{clamp}})/D$. A \emph{transplant} applies no signal and sets the variable to the value it takes with the signal. The \emph{recreation} fraction is $D_{\text{transplant}}/D$. The two fractions come from different interventions, so they need not add up to the whole.
+
+\paragraph{Statistics.} Each confirmation set crosses name units with places. A \emph{name unit} is a triple of recipient names, together with, in Study~\chapterstudy{2}, the separate triple that supplies its foreign sources. A \emph{place} is a pair of place and object. Intervals come from a crossed bootstrap with 20,000 draws~\citep{owen2007pigeonhole}. It resamples name units and places independently with replacement and keeps every observation within a sampled cell. Ratios divide aggregate means. Intervals are percentile intervals at 95\% unless a prespecified family sets a Bonferroni level. That level is 98.33\% for the three primary ratios of Study~\chapterstudy{2} and 99.6875\% for the sixteen primary quantities of Study~\chapterstudy{3}. We mark as \emph{post hoc} every interval or analysis that we added after seeing the data. All of them reuse the studies' own resampling scheme and seeds (\cref{c5:app:statistics}).
+
+\paragraph{What was fixed in advance.} For each study, we recorded the protocol, inputs, code, selection rules and thresholds with SHA-256 hashes and UTC times before the measurements they govern. These are local records written by the study code itself. They are not public preregistrations. All \FreezeCount{} records were made on 8 October 2026 between \FreezeFirst{} and \FreezeLast{} UTC, between \FreezeGapMin{} and \FreezeGapMax{} minutes apart within a study (\cref{c5:app:freezes}). They show the order in which files were fixed and that the fixed files did not change afterwards. The confirmation names and places of every study, and the wordings of Study~\chapterstudy{3}, were new to this chapter's studies. They were chosen without reference to model outputs.

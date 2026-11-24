@@ -1,0 +1,157 @@
+\section{Results}
+\label{c6:sec:results}
+
+\subsection{Complete transfer of the intermediate is rare}
+\label{c6:sec:rates}
+
+A complete counterfactual answer is one that equals the target $y^\ast$, and \cref{c6:tab:transfer} lists every count of them. In the held-out experiment, the two frozen sites each produced the target in \HoSuccess{} of \HoBranches{} attempts, on \HoPrograms{} programs. The one-sided 95\% upper bound is \HoBoundBranch{} per attempt and \HoBoundProgram{} per program. In the readout experiment the write succeeded in \RoActSuccess{} of \RoRecords{} attempts (\RoActRate{}, \RoActCI{}). These successes fell in \RoActUnits{} of the \RoGroups{} program groups (\RoActUnitsCI{}). Of these successes, \RoOneDigitSuccess{} used one-digit donors, whose first digit is the whole value. Each of the \RoTwoDigitSuccess{} with two-digit donors also occurred when only the donor's first digit was written as text (\cref{c6:sec:nexttoken}). In Qwen3-4B the best whole-vector site was block 23 at the answer prefix. It reached \FbBestSuccess{} of \FbPairs{} pairs (\FbBestCI{}), and one of the two successes came from a donor that had answered its own problem incorrectly. The rank-8 projection and the attention and MLP writes succeeded once each. The diagnostic applied the rank-8 projection at block 23. There each of the two source families produced the complete-value answer on \DgFullDisc{} of the \DgDisc{} pairs that separate it from a leading-digit splice. The bound is \DgBoundPair{} per pair, or \DgBoundDonor{} if only the \DgDonors{} donor values count as independent. Study~\chapterstudy{3} confirms on held-out pairs that complete transfer is rare (\cref{c6:sec:study3}).
+
+Text that states the value transfers it far more often. Writing the complete donor intermediate into the readout trace produced the target in \RoFullSuccess{} of \RoRecords{} attempts (\RoFullRate{}, \RoFullCI{}). In the held-out experiment's control panel it did so in \HcFullEarly{} and \HcFullLate{} of \HcBranches{} attempts at the two boundaries. The activation write managed \HcActEarly{} of \HcBranches{} at each boundary. Qwen3-4B applied its second step correctly to a stated donor intermediate in \FbPromptBaseline{} of \FbPairs{} prompt baselines. The model can therefore use the donor's value when it reads it as text, but a single written vector rarely conveyed it.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Complete counterfactual answers. The interval column treats attempts as independent and gives the exact (Clopper--Pearson) 95\% interval, or the one-sided 95\% upper bound for a count of zero. The last column counts the units with at least one success, with the same interval or bound for that share. The units are programs in the held-out experiment, program groups in the readout experiment and donors in Qwen3-4B. The Qwen3-4B rows are development estimates, and \cref{c6:tab:study3} gives the held-out ones.}
+\label{c6:tab:transfer}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrll@{}}
+\toprule
+Experiment & Write & Successes & 95\% interval & By unit \\
+\midrule
+\tableinput{chapters/ai0204/generated/table-transfer.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{At the second-to-last block, the write sets the next token}
+\label{c6:sec:nexttoken}
+
+Block 26 is the second-to-last of Qwen3-0.6B's \ZeroSixBlocks{} blocks. Written there, the donor's vector made the first generated token the donor's next token in \RoFirstTokCopy{} of \RoRecords{} readout attempts. The held-out experiment showed the same at the site that the generation rule selected. There \HoLeadDonor{} of the \HoLeadParsed{} parsed first numerals began with the donor's leading digit, and \HoLeadComplete{} equalled the complete donor numeral. Yet the final answer was the recipient's own in \HoRecipient{} of \HoBranches{} attempts.
+
+A text edit of the first digit alone reproduces this behaviour almost exactly (\cref{c6:fig:onetoken}b). We forced the donor's first digit as text, with the same random stream. This gave the same output as the activation write, token for token, in \RoDigitExact{} of \RoDigitPairs{} readout attempts (\RoDigitExactCI{}). In the held-out control panel it did so in \HcDigitEarly{} of \HcDigitEarlyN{} attempts at the first-literal boundary and \HcDigitLate{} of \HcDigitLateN{} at the labelled boundary. Of the \RoActSuccess{} readout successes, \RoBothSuccess{} also occurred under this text edit. Donors that share a leading digit but differ in value gave identical outputs in \RoWidthIdentical{} of \RoWidthPairs{} readout pairs. They also did so in all \DpPrograms{} donor-panel programs at both boundaries, and the widened values produced \DpOwnTarget{} of their own targets. The two mismatches at the labelled boundary came from one program. There the write changed the final answer and the text edit kept the recipient's, and neither reached the target.
+
+At this depth the match is close to a matter of construction. The write replaces a state that already holds the model's prediction of the next token (\cref{c6:sec:discussion}). The model has also already written the intermediate in its trace (\cref{c6:sec:timing}). At the two development boundaries the block-26 write raised the donor digit's next-token margin by \HdAEarly{} and \HdALate{} logits on average. Complete answers followed the donor in only \HdCEarly{} and \HdCLate{} of \HdAttempts{} attempts.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{chapters/ai0204/figures/fig-one-token.pdf}
+\caption{Activation writes compared with text edits. (a) Complete counterfactual answers for the activation write, a text edit of the donor's first digit, and the complete donor value stated as text. In the Qwen3-4B group the third bar is a prompt baseline that states the donor's intermediate in a new prompt. It checks that the model can finish the computation and is not an edit at the write site. (b) Attempts in which the activation output equals the first-digit text output token for token. Bars show proportions, error bars exact 95\% intervals, labels the counts.}
+\label{c6:fig:onetoken}
+\end{figure}
+
+\subsection{At the Qwen3-4B answer prefix, the write carries more than the next token}
+\label{c6:sec:fourb}
+
+Qwen3-4B has \FourBBlocks{} blocks, and its main write site is block 23 at the answer prefix. Written there, the donor's vector made the first generated digit the donor's in \FbFirstTok{} of \FbPairs{} pairs. Among the \FbDiffer{} pairs in which the donor's and the recipient's first answer digits differ, it did so in \FbFirstTokDiffer{}. The patched output equalled the output of the first-digit text edit in only \FbIdentical{} pairs, however (\FbIdenticalCI{}, post hoc). In the other \FbDiverge{} pairs whose first digit followed the donor, the answer then moved away from the text edit. In \FbSecondDonor{} of them it did so by continuing with the donor's second digit as well. At this depth the write therefore carried more than the next token. It rarely carried the complete value. Sources whose intermediate differs from the donor's by one but shares its leading digit gave the same output as the donor in \FbSameLead{} of \FbPairs{} pairs. The rank-8 projection did so in \FbSubSameLead{}. Part of the effect is disruption. Matched noise changed the answer in \FbNoiseChanged{} of \FbPairs{} pairs at this site (\FbNoiseChangedCI{}). The donor write changed it in \FbActChanged{}, and noise changed it in at most \FbNoiseChangedOther{} at any other tested site.
+
+The diagnostic tested directly whether the output depends on the complete value, with the rank-8 projection at block 23. On its \DgDisc{} discriminating pairs both source families produced \DgFullDisc{} complete-value answers. Leading-digit splices were also rare. They appeared in \DgCoarseDonor{} and \DgCoarseCoupled{} of \DgPairs{} pairs, and \DgCoarseJoint{} pairs gave one under both families. Forcing the actual first token as text produced more splices (\DgCoarseText{} of \DgPairs{}). Writes at the end of the first step, block 20, left the answer unchanged in \FbFseUnchanged{} of \FbPairs{} pairs. \Cref{c6:tab:fourb-sites,c6:tab:fourb-variants} in \cref{c6:app:fourb} give the full outcomes.
+
+\subsection{At operand positions, the write transfers the operand in about half the pairs}
+\label{c6:sec:operand}
+
+The three sites ranked highest by the screen lie at the first operand. A causal decoder reads that position before it has seen the operation or the second operand. The donor write changed the answer in \FbOperandChanged{} of \FbPairs{} pairs at each of these sites. A post hoc analysis shows what it changed to (\cref{c6:tab:operand,c6:fig:operand}). In \OpDonorMin{} to \OpDonorMax{} of \FbPairs{} pairs (\OpDonorMinCI{} to \OpDonorMaxCI{}), the new answer equalled the recipient's own program run with the donor's first operand, $g_r(f_r(a_d,b_r))$. The five other sources moved the answer to the program run on their own first operand in \OpOtherMin{} to \OpOtherMax{} of \FbPairs{} pairs. Matched noise, the unpatched run and the recipient's own vector produced these answers in \OpControlMatches{} of \OpControlAttempts{} attempts. The second-operand site, block 14, behaves the same way for the second operand. There the donor write produced the program run on the donor's second operand in \OpBDonor{} of the \OpBDonorN{} pairs in which that operand differs from the recipient's. The source with the same intermediate but another decomposition did so in \OpBSameZ{} of \OpBSameZN{}. In \OpBeyond{} of the \OpMatches{} matching answers at these four sites, more than the first digit differs from the recipient's answer. The model therefore computed a new result from the substituted operand rather than copying a token.
+
+This is a positive control for the method. A single-position write can carry a number that the rest of the computation uses. Here the numbers it carried were inputs that the model had just read. The same writes rarely carried the intermediate at the positions tested after the first step. On held-out pairs the substitution held at \SthOpSitesSupportedWord{} of the \SthOpSitesWord{} operand sites (\cref{c6:sec:study3}).
+
+\begin{table}[t]
+\centering
+\small
+\caption{Operand substitution in Qwen3-4B (post hoc). Each cell counts answers equal to the recipient's program run with that source's first operand (first-operand sites) or second operand (block 14), among pairs in which that operand differs from the recipient's and the substituted program changes the answer. The three controls are scored against the donor's operand and pooled.}
+\label{c6:tab:operand}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{First operand} & Second operand \\
+\cmidrule(lr){2-4}\cmidrule(l){5-5}
+Source & Block 20 & Block 9 & Block 10 & Block 14 \\
+\midrule
+\tableinput{chapters/ai0204/generated/table-operand.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{chapters/ai0204/figures/fig-operand.pdf}
+\caption{Operand substitution at every tested Qwen3-4B site (post hoc). Each marker is the share of answers equal to the recipient's program run with the source's operand (the second operand at block 14, the first operand elsewhere), for one of six sources. Crosses are matched noise. Error bars are exact 95\% intervals.}
+\label{c6:fig:operand}
+\end{figure}
+
+\subsection{Likelihood screens reward suppression of the recipient's answer}
+\label{c6:sec:screen}
+
+The screen statistic is the change in $\log P(y^\ast)-\log P(y_r)$. It splits exactly into two parts, the target's gain, $\Delta\log P(y^\ast)$, and the suppression of the recipient's answer, $-\Delta\log P(y_r)$. This decomposition is post hoc. The top-ranked of the \ScSites{} sites is block 20 at the first operand. There the mean change of \ScTopRatio{} nats consisted of \ScTopSupp{} nats of suppression and \ScTopGain{} nats of gain. The mean probability of the target after the write was \ScTopPTarget{}. The second- and third-ranked sites, blocks 9 and 10 at the same position, split the same way. Across the \ScBigSites{} sites where the statistic exceeded 10 nats, suppression supplied at least \ScMinSuppShare{} of it. The likelihood ratio is therefore dominated by suppression of the recipient's answer, which an operand substitution produces as a side effect. The mean probability of the target was at most \ScMaxPEarly{} at every position in blocks 0 to 11 and peaked at \ScMaxP{}, at block 23 of the answer prefix (\cref{c6:fig:screen}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{chapters/ai0204/figures/fig-screen.pdf}
+\caption{The Qwen3-4B screen by block and prompt position (\FbPairs{} pairs per site). The top panel shows the screen statistic and its two parts, suppression of the recipient's answer and gain of the target, in nats. The bottom panel shows the mean teacher-forced probability of the complete counterfactual answer, on a log scale. Circles mark the six sites tested with generation, labelled with their complete counterfactual answers out of \FbPairs{}.}
+\label{c6:fig:screen}
+\end{figure}
+
+\subsection{Held-out confirmation in Qwen3-4B}
+\label{c6:sec:study3}
+
+Both runs of Study~\chapterstudy{3} passed the competence gate. In the development wording the model correctly answered \SthDonorCorrect{} of the \SthPairs{} donor problems, \SthRecipientCorrect{} recipient problems and \SthSuppliedCorrect{} stated-intermediate prompts. \Cref{c6:tab:study3} gives every prespecified verdict. Complete transfer stayed rare. It reached at most \SthMaxCf{} of \SthPairs{} pairs at any of the six sites, with every upper bound at most \SthMaxCfUpper{}, so P1 was supported. In the reserve wording it reached at most \SthResMaxCf{}. A write at the end of the first step left the answer unchanged in \SthFseUnchanged{} of \SthPairs{} pairs (P5). Operand substitution held at the first operand of block 20, in \SthOpTwenty{} of \SthOpTwentyN{} informative pairs with a lower bound of \SthOpTwentyLower{}. It also held at the second operand of block 14, in \SthOpFourteen{} of \SthOpFourteenN{} with a lower bound of \SthOpFourteenLower{}. It was inconclusive at blocks 9 and 10 (\SthOpNine{} of \SthOpNineN{} and \SthOpTen{} of \SthOpTenN{}). There its rate fell from about half of the development pairs to about a third. P4 was therefore supported at \SthOpSitesSupportedWord{} of \SthOpSitesWord{} sites.
+
+At the answer prefix the first answer token followed the donor in \SthFirstTok{} of \SthPairs{} pairs (\SthFirstTokRate{}, conservative interval \SthFirstTokCons{}). That is \SthAboveNoise{} percentage points above matched noise, with a donor-cluster interval of \SthAboveNoiseCI{} points. The three pairs of a donor share it, so the donor-cluster interval is wide and P2 is inconclusive. The activation output equalled the output of the first-digit text edit in only \SthIdentical{} of \SthPairs{} pairs (\SthIdenticalCons{}). This refutes, at this site, the one-token account that fits the Qwen3-0.6B data (P3). The activation output equalled the output of the text edit that forces the write's own first token in \SthOwnTok{} pairs (\SthOwnTokCons{}), so P3s was refuted too. In the other \SthOwnTokOther{}, about a third, the write also changed later tokens. A source that shares the donor's leading digit gave the donor's output in \SthSameLead{} pairs (\SthSameLeadCons{}). That is too few to establish the majority that P6 required, because the lower bound falls below one half. In the reserve wording it did so in \SthResSameLead{}, and P6 was supported there. The other verdicts agree between the two wordings.
+
+Some prespecified conditions were not tested by any rule, and reading them shows what the answer-prefix write carries. A source with the donor's final answer but another intermediate gave the same output as the donor in \SthSameAnswerIdentical{} of \SthPairs{} pairs. A source with the donor's intermediate but another final answer did so in \SthSameZIdentical{}. The output therefore depends on the donor's answer far more than on its intermediate. Even so, the donor's answer itself was the output in only \SthDonorCopy{} of \SthPairs{} pairs.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Prespecified verdicts of Study \chapterstudy{3} (\SthPairs{} held-out Qwen3-4B pairs from \SthDonors{} donors). The result column gives the held-out counts in the development wording with their conservative 95\% intervals (operand counts are on informative pairs). The verdict columns apply the frozen rules to the \FbPairs{} development pairs, to the held-out pairs in the development wording, and to the held-out pairs in the reserve's wording. P3s is the secondary form of P3.}
+\label{c6:tab:study3}
+\begin{tabularx}{\linewidth}{@{}lY>{\raggedright\arraybackslash}p{3.2cm}lll@{}}
+\toprule
+ & & & \multicolumn{3}{c}{Verdict} \\
+\cmidrule(l){4-6}
+Rule & Prediction & Held-out result & Development & Held-out & Reserve wording \\
+\midrule
+\tableinput{chapters/ai0204/generated/table-study3.tex}
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Models with multi-digit number tokens}
+\label{c6:sec:study4}
+In Qwen3 every digit is its own token. The pre-tokeniser isolates each digit, and the only vocabulary entries that contain an ASCII digit are the ten single digits. The tokeniser files of Qwen3-0.6B, Qwen3-1.7B and Qwen3-4B are byte-identical, which we checked post hoc in the shipped files. The first token of a numeral is therefore its leading digit. So the Qwen3 results cannot separate a write that sets the next token from one that carries a number's coarse magnitude.
+
+Study~\chapterstudy{4} stopped at the competence gate (\cref{c6:tab:study4}). All \SfoCandidatesWord{} candidates passed the tokeniser check. We tried the first \SfoTriedWord{}, Phi-4-mini-instruct and SmolLM3-3B, each quantised to FP8 on loading. Both passed the instrumentation check. Both answered every step correctly when it was asked alone, in all \SfoCalPairs{} calibration pairs. On the complete problem they failed the gate of \SfoGate{}. Phi-4-mini-instruct correctly answered \SfoDonorCorrect{} of \SfoCalPairs{} donor problems (\SfoDonorRate{}) and \SfoRecipientCorrect{} recipient problems (\SfoRecipientRate{}). SmolLM3-3B correctly answered \SfoSmolDonorCorrect{} (\SfoSmolDonorRate{}) and \SfoSmolRecipientCorrect{} (\SfoSmolRecipientRate{}). Both erred most often when the second step was a multiplication. They got \SfoMulWrong{} of \SfoMulN{} and \SfoSmolMulWrong{} of \SfoSmolMulN{} distinct such problems wrong. We did not try the third candidate, OLMo-2-0425-1B-Instruct, so no development screen and no test inference ran in Study~\chapterstudy{4}.
+
+Study~\chapterstudy{6} stopped at the same point. OLMo-2-7B passed the tokeniser check and the instrumentation check. It answered each step correctly when it was asked alone, in all \SfoCalPairs{} calibration pairs. On the complete problem it correctly answered \SsiDonorCorrect{} donor problems (\SsiDonorRate{}) and \SsiRecipientCorrect{} recipient problems (\SsiRecipientRate{}). It got \SsiMulWrong{} of the \SsiMulN{} distinct problems whose second step is a multiplication wrong (\cref{c6:tab:study4}). All three models with multi-digit number tokens that we tried solve both steps separately and fail to combine them in a single answer. It therefore remains open whether a single-position write moves a whole multi-digit token, its leading digit or one digit inside it.
+
+\subsection{An added direction and a span write also fail to carry the intermediate}
+\label{c6:sec:study5}
+Before any new intervention ran, Study~\chapterstudy{5}'s first cloud stage regenerated \SfiReproRecords{} saved records of Study~\chapterstudy{3} token for token. It also regenerated its \SfiReproVectors{} captured donor vectors bit for bit. \Cref{c6:tab:study5} gives the prespecified verdicts on the \SfiTestPairs{} held-out pairs. \Cref{c6:fig:study5} shows the sweeps over blocks, and \cref{c6:tab:study5-sites} in \cref{c6:app:study5} gives every control at the selected sites.
+
+Both span writes failed to carry the intermediate (R2, \SfiRTwo{}). Writing the donor's vectors over the \SfiPostSpanLen{} positions after the second operand left the answer unchanged in at least \SfiPostSweepMinUnchanged{} of \SfiTestPairs{} pairs at every block. Over the whole first-step sentence the write changed every answer at early blocks. It did so by supplying the donor's operation word. At blocks 0 to \SfiEarlyLast{} the answer was the recipient's operands combined with the donor's first operation in \SfiFullFirstOpMin{} to \SfiFullFirstOpMax{} pairs. From block \SfiFullQuietBlock{} on, at least \SfiFullQuietMin{} answers were unchanged. At every block both span writes produced the complete counterfactual in 0 of \SfiTestPairs{} pairs. The five other sources written over either span produced their own counterfactual only where it equals the recipient's own answer. A post hoc check found \SfiCoincident{} such cases.
+
+The added direction also failed to carry the intermediate (R1, \SfiROne{}). At the end of the first step it left at least \SfiFseSweepMinUnchanged{} of \SfiTestPairs{} answers unchanged at every block. At the selected block the teacher-forced score ranked the recipient's answer above the counterfactual in every pair. At the answer prefix, in blocks \SfiBandFirst{} to \SfiBandLast{}, it changed \SfiBandChangedMin{} to \SfiBandChangedMax{} answers. But it produced the complete counterfactual in at most \SfiBandCfMax{}. The selected site was block \SfiPeBlock{} with \SfiPeAlpha{} times the mean difference. There it produced the counterfactual in \SfiPeCf{} pairs (\SfiPeCfCons{}), against \SfiPeNoiseCf{} for noise of the same norm. The teacher-forced score is the measure that \citet{gurnee2026verbalizable} used. By that score the same write made the counterfactual more likely than the recipient's answer in \SfiPeFlips{} of \SfiTestPairs{} pairs. It raised the difference in log probability by \SfiPeChange{} nats on average. The layer sweep (R4) stayed inconclusive for one reason only. Blocks \SfiRfourFirst{} to \SfiRfourLast{} of the answer prefix reached \SfiRfourMinK{} to \SfiRfourMaxK{} complete counterfactuals, with upper bounds up to \SfiRfourMaxUpper{}. That is too many to rule out the intermediate there, and too few to count as carrying it. Because of R4 the frozen verdict is \SfiVerdict{}, although both interventions failed at their selected sites.
+
+At the answer prefix the direction moved the intermediate's leading digit. In blocks \SfiBandFirst{} to \SfiBandLast{} the most frequent changed answer came from a spliced intermediate. The recipient's second step was applied to an intermediate made of the donor's leading digit and the recipient's last digit. This happened in \SfiBandZspliceMin{} to \SfiBandZspliceMax{} pairs. At most \SfiBandAnsSpliceMax{} answers instead spliced the donor's leading digit into the recipient's answer. We added this class to the analysis after the first development pairs had been seen. Its excess over the complete counterfactual was predicted before the test. Among recipients whose second step is a multiplication it reached \SfiMulZspliceMax{} of \SfiOpN{} (post hoc). So the model multiplied the changed intermediate rather than shifting one digit of its own answer. Five descriptive expectations were stated before the test, and \SfiExpHeldWord{} held in full. The remaining one was about the whole-sentence write. It held except at block \SfiLateFirst{}, where the write left only \SfiFullEighteenUnchanged{} of \SfiTestPairs{} answers unchanged and nine in ten had been expected.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Prespecified verdicts of Study \chapterstudy{5} in Qwen3-4B. The development columns use the \FbPairs{} development pairs, on which the sites were selected. The held-out columns use the \SfiTestPairs{} held-out pairs of Study \chapterstudy{3}, with the conservative 95\% range. A site carries the intermediate if the rate of complete counterfactuals is at least one in five, with a lower bound of at least one in ten, and above noise. It does not if the upper bound is below one in five. R4 applies a stricter version of the rule to every block.}
+\label{c6:tab:study5}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabularx}{\linewidth}{@{}lYllll@{}}
+\toprule
+ & & & & \multicolumn{2}{c}{Verdict} \\
+\cmidrule(l){5-6}
+Rule & Intervention and site & Development & Held-out & Development & Held-out \\
+\midrule
+\tableinput{chapters/ai0204/generated/table-study5.tex}
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{chapters/ai0204/figures/fig-study5.pdf}
+\caption{Study \chapterstudy{5} by block in Qwen3-4B. Panels (a) and (b) show the added mean-difference direction at the end of the first step and at the answer prefix. Panels (d) and (e) show the two span writes. All four use the \SfiTestPairs{} held-out pairs. (c) At the answer prefix on the development pairs, the share in which the teacher-forced score ranks the counterfactual above the recipient's answer, against the share in which the generated answer is the counterfactual. (f) The direction at the first operand on the development pairs (the test omitted this sweep under the protocol's cost rule). Lines are shares of pairs.}
+\label{c6:fig:study5}
+\end{figure}
+

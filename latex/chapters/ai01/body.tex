@@ -1,0 +1,780 @@
+\begin{chapterabstract}
+When a patch repairs a model's answer, does the repaired model then compute the answer the way the donor prompt does? We asked this for indirect object identification in GPT-2 Medium. We added attention-head output differences from a donor prompt to a corrupted recipient prompt with the same names, roles and answer but different wording. Then we ablated each of 176 later heads in turn and compared the repaired run's pattern of dependencies with those of the clean recipient and the clean donor. We used two wording pairs that were qualified on independent data, which means the model answered both wordings well and their clean patterns could be told apart. In them the edit raised top-1 accuracy from 35.8\% to 86.7\% and from 33.9\% to 90.7\%, restoring about half of the clean logit gap. The repaired dependencies lay closer to the clean recipient than to the clean donor. Two further results limit what that closeness shows. Self transfer, which adds the recipient's own activation differences, gave nearly the same dependencies. That was a post hoc finding. A prospective test of it measured the average full wording-versus-self discrepancy, which is the distance between the dependencies after wording transfer and after self transfer. We measure distances in clean separations, where one clean separation is the distance between the clean recipient's and the clean donor's dependencies. The adjusted upper limits were 0.18 and 0.20 clean separations, below the prespecified bound of 0.50. In exploratory controls, wording directions from mismatched configurations were indistinguishable from matched ones (ratio 1.00). A prospective positive control showed the limit of the measurement. Holding the three main name-mover heads at their mean, so that other heads carry the answer, moved the dependencies by 0.42 and 0.41 clean separations in repaired runs, within the 0.50 bound. Reversing the answer moved them by 1.95 and 1.87. Recipient proximity and bounded similarity therefore mark limits of this measurement and are not evidence of a shared computation.
+\end{chapterabstract}
+
+%======================================================================
+\section{Introduction}
+\label{c4:sec:intro}
+
+A repaired answer does not tell us how the model reached it. Activation patching is a standard way to ask whether an internal representation matters for a model's output~\citep{vig2020mediation,meng2022rome,zhang2024patching,heimersheim2024patching}. When a patch restores the correct answer, a second question remains open. Which downstream computation does the edited model use to produce it? Behavioural recovery alone cannot say, because many internal routes can lead to the same output. Other components compensate when one is ablated~\citep{mcgrath2023hydra,gong2026coablation}, and a patch can restore behaviour through a pathway that the clean run does not use~\citep{makelov2024subspace}.
+
+We study this question in a controlled setting. The task is indirect object identification (IOI), for which a circuit in GPT-2 has been described in detail (Section~\ref{sec:bg-ioi} and \citealp{wang2023ioi,merullo2024reuse}). Donor and recipient are two prompts given to the same model. They have the same names, roles and intended answer, but different wording. We add the donor's activation difference to a corrupted recipient and then measure two things on the same examples. The first is whether the answer is repaired. The second is whether the pattern of downstream dependencies is closer to the clean recipient or to the clean donor. We measure this pattern with an \emph{intervention-response signature}, which is the change in the answer score when each of a fixed set of later attention heads is ablated.
+
+The chapter reports seven studies. \emph{Study \chapterstudy{1}} is the qualified F6/F7 experiment. A wording pair is \emph{qualified} when, on a separate bank of data not used to choose it, both wordings are answered well and their clean signatures can be told apart (\cref{c4:sec:design}). \emph{Study \chapterstudy{2}} is the prospective F10/F11 confirmation. \emph{Study \chapterstudy{3}} is the source-coverage follow-up and \emph{Study \chapterstudy{4}} the fixed-pair GPT-2 Small attempt. \emph{Study \chapterstudy{5}} is the exploratory geometric null, \emph{Study \chapterstudy{6}} the prospective positive control and \emph{Study \chapterstudy{7}} the GPT-2 Large attempt.
+
+We find the following.
+\begin{itemize}
+  \item \textbf{Repair and recipient proximity on two qualified wording pairs.} Both GPT-2 Medium comparisons keep fitting, selection, independent qualification and final testing separate. Wording transfer restores about half of the clean logit gap. The distance margin is the edited signature's distance to the clean recipient minus its distance to the clean donor, so a negative margin means closer to the recipient. In each study all eight primary distance-margin intervals favour the clean recipient. Post hoc, the unedited corrupted signature already favours the recipient in five and six of these eight cells, and the edit moves every cell further towards the recipient (\cref{c4:sec:repair,c4:sec:proximity,c4:sec:confirmation-results}).
+  \item \textbf{A prospective test of wording-versus-self similarity.} Study \chapterstudy{1}'s post hoc self-transfer comparison led us to set explicit bounds on the average discrepancy in fresh cases. Distances are in clean separations, where one clean separation is the distance between the clean recipient's and the clean donor's signatures. The absolute donor-axis bound requires the two edits to sit, on average, less than 0.10 apart along the line from the clean recipient to the clean donor. The full-signature bound requires their whole signatures to lie, on average, less than 0.50 apart. Study \chapterstudy{2} supports both bounds under both references, and it meets all recovery and proximity criteria. This is bounded similarity with detectable wording effects. It is not identical computation (\cref{c4:sec:self,c4:sec:confirmation-results}).
+  \item \textbf{Relative proximity falls short of clean restoration.} The Study \chapterstudy{1} edit moves the signature about half-way along the full-repair direction, but it closes only about a third of its distance to the clean recipient. In both qualified studies the edited signature stays about one clean-wording separation from that endpoint (\cref{c4:sec:movement,c4:sec:confirmation-results}).
+  \item \textbf{Source coverage changes the wording differential, with incomplete evidence after norm control.} An exploratory comparison expands the sources to 112 heads within the same layers. Natural-strength edits increase the donorward wording-versus-self difference under both references. This difference is how much further towards the clean donor the wording edit places the signature than the self edit does. Layerwise norm matching rescales the broad edit so that each layer's summed injection has the size of the narrow edit's. After it, one adjusted interval spans zero and repair decreases. The four-part positive criterion needs all four adjusted increases, for broad and norm-matched edits under both references, to lie above zero. It is not met (\cref{c4:sec:coverage-results}).
+  \item \textbf{No average discounting of wording directions under a geometric null.} An exploratory control holds each wording edit's per-head norm and angle to self fixed and changes only its perpendicular direction. We call it a geometric null, because it keeps the edit's geometry and varies only where it points. Wording directions change the signature about as much as natural name and context directions. Wording directions from mismatched configurations are indistinguishable from matched ones (adjusted intervals 0.898--1.106 and 0.898--1.104), so configuration-specific alignment makes no detectable difference. The wording-versus-self similarity is consistent with an upstream origin in source differences that are largely the same across wordings. Post hoc, larger injected differences go with larger discrepancies across source coverage. Across Study \chapterstudy{2}'s configurations, by contrast, mention order moves the two quantities in opposite directions (\cref{c4:sec:geometric-null-results}).
+  \item \textbf{A known change of route moves the signature by less than one separation.} A prospective positive control holds the three primary name-mover heads at their mean, which leaves the answer to backup heads. This moves the signature by 0.530 and 0.495 clean separations in clean runs and by 0.422 and 0.412 in repaired runs, and the repaired-run shifts lie within Study~\chapterstudy{2}'s bound. Only an edit that reverses the answer is detected (1.951 and 1.874). Recipient proximity and bounded similarity are therefore limits of this measurement (\cref{c4:sec:positive-control-results}).
+  \item \textbf{A restricted generalisation claim.} The fresh wordings use related sentence structures. Earlier comparisons include failures of the clean-separation gate, which checks that the two clean wordings have distinguishable signatures. Study \chapterstudy{4} (GPT-2 Small) stops at behavioural screening and Study \chapterstudy{7} (GPT-2 Large) at pair selection. These results remain part of the evidence, and the qualified transfer results concern one checkpoint (\cref{c4:sec:generalisation}).
+\end{itemize}
+
+The signature is a partial measurement of how the answer depends on later heads, and it depends on context. It is neither a complete circuit nor a test of algorithmic identity. \Cref{c4:sec:discussion} sets out what it supports.
+
+%======================================================================
+\section{The experiment in one example}
+\label{c4:sec:example}
+
+\Cref{c4:tab:example} shows one recipient prompt from wording family F6 and its matched donor from family F7. Corruption replaces the repeated subject with a third name, so the corrupted sentence no longer identifies the intended answer. Every score below is computed for the original answer, Alice. The names are only for illustration, and the experiment uses held-out names and contexts.
+
+\begin{table}[ht]
+\centering\small
+\caption{Prompt runs and the edit. All scores use the original clean-task answer.}
+\label{c4:tab:example}
+\begin{tabularx}{\linewidth}{@{}lYl@{}}
+\toprule
+Run & Prompt or intervention & Answer \\
+\midrule
+Clean recipient $\Rr$ (F6) & At the park, Alice and Bob met. Bob gave a ball to & Alice \\
+Clean donor $\Dd$ (F7) & While Alice and Bob were at the park, Bob showed a ball to & Alice \\
+Corrupted recipient $\Cc$ & At the park, Alice and Bob met. Charlie gave a ball to & Alice \\
+Corrupted donor & While Alice and Bob were at the park, Charlie showed a ball to & Alice \\
+Edited recipient $\Ee$ & Corrupted recipient, plus the donor's clean-minus-corrupted source-head outputs & Alice \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The edited recipient has the same input tokens as the corrupted recipient. Only selected internal activations change. S2 is the position of the repeated subject, and END is the final position, from which the next token is predicted. In mention order~0 the indirect object is named first, and in order~1 the subject is named first. Both assignments of the first two names to the two roles are used. The twelve source heads lie in layers 6--12 of GPT-2 Medium. The signature covers all 176 heads in layers 13--23 at END (Appendix~\ref{c4:app:prompts} lists them). \Cref{c4:fig:procedure} summarises the procedure.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  font=\small,
+  box/.style={draw=black!60, rounded corners=2pt, align=center, inner sep=4pt, minimum height=2.2em, fill=white},
+  hl/.style={box, draw=RoyalBlue, thick},
+  arr/.style={-{Stealth[length=2.2mm]}, black!70, semithick},
+  lab/.style={font=\footnotesize, text=black!70, align=center}]
+  % row 1: donor difference
+  \node[box] (don) at (0,0) {Donor runs, F7 wording\\ \footnotesize clean and corrupted};
+  \node[hl, minimum width=5.4cm] (delta) at (8.25,0) {$\delta_h = a^h(\text{clean donor}) - a^h(\text{corrupted donor})$\\ \footnotesize twelve heads, layers 6--12, at S2};
+  \draw[arr] (don.east) -- node[lab, above] {difference at S2} (delta.west);
+  % row 2: edit
+  \node[box] (cr) at (0,-1.65) {Corrupted recipient $\Cc$\\ \footnotesize F6 wording};
+  \node[hl] (ed) at (8.25,-1.65) {Edited recipient $\Ee$\\ \footnotesize same tokens as $\Cc$};
+  \draw[arr] (cr.east) -- node[lab, above] {add $\delta_h$ to the live head outputs at S2} (ed.west);
+  \draw[arr] (delta.south) -- (ed.north);
+  % row 3: measurement
+  \node[box, minimum width=2.4cm] (mR) at (0,-3.45) {$\Rr$\\ \footnotesize clean recipient};
+  \node[box, minimum width=2.4cm] (mD) at (2.75,-3.45) {$\Dd$\\ \footnotesize clean donor};
+  \node[box, minimum width=2.4cm] (mC) at (5.5,-3.45) {$\Cc$\\ \footnotesize corrupted};
+  \node[hl, minimum width=2.4cm] (mE) at (8.25,-3.45) {$\Ee$\\ \footnotesize edited};
+  \node[lab, anchor=north] at (4.125,-4.15) {In each condition: (1) answer score $y=\ell_{\text{IO}}-\ell_{\text{S}}$;\; (2) signature: ablate each of 176 END heads (layers 13--23) one at a time\\ and record the change in $y$. Question: is the signature of $\Ee$ closer to that of $\Rr$ or $\Dd$?};
+\end{tikzpicture}
+\caption{From donor difference to downstream comparison. Differences are cached from unedited donor runs. They are added to the corrupted recipient's running activations at each source layer, after the effects of earlier source layers. The four measured conditions use the same ablated heads and replacement reference. The schematic shows the procedure, not data.}
+\label{c4:fig:procedure}
+\end{figure}
+
+%======================================================================
+\section{Measurements}
+\label{c4:sec:measurements}
+
+\subsection{Additive edits and answer recovery}\label{c4:auto:3.1}
+
+Let $a^h(x)$ be the residual-stream output of source head $h$ at S2 on input $x$ (its value vector mixture multiplied by the head's output matrix), and let $\tilde{x}$ denote the corrupted version of $x$. For donor $d$ and recipient $r$,
+\begin{equation}
+\delta_h = a^h(d) - a^h(\tilde d), \qquad a^h(\tilde r) \;\leftarrow\; a^h(\tilde r) + \delta_h .
+\label{c4:eq:edit}
+\end{equation}
+The donor differences come from separate, unedited donor runs. In the edited run the difference is added to the \emph{live} recipient activation, so later source layers see the effects of earlier edits. Only the recipient's S2 position is edited directly. The edit does not replace the full donor state. Because $\delta_h$ subtracts two runs with the same wording, information that the clean and corrupted donor runs share cancels, and that includes much of the wording itself. What remains is the effect of the corruption as expressed in the donor's wording. The comparisons below ask how much wording-specific information survives in it.
+
+We score every run by the logit gap between the intended name and the subject, $y = \ell_{\text{IO}} - \ell_{\text{S}}$ (the logit difference of Section~\ref{sec:bg-ioi}). \emph{Recovery} is how much the edit raises this score above the corrupted run, $\Delta = y(\Ee) - y(\Cc)$, measured in logits. To put recovery on a common scale, we also report the \emph{restored fraction}. This is the mean recovery divided by the mean gap between the clean and corrupted recipient,
+\begin{equation}
+\rho = \frac{\operatorname{mean}\,[\,y(\Ee) - y(\Cc)\,]}{\operatorname{mean}\,[\,y(\Rr) - y(\Cc)\,]}.
+\label{c4:eq:fraction}
+\end{equation}
+Two accuracy measures are secondary. Pairwise accuracy requires the intended name to score strictly above the subject. Top-1 accuracy requires it to be the top token over the full vocabulary.
+
+\subsection{Downstream dependency signatures}\label{c4:auto:3.2}
+
+For each measured head at END we replace its pre-projection output $z$ with a reference value $b_h$. We let all later computation respond and record the change in the answer score,
+\begin{equation}
+\sigma_{h}(x) = y(x) - y\big(x;\, z_{h,\text{END}} \leftarrow b_h\big).
+\label{c4:eq:signature}
+\end{equation}
+A positive coordinate means that removing the head's contribution lowers the score in that condition. Clean, corrupted and edited signatures are each computed against their own unablated score. We use two references, which correspond to the dataset-mean and zero replacement of Section~\ref{sec:bg-ablation}. \emph{Mean replacement} sets $z$ to its average over a fixed clean fitting bank. That bank has 1,152 configurations in Study \chapterstudy{1} and 1,024 in the F10/F11 confirmation (Appendix~\ref{c4:app:newconfirmation}). \emph{Zero replacement} sets $z$ to zero in the parameterisation used by our implementation, in which LayerNorm and value biases are folded into adjacent weights. In the original model's coordinates this sets the head's output to its constant bias contribution and removes its input-dependent part (Appendix~\ref{c4:app:implementation}).
+
+Signatures have 176 coordinates on different scales. We rescale each coordinate by the root-mean-square residual of clean fitting signatures around their family-and-order means, floored at 0.1 logits. The rescaling is a fixed diagonal matrix $W$. $W$ and the family centroids are fitted once, on the fitting bank, and never refitted on later data or inside bootstrap draws. A clean signature is \emph{classified} to the nearer scaled family centroid. The classification rate measures whether the two wordings have distinguishable clean signatures at all. That is a precondition for asking which one an edited signature resembles.
+
+\subsection{Paired endpoint geometry}
+\label{c4:sec:geometry}
+
+For one configuration and one reference, let $u = W(\Ee - \Rr)$ and $v = W(\Dd - \Rr)$, where $\Rr$ and $\Dd$ are the clean recipient and matched clean donor signatures. We describe the edited signature by
+\begin{equation}
+S = \frac{u^\top v}{\lVert v\rVert^2},\qquad
+q_R = \frac{\lVert u\rVert}{\lVert v\rVert},\qquad
+q_D = \frac{\lVert u - v\rVert}{\lVert v\rVert},\qquad
+M = q_R - q_D,\qquad
+O = \frac{\lVert u - S v\rVert}{\lVert v\rVert}.
+\label{c4:eq:geometry}
+\end{equation}
+Distances are expressed in units of the actual clean donor--recipient separation, which we call the clean separation. $S$ is the position along the clean line from $\Rr$ to $\Dd$, which we call the \emph{donor axis}. It is $0$ at $\Rr$ and $1$ at $\Dd$, and it has nothing to do with the token position S2. $O$ is the distance from that line. $M$ is the signed distance margin, and negative values mean closer to the recipient (\cref{c4:fig:geometry}). For a single configuration $q_D^2 - q_R^2 = 1 - 2S$, so $M<0$ exactly when $S<0.5$. Averaged over configurations, the two summaries weight examples differently. Pairs with $\lVert v\rVert < 10^{-6}$ would be flagged as unresolved, and none occurs in Study \chapterstudy{1}.
+
+To describe how the edit \emph{moves} the signature we also use the corrupted signature $\Cc$. Let $t = W(\Ee - \Cc)$ and $g = W(\Rr - \Cc)$. The \emph{progress towards the recipient} is the projection of $t$ on the full-repair direction, $t^\top g / \lVert g\rVert^2$. It equals 1 when the edit lands on $\Rr$ along that direction. We also report the fraction of $\lVert t\rVert^2$ that is perpendicular to the clean line.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=1.0, font=\small]
+  \coordinate (R) at (0,0); \coordinate (D) at (6,0); \coordinate (E) at (1.5,3.0); \coordinate (F) at (1.5,0);
+  \draw[black!45, thick] (R) -- (D);
+  \draw[RoyalBlue, thick] (R) -- node[left, xshift=-1pt] {$q_R$} (E);
+  \draw[BurntOrange, thick] (E) -- node[above right] {$q_D$} (D);
+  \draw[black!60, dashed] (E) -- node[right] {$O$} (F);
+  \draw[black!60] (1.3,0) -- (1.3,0.2) -- (1.5,0.2);
+  \draw[decorate, decoration={brace, mirror, amplitude=4pt}, black!60] (0,-0.25) -- node[below=4pt] {$S$} (1.5,-0.25);
+  \draw[decorate, decoration={brace, mirror, amplitude=4pt}, black!40] (0,-0.95) -- node[below=4pt, black!60] {clean separation $=1$} (6,-0.95);
+  \fill (R) circle (2.2pt) node[left=3pt] {$\Rr$};
+  \fill (D) circle (2.2pt) node[right=3pt] {$\Dd$};
+  \fill[RoyalBlue] (E) circle (2.2pt) node[above=3pt] {$\Ee$};
+  \node[draw=black!40, rounded corners=2pt, align=left, font=\footnotesize, anchor=west] at (7.0,1.6)
+    {$S$: position along the line from $\Rr$ to $\Dd$\\ $O$: distance from that line\\ $q_R$, $q_D$: distances to $\Rr$ and $\Dd$\\ $M = q_R - q_D$ ($<0$: closer to $\Rr$)\\[2pt] Example: $S=0.25$, $O=0.50$,\\ $q_R=0.56$, $q_D=0.90$, $M=-0.34$};
+\end{tikzpicture}
+\caption{Paired endpoint geometry after fixed coordinate scaling, normalised so that the clean donor--recipient separation is one. The values are a hand-constructed illustration, not data.}
+\label{c4:fig:geometry}
+\end{figure}
+
+%======================================================================
+\section{Design and statistics}
+\label{c4:sec:design}
+
+\paragraph{Models and prompts.}
+Study \chapterstudy{1} uses pretrained GPT-2 Medium~\citep{radford2019gpt2}. Other comparisons use GPT-2 Small, Pythia-410M (deduplicated)~\citep{biderman2023pythia} and TinyLlama-1.1B~\citep{zhang2024tinyllama}. Activations are never transferred between checkpoints. Ten wording families, F0--F9, were fixed before Study \chapterstudy{1} (\cref{c4:tab:families}, Appendix~\ref{c4:app:prompts}). Each family is a sentence skeleton with slots for the names, place and object. Four further wording families were fixed for the prospective confirmation below. A procedure that looked only at tokenisation selected 108 names that are single tokens with a leading space and were absent from earlier studies. Every example was kept whatever the model answered.
+
+\paragraph{Six disjoint banks.}
+Names and context blocks are split into banks for calibration, behavioural screening, fitting, pair selection, independent qualification and final testing (\cref{c4:tab:banks}). A context block is a fixed combination of location and object. A configuration crosses a context block, a name triple (indirect object, subject and corruption name), two role assignments, two mention orders and two wordings. The final test has $12 \times 12 \times 2 \times 2 \times 2 = 1{,}152$ configurations, 288 per wording-and-order cell. These configurations share blocks and triples, so they are not independent samples.
+
+\begin{table}[t]
+\centering\small
+\caption{Sampling banks for Study \chapterstudy{1}. Names and context blocks are disjoint across banks.}
+\label{c4:tab:banks}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Bank & Names & Blocks & Triples & Configurations per family \\
+\midrule
+Calibration & 6 & 2 & 2 & 16 \\
+Screening & 12 & 3 & 4 & 48 \\
+Fitting & 18 & 6 & 6 & 144 \\
+Selection & 18 & 6 & 6 & 144 \\
+Qualification & 18 & 6 & 6 & 144 \\
+Final test & 36 & 12 & 12 & 576 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Selection and qualification.}
+A family is eligible if it reaches at least 95\% pairwise and 85\% top-1 accuracy in both mention orders of the screening bank. Eligible pairs must also have equal token length and the same S2 position in every matched configuration. On the fitting and selection banks a pair must keep the behavioural requirements. It must also classify clean signatures correctly in at least 80\% of every fitting cell and in a stricter 90\% of every selection cell. Pairs are ranked by their worst selection cell, then by mean classification. Of 21 aligned pairs, F6/F7 and F4/F7 are eligible, and the fixed tie-break selects F6/F7 (Appendix~\ref{c4:app:selection}). The selected pair must then pass the 95\%, 85\% and 80\% requirements in every cell of an independent 288-configuration qualification bank. Only then is any transfer measured on the final bank. No replacement pair or revised threshold was allowed.
+
+\paragraph{Statistics.}
+The primary family has twelve quantities. They are four recovery means, one per wording and order cell, and eight distance margins, one per cell and reference. Uncertainty comes from a crossed bootstrap with 50,000 draws. It resamples context blocks and name triples independently with replacement and keeps all paired observations within each block--triple cell~\citep{owen2007pigeonhole}. Primary intervals are Bonferroni-adjusted percentile intervals for $K=12$. The prespecified success criterion requires all clean gates, resolvable pairs, four positive recovery intervals and eight negative margin intervals. Because every interval must pass, the Bonferroni adjustment makes this criterion conservative. So the primary analyses are the twelve quantities above, and all other intervals are pointwise 95\% and secondary. Some of the secondary analyses were defined after the primary results and are post hoc, although every signature they use was measured in the original runs. The post hoc analyses are the following.
+\begin{itemize}
+  \item The restored fraction $\rho$.
+  \item The comparison with self transfer (\cref{c4:sec:self}).
+  \item The margins of the corrupted signature by cell (\cref{c4:sec:proximity}).
+  \item The movement analysis (\cref{c4:sec:movement}), apart from the changes in distance to each clean endpoint, which were prespecified.
+  \item The crossed-bootstrap intervals for qualification rates (\cref{c4:sec:qualification} and \cref{c4:tab:general}).
+\end{itemize}
+Intervals condition on the fitted references and the selected source heads, so they leave out the variability of the selection pipeline.
+
+\paragraph{Controls.}
+The final test also measures several controls. Self transfer adds the recipient's own clean-minus-corrupted differences, which is an additive form of ordinary denoising patching~\citep{meng2022rome,heimersheim2024patching}. There is a zero edit, and there are order, role and combined order-and-role donors. Six random directions are matched in norm to the wording difference separately for each source head. Three are Gaussian residual-stream directions, and three are Gaussian head-space vectors projected through each head's output matrix. Full signatures were measured for the clean, corrupted, wording-transfer and self-transfer conditions.
+
+\subsection{Study \chapterstudy{2} design and discrepancy bounds}
+\label{c4:sec:confirmation-design}
+
+Study \chapterstudy{1}'s post hoc self-transfer geometry led to Study \chapterstudy{2}, which uses new wordings and makes a prospective quantitative prediction. It fixes four candidate pairs among F10--F13 (Appendix~\ref{c4:app:newconfirmation}). It selects one using only clean-prompt behaviour and signatures, and it allows no search for a replacement after a failed later gate. Its six disjoint banks use 162 names and 53 context blocks that were absent from earlier project inputs and were selected by tokenisation alone. Fitting and selection each cross eight blocks and eight triples. Qualification crosses twelve of each, and the final bank crosses twenty of each. With both roles, orders and wordings, final testing has 3,200 configurations. The crossed resampling units are the twenty context blocks and twenty disjoint name triples. The study keeps the same checkpoint, twelve source heads, 176 downstream coordinates and scale floor. The fitting mean uses 1,024 clean configurations across the four screened families.
+
+Let $E_w$ and $E_s$ be the signatures after wording and self transfer. Before any new scientific inference, Study \chapterstudy{2} fixes two predictions about the average discrepancy under each replacement reference,
+\begin{equation}
+A = \left|S(E_w)-S(E_s)\right|,\qquad
+F = \frac{\lVert W(E_w-E_s)\rVert}{\lVert W(\Dd-\Rr)\rVert},\qquad
+\mathbb{E}[A]<0.10,\quad \mathbb{E}[F]<0.50.
+\label{c4:eq:confirmation}
+\end{equation}
+Here $A$ and $F$ are discrepancies and have nothing to do with the family labels F0--F13. Study \chapterstudy{1} informed the choices. Its mean full-signature discrepancies were 0.19 and 0.22, and its signed mean $\Delta S$ was about 0.02 under both references (\cref{c4:sec:self}). We chose 0.10 for $A$ to ask whether the average axial difference stays below one tenth of the clean-wording separation. We chose 0.50 for $F$ to ask whether the full discrepancy stays below half that separation. These bounds are deliberately coarser than the discrepancies Study \chapterstudy{1} observed, at two to three times its means. They leave room for variation across fresh wordings but still require discrepancies smaller than a full clean-wording change. They are operational choices and are not calibrated boundaries between algorithms. Absolute axial differences are taken \emph{before} averaging, unlike Study \chapterstudy{1}'s signed $\Delta S$, so opposing effects cannot cancel. Study \chapterstudy{1}'s corresponding post hoc means of $A$ are 0.039 and 0.047 (\cref{c4:tab:study-comparison}). These were already available before Study \chapterstudy{2}'s freeze and were used in its precision planning, which was a development step only. They remain post hoc Study \chapterstudy{1} quantities.
+
+Study \chapterstudy{2}'s primary family contains sixteen quantities. They are the four recovery means and eight margins, plus the four bounds in \cref{c4:eq:confirmation}. Its 50,000 crossed-bootstrap draws use two-sided Bonferroni tails $0.05/(2\times16)$. Each bound is supported only if its adjusted upper limit lies below the prespecified value, 0.10 for $A$ and 0.50 for $F$. The full conjunction also requires all clean gates and the original recovery and proximity criteria. Every component is reported separately, with mandatory cellwise discrepancies and secondary pointwise intervals. Study \chapterstudy{1} keeps its original twelve-quantity family and post hoc labels. Protocols, data and implementation were frozen by local hashes and timestamps, not by public preregistration.
+
+%======================================================================
+\section{Results}
+\label{c4:sec:results}
+
+\subsection{Study \chapterstudy{1} passes independent qualification}
+\label{c4:sec:qualification}
+
+Study \chapterstudy{1}'s pair passes every gate. It reaches at least 95.8\% fitting classification and 90.3\% selection classification. In the independent qualification bank every behavioural and signature cell passes. The weakest is F7, order~1, at 84.7\% under zero replacement (61 of 72 configurations). These configurations share six context blocks and six name triples, so the rate is uncertain. A post hoc crossed bootstrap over blocks and triples gives a 95\% interval of 68.1--98.6\% (\cref{c4:tab:general}, Appendix~\ref{c4:app:fresh}). On the final bank, clean pairwise accuracy is 100\% and top-1 accuracy is 93.1\%. Every classification cell is at least 95.1\%, and all paired norms are resolvable (Appendix~\ref{c4:app:selection}).
+
+\subsection{Transfer repairs about half of the answer gap}
+\label{c4:sec:repair}
+
+Wording transfer raises top-1 accuracy from 35.8\% in the corrupted run to 86.7\%, against 93.1\% in the clean run. Mean recovery is 2.125\ci{1.832}{2.431} logits. That restores $\rho = 0.51$\ci{0.45}{0.57} of the 4.19-logit clean--corrupted gap (post hoc). Top-1 accuracy rises further than the logit gap because it only needs the correct name to overtake its competitors. All four primary recovery intervals lie above zero (\cref{c4:tab:primary} and \cref{c4:fig:primary}a, Appendix~\ref{c4:app:geometry}). Self transfer gives 2.208\ci{1.906}{2.527} logits ($\rho = 0.53$) and 83.8\% top-1.
+
+Random directions of the same norm give no detectable repair. Every one of the six random-control recovery intervals contains zero, and wording transfer exceeds the average residual-stream control by 2.122\ci{1.830}{2.429} logits. Order and combined order-and-role donors reduce the score, and role donors increase it. These paired transformations are exact sign reversals of one another under a permutation of the design, so they are not independent confirmations (Appendix~\ref{c4:app:controls}).
+
+\subsection{Edited signatures are closer to the clean recipient}
+\label{c4:sec:proximity}
+
+All eight primary margin intervals lie below zero after adjustment (\cref{c4:tab:primary}, \cref{c4:fig:primary}b,c). Averaged over configurations, the edited signature is closer to the clean recipient than to the clean donor under both replacement references. The prespecified success criterion is therefore met. This proximity does not come from the edit alone. A post hoc analysis with the same adjusted intervals looked at the unedited corrupted signature. It already favours the recipient in five of the eight cells, is inconclusive in two and favours the donor in one (F6, order~1, zero replacement). The edit moves the margin further towards the recipient in every cell (\cref{c4:tab:baseline-margins}, Appendix~\ref{c4:app:geometry}). Averaged over configurations the shift is 0.191 (zero) and 0.215 (mean replacement) clean separations, which is a prespecified secondary quantity. Three prespecified alternative distances each give eight recipient-favouring pointwise intervals. They are unscaled paired L2, standardised cosine and centroid-normalised L2. A post hoc sweep of the coordinate floor from 0.01 to 1.0 logits leaves the direction of every cell unchanged (Appendix~\ref{c4:app:geometry}).
+
+Closer does not mean close. The mean edited distance to the recipient is $q_R = 0.985$ (zero) and $0.920$ (mean replacement), which is about one full clean separation. The distance to the donor is 1.290 and 1.255. Compared with the corrupted starting point, the edit reduces the distance to \emph{both} clean endpoints. It falls by 0.512 and 0.580 for the recipient and by 0.321 and 0.365 for the donor.
+
+\subsection{Wording transfer looks like self transfer downstream}
+\label{c4:sec:self}
+
+The matched self-transfer control tests whether recipient-favouring proximity needs a donor with different wording. It adds the recipient's own clean-minus-corrupted head outputs, so it involves no difference in wording. Yet its measured downstream responses are similar to those after wording transfer (\cref{c4:tab:self} in Appendix~\ref{c4:app:geometry}, and \cref{c4:fig:map}).
+
+The injected vectors themselves differ. The wording difference departs from the self difference by 41\% of the latter's norm (cosine 0.92). Downstream, the two edited signatures lie 0.19 (zero) and 0.22 (mean replacement) clean separations apart, against a movement of about 1.0 from the corrupted state. Per-configuration positions $S$ correlate at $r = 0.98$ under zero replacement and 0.93 under mean replacement. Most of that difference is perpendicular to the clean line. Along the line, wording transfer sits only 0.018 and 0.020 further towards the donor than self transfer. Both intervals exclude zero, so the donor's wording does leave a detectable trace. The trace is small and varies by cell. Under zero replacement the margin difference ranges from $+0.047$ (F6, order~1) to $-0.022$ (F7, order~1) (Appendix~\ref{c4:app:geometry}). In behaviour, self transfer recovers 0.083\ci{0.049}{0.119} logits more than wording transfer.
+
+We also analysed three earlier comparisons post hoc. They came before Study \chapterstudy{1} and used other wording pairs. The initial GPT-2 Medium F1/F2 comparison followed an earlier pilot design, and the fresh F1/F2 and TinyLlama F2/F3 comparisons repeated the test on new data. \Cref{c4:sec:generalisation} and Appendix~\ref{c4:app:fresh} describe them. The wording-minus-self position differences are 0.004\ci{0.001}{0.007} (zero) and $-0.001$\ci{$-0.005$}{0.004} (mean) for the initial GPT-2 Medium F1/F2 comparison. They are 0.001\ci{$-0.006$}{0.007} and $-0.002$\ci{$-0.010$}{0.004} for the fresh Medium F1/F2 comparison, and 0.037\ci{0.027}{0.047} and 0.023\ci{0.011}{0.033} for TinyLlama F2/F3. In each case a donor that carries no wording difference reproduces the position along the clean line after wording transfer to within a few hundredths of a clean separation. These earlier comparisons describe similarity, not equivalence. Their analysis fixed no discrepancy threshold in advance, and the two fresh comparisons failed the clean-separation gate (\cref{c4:sec:generalisation}). They are therefore descriptive only.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{chapters/ai01/figures/signature-map.pdf}
+\caption{Where the edited signatures sit. (a, b) Mean position along the clean line ($S$) and mean distance from it ($O$) for the corrupted signature $\Cc$ and for the signatures after self and wording transfer, with the clean recipient $\Rr$ at 0 and the clean donor $\Dd$ at 1. Points are means of per-configuration coordinates over 1,152 configurations. The plane is a summary, not a projection of the 176-dimensional signatures. The dotted line points from $\Cc$ towards full repair. (c) Per-configuration positions after self and wording transfer under zero replacement.}
+\label{c4:fig:map}
+\end{figure}
+
+\subsection{The edit moves the signature about half-way along the full-repair direction}
+\label{c4:sec:movement}
+
+Projected onto the full-repair direction $\Cc \to \Rr$, wording transfer moves the signature 0.50\ci{0.44}{0.56} (zero) and 0.55\ci{0.49}{0.62} (mean replacement) of the way from the corrupted state. Self transfer gives 0.50 and 0.56. The edit also moves sideways, so it closes less of the actual distance. It closes 33\% (zero) and 36\% (mean) of the distance between $\Cc$ and $\Rr$. Along the clean line it moves towards the recipient, with $S$ falling from 0.334 to 0.162 (zero) and from 0.325 to 0.145 (mean). The projected progress is numerically close to the 51\% of the logit gap restored in behaviour. These are averages, and we have not tested whether the two quantities track each other configuration by configuration.
+
+Most of the movement is perpendicular to the clean line. On average 91.5\% (zero) and 92.8\% (mean) of the squared displacement is perpendicular. This reflects the geometry of the corruption and is not a special feature of the edit. A perfect repair, which would move $\Cc$ exactly onto $\Rr$, would itself be 88.9\% and 90.9\% perpendicular. That is because the corruption moves the signature mostly away from the clean line rather than along it. The edit's direction has cosine 0.74 (zero) and 0.76 (mean) with the full-repair direction (Appendix~\ref{c4:app:geometry}).
+
+\input{chapters/ai01/sections/confirmation-results}
+
+\input{chapters/ai01/sections/coverage-results}
+
+\input{chapters/ai01/sections/geometric-null-results}
+
+\input{chapters/ai01/sections/positive-control-results}
+
+\subsection{Generalisation attempts and clean-gate failures}
+\label{c4:sec:generalisation}
+
+The donor--recipient comparison means something only when the two clean wordings have distinguishable signatures. \Cref{c4:tab:general} collects the earlier comparisons that came before the prospective confirmation. All show strong answer repair, but Study \chapterstudy{1} was the only one to pass prospective independent qualification before final testing. Study \chapterstudy{2} adds a second qualified pair.
+
+F4/F7 is the other pair that passed the selection stage. A fixed follow-up was specified after the Study \chapterstudy{1} results and used the same names, context blocks and F7 prompts. It failed independent qualification in F7, order~1 (75.0\% and 76.4\% under the two references). Its transfer effects closely resemble those of Study \chapterstudy{1}. All four recovery intervals are positive, and seven of eight adjusted margins favour the recipient, with the eighth spanning zero (Appendix~\ref{c4:app:extension}). The initial GPT-2 Medium F1/F2 comparison passed its held-out separation checks. It did so under an earlier design whose reference criterion later failed its donor-endpoint calibration (Appendix~\ref{c4:app:history}), so we treat it as development evidence. The fresh GPT-2 Medium F1/F2 and TinyLlama F2/F3 comparisons (384 test configurations each) have strong clean behaviour but fail classification in one cell each. In TinyLlama the F3-to-F2 margins are positive, but their adjusted intervals include zero. Pythia-410M fails its original behavioural screen. Its transfer still recovers 2.491\ci{2.162}{2.908} logits and reaches 86.7\% edited top-1 accuracy, which we treat as diagnostic only.
+
+\paragraph{Study \chapterstudy{4} stopped at the GPT-2 Small screen.}
+\label{c4:sec:small-results}
+GPT-2 Small was tested on the fixed Study \chapterstudy{2} pair and sampling banks. All four screening cells reached 100\% pairwise accuracy. F11, however, reached only 83.3\% and 58.3\% top-1 accuracy, below the 85\% gate. The frozen rule stopped the study before fitting, qualification or final transfer, so there is no second qualified checkpoint (\cref{c4:tab:small-gates}, Appendix~\ref{c4:app:small-methods}).
+
+\paragraph{Study \chapterstudy{7} stopped at GPT-2 Large pair selection.}
+\label{c4:sec:large-results}
+GPT-2 Large was tested prospectively with Study \chapterstudy{2}'s pipeline on fresh names and contexts, with its own source heads and its own reference. Every family reached 100\% pairwise accuracy. F11 and F12 failed the 85\% top-1 gate (54.2\% and 58.3\% in order~0), so F10/F13 was the only eligible pair. Twelve source heads chosen on development data repaired 33.9\% of the clean logit gap and passed their gate. F10/F13 then failed selection. On the selection bank F13 reached 84.4\% top-1 accuracy and the weakest classification cell reached 86.7\%, below the 85\% and 90\% gates. The frozen rule stopped the study before qualification or final transfer, so GPT-2 Large gives no qualified replication either (\cref{c4:tab:large-screen,c4:tab:large-selection}, Appendix~\ref{c4:app:large-attempt}).
+
+%======================================================================
+\section{Related work}
+\label{c4:sec:related}
+
+\paragraph{Circuits, component reuse and editing.}
+\citet{wang2023ioi} identify and evaluate an IOI circuit in GPT-2 Small. \citet{merullo2024reuse} study component reuse between IOI and a coloured-objects task in GPT-2 Medium, repair behaviour by intervention and test predicted downstream consequences. Adding activation differences steers behaviour~\citep{turner2023steering}, and attention-head outputs taken from one prompt and added to differently worded prompts can trigger a task~\citep{todd2024function}. Behaviour alone constrains such edits weakly. Orthogonal perturbations of a steering vector can have nearly the same effect on behaviour, so many different vectors fit the same behaviour~\citep{venkatesh2026identifiability}. A steering edit can produce the target answer through an activation quite unlike the one that the model itself uses at that layer~\citep{shih2026steering}. In three 7--8B instruction-tuned models, attention-head states that were necessary, decodable and able to repair their own prompt failed to carry the computation into other prompts~\citep{quirke2026transfer}. Same-prompt repair and cross-prompt transfer are therefore separate evidence. We ask whether a repaired recipient's downstream intervention-response signature is specific to donor wording. The signature is the vector of ordinary single-head ablation effects in the edited run. Matched clean endpoints, independent qualification of separability and a self-transfer control make this a concrete comparison within one task. Study \chapterstudy{2} also tests prespecified bounds on the average discrepancy. The contribution is this experimental comparison. It builds on additive editing, which the work above established, and on the known general distinction between recovery and descriptions of mechanism~\citep{makelov2024subspace}.
+
+\paragraph{Prompt-dependent circuits.}
+\citet{franco2026promptcircuits} trace low-dimensional signals that influence attention decisions in order to compare prompt-specific IOI mechanisms. They show that task labels can hide systematic variation in circuits. \citet{nainani2024adaptive} study how IOI circuits adapt across prompt variants. Our signature instead measures changes in the answer score under later head-output replacements and compares an edited recipient with its matched clean endpoints. It is not a graph of attention edges.
+
+\paragraph{Routing and behavioural specificity.}
+\citet{zhang2026routing} test route-relevant directions in transformers trained on controlled solver-family regimes. \citet{thavarasa2026testroute} use donor controls to separate rule state from answer behaviour and find limits on routing across answers. Our endpoint is the paired downstream head-ablation signature in a pretrained IOI model.
+
+\paragraph{Patching choices, faithfulness and self-repair.}
+\citet{zhang2024patching} and \citet{heimersheim2024patching} show how corruption, metric and intervention context shape patching results. \citet{miller2024metrics} demonstrate the sensitivity of circuit faithfulness metrics, and \citet{hanna2024faith} separate circuit overlap from faithfulness. \citet{geng2026recovering} find that intervention-defined faithfulness can rank a circuit that reproduces the model's behaviour less well above an equally sized one that reproduces it better, and trace most such misrankings to the replaced signals, which change the inputs of the components that remain. Automated discovery extracts sufficient subgraphs~\citep{conmy2023acdc}, whereas our interventions leave all other components active. Self-repair after ablation~\citep{mcgrath2023hydra,rushing2024selfrepair}, backup components revealed by conditional co-ablation~\citep{gong2026coablation} and interactions among mediators~\citep{vaidyanathan2026mediators} all caution against treating a measured head effect as a fixed property of the head. \citet{ahmad2026dose} find that much apparent self-repair follows an affine law whose slope is fixed by the weights. Compensating units respond to an ablation as they respond to any change in the signal. Ablation responses may then reflect standing properties of the recipient more than the route its answer takes, which Study~\chapterstudy{6} tests for our signature. \citet{makelov2024subspace} show that a patch can produce the intended behaviour through a dormant pathway, which is one reason to measure the repaired run's downstream dependencies directly. Our self transfer is an injected control, distinct from endogenous compensation after an ablation.
+
+\paragraph{Causal interpretation and statistics.}
+Causal abstraction tests aligned variables against an explicit causal model~\citep{geiger2021causal}, and causal mediation analysis makes the choice of intervened units explicit~\citep{vig2020mediation,mueller2026mediator}. Our finite signature does not establish such an abstraction (Section~\ref{sec:bg-abstraction}). \citet{shi2024hypothesis} formalise tests of preservation, localisation and minimality for proposed circuits, which we do not attempt. \citet{meloux2026variance} treat mechanistic estimates as statistical quantities whose variance should be quantified. Our intervals condition on the fitted references and the fixed source set, so they leave out the variance from those choices.
+
+%======================================================================
+\section{Discussion and limitations}
+\label{c4:sec:discussion}
+
+\paragraph{What the results show.}
+Studies \chapterstudy{1} and \chapterstudy{2} reproduce answer repair and recipient-favouring dependency proximity on independently qualified wording pairs in GPT-2 Medium. Study \chapterstudy{1}'s post hoc self-transfer finding led to Study \chapterstudy{2}'s prospective test. Study \chapterstudy{2} supports both average discrepancy bounds under both replacement references. Its adjusted upper limits are approximately 0.035 and 0.044 for $A$ and 0.182 and 0.200 for $F$. Self transfer reproduces recipient proximity, and the unedited corrupted signature already favours the recipient in most cells. Proximity alone therefore does not identify the repaired computation. Exploratory Study \chapterstudy{5} shows that the remaining wording--self discrepancy is about the size produced by other natural directions with the same per-head geometry. Study \chapterstudy{6} shows what the measurement can resolve. A change of route that is known in advance and keeps the answer moves the signature by less than one clean wording separation. In repaired runs it moves it by less than Study~\chapterstudy{2}'s bound, and the runs keep recipient-favouring margins. Recipient proximity and bounded similarity are therefore limits of this signature. They are not evidence that the repaired run computes as the recipient does. They still order the comparisons. On the same rows the wording-versus-self discrepancy is less than half the distance produced by the known route change. Even so, cutting the self edit's own dose by 20\% moves the signature further than the wording edit does.
+
+\paragraph{How the recipient may use the injected information.}
+After Study \chapterstudy{5}, the leading interpretation places the similarity at the source. The twelve heads' clean-minus-corrupted differences at S2 are largely the same across wordings (wording-versus-self cosine 0.925). Their wording-specific remainder has an ordinary downstream effect, about as large as that of name and context directions with the same geometry. The similarity between self and wording transfer would then begin upstream, in what the edit injects, and wording information would be read downstream at ordinary strength. The post hoc analyses partly fit this reading. Wider source coverage makes the injected vectors more wording-specific and the signatures more different. Within wording and order cells, larger injected differences tend to go with larger discrepancies, although this split was chosen after the pooled correlation proved negative. The same analyses also mark the limit of this reading. Order-1 recipients respond about twice as strongly to smaller injected differences, so the recipient's context changes the size of the response. Two alternatives therefore remain. Downstream heads may read the injected information in the recipient's own context, which the order dependence would fit. Or the twelve selected heads may be a source bottleneck, so that the invariance reflects the source set and not S2 itself. Study \chapterstudy{3}'s natural-strength increase in the donorward differential points this way, but only one of its two norm-matched intervals excludes zero. The data are consistent with the source-level account, which remains a hypothesis.
+
+\paragraph{Limits of the coverage comparison.}
+Recipient context was held fixed. Its causal contribution, and how it separates from shared correction information, therefore remain untested. The norm-matched edit rescales the broad vector, and it also changes the injected direction and composition. Matching layerwise norms leaves the complete edited state and its nonlinear response free to differ. The drop in repair under this edit shows that it is more than a neutral adjustment of magnitude. Study \chapterstudy{3} was designed during Study \chapterstudy{2}'s final run and frozen once Study \chapterstudy{2}'s results were complete. It also reuses Study \chapterstudy{2}'s cases. It is therefore a correlated follow-up informed by the outcome, not an independent replication. Clean-minus-corrupted differences may cancel wording information present in both donor states, which leaves some bottleneck explanations outside this test.
+
+\paragraph{Assay and sampling limits.}
+The bounds concern average discrepancies in a finite signature assay. They do not claim equality in every configuration or equality of complete algorithms. The positive signed wording traces and the behavioural differences by cell remain evidence of donor influence. Both edits stay about one clean separation from the clean recipient, so relative proximity falls well short of clean restoration. Single-head replacements at END measure responses that depend on context. Clean separability shows that the wordings can be told apart under those interventions, not that they use distinct complete algorithms. The full layer-13 residual replay (Appendix~\ref{c4:app:history}) shows that the assay registers a complete transfer. Study \chapterstudy{6} shows that it registers a known change of route only weakly. That study tests one kind of route change, the removal of three heads fixed on development data. It measures it in a unit, the clean wording separation, that is itself small, and removing more heads might move the signature further.
+
+The new wording families keep related sentence structures. Unused names and context blocks broaden this restricted synthetic population, but individual context words can recur. Both qualified pairs use one checkpoint. Study \chapterstudy{4} stopped at the GPT-2 Small behavioural screen and Study \chapterstudy{7} at GPT-2 Large pair selection, so the transfer predictions remain untested in a second checkpoint. Qualification gates use observed rates, not lower confidence limits. With twelve context blocks and twelve name triples, Study \chapterstudy{1}'s adjusted limits rest on the outer tails of the bootstrap distribution and are approximate. Bootstrap intervals condition on the selected pair, fixed source heads and fitted references, and they leave out the variability of the selection pipeline. The earlier self-transfer and movement analyses, made before Study \chapterstudy{2}'s prospective test, remain post hoc. The random controls in Studies \chapterstudy{1} and \chapterstudy{2} were measured for behaviour only. Study \chapterstudy{5} measures signatures for controls that perturb self transfer.
+
+\paragraph{Limits of the geometric null.}
+\looseness=1 Study \chapterstudy{5} keeps each wording edit's per-head magnitude and its component parallel to self, and varies only the perpendicular direction. It therefore tests whether the direction matters given that geometry. It does not test every possible difference between wording and self transfer. Matching head by head leaves the sums across heads and layers free to change, and rescaled natural directions may combine into activation states that are unnatural taken together. Random head-subspace directions are unlike natural activation differences. Their smaller effect may therefore reflect weaker downstream reading of such directions and not a property of wording. Mismatched configurations keep family-level wording information and so test specificity to the configuration. Cell comparisons are descriptive, and the $A$ ratios are imprecise because axial discrepancies are small. Replicate means differ little. Resampling is conditional on the inspected bank and leaves out uncertainty from the donor population and from selection. Like Study \chapterstudy{3}, the study holds recipient context fixed.
+
+\paragraph{Next steps.}
+Before recipient proximity can speak to the computation, the dependency measure must resolve known route changes at the scale of the wording separation. Signatures built from direct or path-specific effects are candidates, in place of the whole answer's response to single-head ablations. The next coverage step should test the full residual stream at S2, beyond the attention-head outputs covered here, with a precisely fixed layer boundary and magnitude controls. A second checkpoint must pass behavioural screening and independent signature qualification before it can give a qualified replication. In both GPT-2 Small and GPT-2 Large the first obstacle was the same. Some wordings are not completed with the indirect object as the top token, although the model prefers it to the subject.
+
+%======================================================================
+\section{Conclusion}
+\label{c4:sec:conclusion}
+
+Answer repair and similarity of downstream dependencies are distinct outcomes. Two qualified GPT-2 Medium wording pairs reproduce strong repair and recipient-favouring proximity, and part of that proximity is present before the edit. Study \chapterstudy{2} prospectively supports bounded average similarity between wording and self transfer, and detectable donorward traces remain. Wider source coverage increases the differential at natural strength, but the norm-matched evidence is mixed. An exploratory geometric null finds no average discounting of wording directions. With each head's norm and angle to self fixed, wording turns change signatures about as much as natural name and context turns. Turns taken from mismatched configurations are indistinguishable from matched wording turns (adjusted intervals 0.898--1.106 and 0.898--1.104), so configuration-specific alignment makes no detectable difference. The similarity is consistent with an upstream origin in source differences that are largely the same across wordings, although recipients in different mention orders respond to them with different strength. A prospective positive control then shows that a known change of route that keeps the answer moves the signature by less than one clean wording separation. Recipient proximity and bounded similarity are therefore limits of this measurement and not evidence of a shared computation. How recipient context and source information together shape the repaired computation remains open. Answering it needs a dependency measure that resolves known changes of route.
+
+\paragraph{Reproducibility.}
+Prompts and token positions, checkpoint hashes, locally timestamped protocols and amendments, per-configuration observations, source selections and analysis code for every experiment reported here are kept in one project archive with a locked Python environment. The code, frozen inputs and protocols, study records and saved summaries are archived at \url{https://doi.org/10.5281/zenodo.23553660}. The raw per-configuration arrays (several gigabytes) are available on request. Saved-observation replays reproduce all reported analyses. An independent re-implementation of the forward pass, edit and signature in plain NumPy reproduces the saved behaviour and all signature coordinates for twelve Study \chapterstudy{1} final-test configurations to within $4.6\times10^{-5}$ logits (Appendix~\ref{c4:app:implementation}). For Studies \chapterstudy{2} and \chapterstudy{3}, independent checks of the saved arrays reproduce primary estimates and adjusted intervals. Fresh-model singleton-head replays of eight fixed final cases agree within $1.44\times10^{-5}$ logits in both studies. For Study \chapterstudy{5}, an independent reconstruction re-derives all 460,800 realised head injections, the discrepancy metrics and the headline and behavioural intervals from raw saved arrays. Fresh-engine singleton-head replays of eight fixed cases in each of the twelve control conditions agree within $2.20\times10^{-5}$ logits. For Study \chapterstudy{6}, fresh-process replays of eight fixed held-out cases agree within $2.7\times10^{-5}$ logits on the GPU and $2.1\times10^{-5}$ on the CPU, and an independent reconstruction reproduces every primary mean and interval. Every declared condition and gate failure is kept. Study \chapterstudy{7} ran on rented GPUs. Its stage records, freezes and runner hashes are in the archive, and its larger arrays remain with the provider. Model weights come from their public sources at the recorded revisions. The local timestamps order decisions and inference and do not serve as a public preregistration.
+
+
+\FloatBarrier
+\vspace{0pt plus 3\baselineskip}
+%======================================================================
+\chapterappendix
+\section{Prompt families and source heads}
+\label{c4:app:prompts}
+
+In order 0 the indirect object is mentioned first, and in order 1 the subject. Swapping roles exchanges the first two names of the triple. The corruption name differs from both. A wording pair shares names, context and answer.
+
+\begin{table}[H]
+\centering\small
+\caption{Wording families, given as sentence skeletons. Slots $a$ and $b$ are the first mentions, $s$ is the repeated subject, and place and obj vary by context block. F0--F7 come from earlier studies. F8 and F9 were added before Study \chapterstudy{1}, and F10--F13 before the prospective confirmation. The article slot is set to ``a'' or ``an'' by the object.}
+\label{c4:tab:families}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Family & Skeleton \\
+\midrule
+F0 & After \{a\} and \{b\} walked into the \{place\}, \{s\} handed a \{obj\} to \\
+F1 & When \{a\} and \{b\} went to the \{place\}, \{s\} gave a \{obj\} to \\
+F2 & When \{a\} and \{b\} walked to the \{place\}, \{s\} passed a \{obj\} to \\
+F3 & After \{a\} and \{b\} visited the \{place\}, \{s\} gave the \{obj\} to \\
+F4 & After \{a\} and \{b\} met at the \{place\}, \{s\} lent a \{obj\} to \\
+F5 & While \{a\} and \{b\} waited in the \{place\}, \{s\} brought a \{obj\} to \\
+F6 & At the \{place\}, \{a\} and \{b\} met. \{s\} gave a \{obj\} to \\
+F7 & While \{a\} and \{b\} were at the \{place\}, \{s\} showed a \{obj\} to \\
+F8 & After \{a\} and \{b\} arrived at the \{place\}, \{s\} offered a \{obj\} to \\
+F9 & When \{a\} and \{b\} entered the \{place\}, \{s\} returned a \{obj\} to \\
+F10 & In the \{place\}, \{a\} and \{b\} talked. \{s\} handed \{article\} \{obj\} to \\
+F11 & While \{a\} and \{b\} stood in the \{place\}, \{s\} passed \{article\} \{obj\} to \\
+F12 & Near the \{place\}, \{a\} and \{b\} waited. \{s\} gave \{article\} \{obj\} to \\
+F13 & When \{a\} and \{b\} stopped at the \{place\}, \{s\} showed \{article\} \{obj\} to \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Source heads.}
+The GPT-2 Medium source heads (zero-based) are \headLH{6}{4}, \headLH{6}{15}, \headLH{7}{2}, \headLH{7}{4}, \headLH{7}{11}, \headLH{8}{15}, \headLH{9}{3}, \headLH{10}{1}, \headLH{10}{12}, \headLH{11}{6}, \headLH{11}{14}, \headLH{12}{14}. This set is the sorted union of two eight-head selections from an earlier transport study (Appendix~\ref{c4:app:history}), fixed on 1 September 2026. Each selection ranked all 384 heads on 80 exploratory configurations by the mean increase in the logit gap when the head's clean output replaces its corrupted output at S2, in either canonical or controlled prompts. Canonical prompts select \headLH{7}{2}, \headLH{9}{3}, \headLH{7}{4}, \headLH{6}{4}, \headLH{11}{14}, \headLH{7}{11}, \headLH{6}{15} and \headLH{10}{1}. Controlled prompts select \headLH{11}{14}, \headLH{9}{3}, \headLH{7}{4}, \headLH{10}{12}, \headLH{11}{6}, \headLH{12}{14}, \headLH{8}{15} and \headLH{7}{11}. Both rankings and the union are reproduced exactly from the saved localisation effects. The TinyLlama source heads for the fresh comparison are \headLH{8}{12}, \headLH{8}{13}, \headLH{10}{26}, \headLH{11}{13}, \headLH{14}{10}, \headLH{15}{1}, \headLH{15}{18}, \headLH{15}{19}, selected by ranking discovery-bank denoising effects per family and taking the union of the top six.
+
+\paragraph{Fresh comparison banks.}
+The fresh GPT-2 Medium and TinyLlama comparisons use 48 names that are single tokens in both tokenisers, split into partitions with disjoint names and contexts. These are calibration (6 names, 8 configurations per family), screening (12 names, 32 configurations), discovery (12 names, 64 configurations) and test (18 names, 192 configurations). They have no separate qualification bank, so classification is checked on the final bank.
+
+\vspace{0pt plus 2\baselineskip}\penalty0
+\section{Pair selection and qualification}
+\label{c4:app:selection}
+
+All ten families were screened. F5 (top-1 4.2\% in both orders) and F9 (58.3\% and 41.7\%) fail the behavioural gate. The other eight pass, with F8 at 91.7\% and 95.8\% top-1 and the rest at 100\%. No candidate was added after screening. \Cref{c4:tab:pairs} gives the clean classification rates of every aligned pair, and \cref{c4:tab:qual} the clean qualification of Study \chapterstudy{1}.
+
+\begin{table}[H]
+\centering\small
+\caption{All 21 aligned pairs that passed screening. Rates are percentages of correctly classified clean signatures. Eligibility requires at least 80\% in every fitting cell and 90\% in every selection cell.}
+\label{c4:tab:pairs}
+\begin{tabular}{@{}lcccl@{\hspace{2.2em}}lcccl@{}}
+\toprule
+Pair & Min.\ fit & Min.\ sel. & Mean sel. & Decision & Pair & Min.\ fit & Min.\ sel. & Mean sel. & Decision \\
+\midrule
+F6/F7 & 95.8 & 90.3 & 96.0 & Selected & F7/F8 & 93.1 & 79.2 & 92.4 & -- \\
+F4/F7 & 90.3 & 90.3 & 95.0 & Eligible & F6/F8 & 97.2 & 77.8 & 91.3 & -- \\
+F2/F8 & 95.8 & 87.5 & 97.4 & -- & F1/F7 & 86.1 & 76.4 & 89.9 & -- \\
+F2/F6 & 100.0 & 86.1 & 97.2 & -- & F0/F6 & 90.3 & 76.4 & 87.5 & -- \\
+F0/F7 & 91.7 & 86.1 & 92.4 & -- & F0/F8 & 91.7 & 75.0 & 87.7 & -- \\
+F0/F2 & 88.9 & 84.7 & 96.2 & -- & F0/F1 & 84.7 & 75.0 & 87.3 & -- \\
+F1/F6 & 95.8 & 83.3 & 91.1 & -- & F1/F4 & 88.9 & 73.6 & 90.6 & -- \\
+F2/F7 & 95.8 & 81.9 & 95.7 & -- & F4/F8 & 90.3 & 73.6 & 86.6 & -- \\
+F0/F4 & 91.7 & 81.9 & 92.5 & -- & F2/F4 & 94.4 & 72.2 & 91.8 & -- \\
+F1/F2 & 94.4 & 80.6 & 94.4 & -- & F1/F8 & 88.9 & 69.4 & 85.8 & -- \\
+ & & & & & F4/F6 & 90.3 & 66.7 & 87.7 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Clean qualification of Study \chapterstudy{1} in percent. The independent bank has 72 configurations per row and the final bank 288 per row. Neither bank was used to select the pair or refit references.}
+\label{c4:tab:qual}
+\begin{tabular}{@{}lcccc@{\hspace{2em}}cccc@{}}
+\toprule
+ & \multicolumn{4}{c}{Independent qualification bank} & \multicolumn{4}{c}{Final bank} \\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+Family / order & Pairwise & Top-1 & Zero cls. & Mean cls. & Pairwise & Top-1 & Zero cls. & Mean cls. \\
+\midrule
+F6 / 0 & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 & 93.1 & 99.3 & 99.3 \\
+F6 / 1 & 100.0 & 97.2 & 100.0 & 95.8 & 100.0 & 94.1 & 97.2 & 95.1 \\
+F7 / 0 & 98.6 & 88.9 & 97.2 & 100.0 & 100.0 & 92.7 & 97.6 & 99.7 \\
+F7 / 1 & 100.0 & 94.4 & 84.7 & 90.3 & 100.0 & 92.7 & 99.7 & 99.7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+\section{Fresh GPT-2 Medium and TinyLlama comparisons}
+\label{c4:app:fresh}
+
+\Cref{c4:tab:freshqual,c4:tab:freshprimary} give clean qualification and transfer outcomes for the fresh comparisons, and \cref{c4:tab:general} summarises the earlier comparisons. A failed clean-separation gate limits the interpretation of the corresponding transfer margins.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Earlier comparisons in which clean-signature separation was checked on held-out data. Worst cell is the lowest classification rate of clean signatures, in the independent qualification bank (F6/F7, F4/F7) or the final bank (others), with a 95\% crossed-bootstrap interval over context blocks and name triples. Gate is the outcome of the frozen 80\% requirement. Top-1 gives corrupted $\to$ edited accuracy, with clean accuracy in parentheses. Margins counts recipient-favouring / donor-favouring / inconclusive intervals out of eight, adjusted within each study's own family (12 quantities for F6/F7 and F4/F7, and 24 for the fresh comparisons). $\Delta S$ is wording minus self position (zero / mean replacement).}
+\label{c4:tab:general}
+\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+Pair & Model & Worst cell (\%) & Gate & Top-1 (\%) & Recovery (logits) & Margins & $\Delta S$ \\
+\midrule
+F6/F7 & Medium & 84.7\ci{68.1}{98.6} & pass & 35.8 $\to$ 86.7 (93.1) & 2.125\ci{1.832}{2.431} & 8/0/0 & 0.018 / 0.020 \\
+F4/F7 & Medium & 75.0\ci{58.3}{91.7} & fail & 29.9 $\to$ 84.9 (95.0) & 2.236\ci{1.962}{2.526} & 7/0/1 & not measured \\
+F1/F2, initial & Medium & 87.5\ci{70.8}{100.0} & pass$^{\dagger}$ & 24.5 $\to$ 93.0 (99.5) & 2.415\ci{1.837}{3.061} & 8/0/0$^{\ddagger}$ & 0.004 / $-0.001$ \\
+F1/F2, fresh & Medium & 69.8\ci{47.9}{89.6} & fail & 28.6 $\to$ 97.4 (100.0) & 2.083\ci{1.598}{2.505} & 8/0/0 & 0.001 / $-0.002$ \\
+F2/F3, fresh & TinyLlama & 77.1\ci{58.3}{93.8} & fail & 40.4 $\to$ 74.2 (93.8) & 1.476\ci{1.204}{1.820} & 4/0/4 & 0.037 / 0.023 \\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}
+\begin{minipage}{\linewidth}\footnotesize
+$^{\dagger}$Earlier pilot design with a discovery-fitted reference and no separate qualification bank. Its original centroid criterion later failed a donor-endpoint check (Appendix~\ref{c4:app:history}). $^{\ddagger}$Post hoc paired reanalysis with pointwise intervals. Recovery intervals are pointwise.
+\end{minipage}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Final-bank clean qualification of the fresh comparisons, in percent, with 96 configurations per row. Classification is given for zero / mean replacement. The 69.8\% and 77.1\% cells fail the 80\% requirement. A Medium discovery cell also reached only 75\%.}
+\label{c4:tab:freshqual}
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Model & Family / order & Pairwise & Top-1 & Classification \\
+\midrule
+GPT-2 Medium & F1 / 0 & 100.0 & 100.0 & 99.0 / 95.8 \\
+ & F1 / 1 & 100.0 & 100.0 & 99.0 / 96.9 \\
+ & F2 / 0 & 100.0 & 100.0 & 69.8 / 90.6 \\
+ & F2 / 1 & 100.0 & 100.0 & 89.6 / 97.9 \\
+TinyLlama-1.1B & F2 / 0 & 100.0 & 99.0 & 94.8 / 87.5 \\
+ & F2 / 1 & 100.0 & 100.0 & 77.1 / 81.2 \\
+ & F3 / 0 & 100.0 & 88.5 & 93.8 / 91.7 \\
+ & F3 / 1 & 100.0 & 87.5 & 100.0 / 100.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Primary intervals of the fresh comparisons, adjusted within one joint 24-quantity family (20,000 draws). Recovery is in logits and margins in clean-separation units.}
+\label{c4:tab:freshprimary}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Model, recipient / order & Recovery & Margin, zero & Margin, mean \\
+\midrule
+Medium F1 / 0 & 1.476\ci{0.757}{2.144} & $-0.234$\ci{$-0.388$}{$-0.103$} & $-0.235$\ci{$-0.364$}{$-0.125$} \\
+Medium F1 / 1 & 2.616\ci{1.935}{3.313} & $-0.255$\ci{$-0.337$}{$-0.159$} & $-0.302$\ci{$-0.373$}{$-0.234$} \\
+Medium F2 / 0 & 1.517\ci{0.756}{2.150} & $-0.204$\ci{$-0.333$}{$-0.071$} & $-0.235$\ci{$-0.324$}{$-0.141$} \\
+Medium F2 / 1 & 2.721\ci{1.891}{3.303} & $-0.122$\ci{$-0.195$}{$-0.059$} & $-0.097$\ci{$-0.165$}{$-0.023$} \\
+TinyLlama F2 / 0 & 1.483\ci{0.999}{2.103} & 0.128\ci{$-0.088$}{0.393} & 0.074\ci{$-0.157$}{0.396} \\
+TinyLlama F2 / 1 & 1.613\ci{1.137}{2.446} & 0.189\ci{$-0.007$}{0.428} & 0.098\ci{$-0.121$}{0.365} \\
+TinyLlama F3 / 0 & 1.140\ci{0.784}{1.611} & $-0.467$\ci{$-0.633$}{$-0.280$} & $-0.409$\ci{$-0.616$}{$-0.227$} \\
+TinyLlama F3 / 1 & 1.670\ci{1.224}{2.282} & $-0.474$\ci{$-0.614$}{$-0.334$} & $-0.388$\ci{$-0.561$}{$-0.236$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The TinyLlama F2 rows (F3 donor to F2 recipient) have positive margin means with adjusted intervals spanning zero. No adjusted TinyLlama margin establishes donor proximity. Under unscaled L2, TinyLlama favours each endpoint in four cells and Medium F1/F2 gives 5/2/1 recipient/donor/inconclusive intervals, so these comparisons are also sensitive to the distance choice. Self and wording transfer recover 2.088 and 2.083 logits in Medium and 1.677 and 1.476 logits in TinyLlama.
+
+\section{Behavioural controls}
+\label{c4:app:controls}
+
+These controls (\cref{c4:tab:controls}) compare natural donor differences with zero edits, changes in donor roles or mention order, and random directions matched in norm.
+
+\begin{table}[H]
+\centering\small
+\caption{Study \chapterstudy{1} behavioural conditions on all 1,152 configurations. Recovery intervals are pointwise 95\% and accuracies are in percent. Random directions are matched in norm to the wording difference for each source head and were specified before inference.}
+\label{c4:tab:controls}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Condition & Recovery (logits) & Top-1 & Pairwise \\
+\midrule
+Wording transfer & 2.125\ci{1.832}{2.431} & 86.7 & 95.9 \\
+Self transfer & 2.208\ci{1.906}{2.527} & 83.8 & 93.1 \\
+Zero edit & 0.000\ci{0.000}{0.000} & 35.8 & 50.0 \\
+Order donor & $-1.913$\ci{$-2.178$}{$-1.671$} & 8.2 & 10.7 \\
+Role donor & 1.913\ci{1.671}{2.178} & 80.4 & 89.3 \\
+Order-and-role donor & $-2.208$\ci{$-2.527$}{$-1.906$} & 4.6 & 6.9 \\
+Residual random 1 & 0.000\ci{$-0.010$}{0.011} & 35.2 & 49.8 \\
+Residual random 2 & 0.000\ci{$-0.012$}{0.014} & 35.7 & 50.0 \\
+Residual random 3 & 0.006\ci{$-0.005$}{0.017} & 35.7 & 50.0 \\
+Projected random 1 & 0.008\ci{$-0.013$}{0.028} & 36.9 & 51.4 \\
+Projected random 2 & 0.007\ci{$-0.018$}{0.030} & 35.9 & 50.0 \\
+Projected random 3 & 0.013\ci{$-0.008$}{0.035} & 36.8 & 50.7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Wording transfer exceeds the average residual control by 2.122\ci{1.830}{2.429} logits and the average projected control by 2.115\ci{1.824}{2.422}. Projected Gaussian vectors are anisotropic and do not match natural activations. Norm matching controls magnitude only. In the fresh comparisons, every residual random control has an interval within $\pm0.03$ logits of zero, and wording transfer exceeds the average of three post hoc projected controls by 2.073\ci{1.593}{2.493} logits (Medium) and 1.480\ci{1.203}{1.824} logits (TinyLlama).
+
+\paragraph{Exact control symmetry.}
+Let $T$ flip both the role assignment and the mention order of a configuration while keeping block, triple and wording. Configurations $i$ and $Ti$ have identical corrupted tokens but swapped answer labels. The order donor for $i$ is the role donor for $Ti$, and the combined donor for $i$ is the self donor for $Ti$, so the edited logits agree while the scored gaps have opposite signs. On all 1,152 configurations, $y_{\text{order}}(i) + y_{\text{role}}(Ti)$ and $y_{\text{order+role}}(i) + y_{\text{self}}(Ti)$ are zero to numerical precision. The pooled recoveries of these controls are therefore exact sign reversals, not independent effects. The same symmetry makes the mean corrupted gap exactly zero.
+
+\section{Further results on endpoint geometry}
+\label{c4:app:geometry}
+
+The primary Study \chapterstudy{1} recovery and distance margins (\cref{c4:tab:primary}) are followed by the post hoc self-transfer comparison (\cref{c4:tab:self,c4:tab:selfcells}), the movement analysis (\cref{c4:tab:movement}) and the corrupted-signature margins of both qualified studies (\cref{c4:tab:baseline-margins}). Primary intervals are adjusted within their twelve-quantity family. The secondary geometry intervals are pointwise. Distance and scaling sensitivities follow the tables.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Primary Study \chapterstudy{1} results on the final bank (1,152 configurations, 288 per row). Means with Bonferroni-adjusted crossed-bootstrap intervals from one twelve-quantity family. Recovery is in logits. Margins are in units of the clean separation, and negative margins favour the recipient.}
+\label{c4:tab:primary}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Recipient / order & Recovery & Margin, zero replacement & Margin, mean replacement \\
+\midrule
+F6 / 0 & 1.682\ci{1.273}{2.153} & $-0.243$\ci{$-0.335$}{$-0.144$} & $-0.344$\ci{$-0.430$}{$-0.253$} \\
+F6 / 1 & 3.324\ci{2.653}{4.028} & $-0.119$\ci{$-0.211$}{$-0.032$} & $-0.274$\ci{$-0.358$}{$-0.189$} \\
+F7 / 0 & 1.093\ci{0.758}{1.443} & $-0.363$\ci{$-0.442$}{$-0.277$} & $-0.308$\ci{$-0.391$}{$-0.230$} \\
+F7 / 1 & 2.399\ci{1.789}{3.072} & $-0.500$\ci{$-0.551$}{$-0.443$} & $-0.410$\ci{$-0.474$}{$-0.348$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{chapters/ai01/figures/recovery-and-margins.pdf}
+\caption{Answer recovery and distance margins by recipient family and mention order. Filled circles show wording transfer, with the adjusted intervals of \cref{c4:tab:primary}. Open diamonds show self transfer, with pointwise 95\% intervals. Negative margins mean the edited signature is closer to the clean recipient than to the clean donor.}
+\label{c4:fig:primary}
+\end{figure}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Edited signatures after self and wording transfer (Study \chapterstudy{1}, 1,152 configurations, post hoc). Means of per-configuration quantities in clean-separation units. The last column gives the paired difference with a pointwise 95\% crossed-bootstrap interval.}
+\label{c4:tab:self}
+\setlength{\tabcolsep}{4pt}\begin{tabular}{@{}llcccc@{}}
+\toprule
+Reference & Quantity & Corrupted $\Cc$ & Self transfer & Wording transfer & Wording $-$ self \\
+\midrule
+\multirow{5}{*}{Zero} & Position $S$ & 0.334 & 0.144 & 0.162 & 0.018\ci{0.008}{0.029} \\
+ & Distance to recipient $q_R$ & 1.496 & 0.984 & 0.985 & 0.001\ci{$-0.008$}{0.010} \\
+ & Distance to donor $q_D$ & 1.611 & 1.302 & 1.290 & $-0.012$\ci{$-0.021$}{$-0.002$} \\
+ & Margin $M$ & $-0.115$ & $-0.319$ & $-0.306$ & 0.013\ci{0.004}{0.022} \\
+ & Off-line distance $O$ & 1.402 & 0.945 & 0.939 & $-0.005$\ci{$-0.013$}{0.003} \\
+\midrule
+\multirow{5}{*}{Mean} & Position $S$ & 0.325 & 0.125 & 0.145 & 0.020\ci{0.006}{0.034} \\
+ & Distance to recipient $q_R$ & 1.500 & 0.927 & 0.920 & $-0.007$\ci{$-0.016$}{0.003} \\
+ & Distance to donor $q_D$ & 1.619 & 1.277 & 1.255 & $-0.022$\ci{$-0.031$}{$-0.012$} \\
+ & Margin $M$ & $-0.119$ & $-0.350$ & $-0.334$ & 0.015\ci{0.004}{0.027} \\
+ & Off-line distance $O$ & 1.429 & 0.901 & 0.890 & $-0.010$\ci{$-0.018$}{$-0.003$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Movement from the corrupted signature (Study \chapterstudy{1}). The changes in distance to the recipient and to the donor are prespecified secondary quantities from the frozen analysis. The other rows are post hoc. Means of per-configuration quantities with pointwise 95\% intervals.}
+\label{c4:tab:movement}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Quantity & Zero replacement & Mean replacement \\
+\midrule
+Change in position $S$, wording & $-0.171$\ci{$-0.193$}{$-0.150$} & $-0.180$\ci{$-0.204$}{$-0.159$} \\
+Change in position $S$, self & $-0.190$\ci{$-0.213$}{$-0.167$} & $-0.200$\ci{$-0.224$}{$-0.177$} \\
+Change in distance to recipient, wording & $-0.512$\ci{$-0.596$}{$-0.433$} & $-0.580$\ci{$-0.679$}{$-0.489$} \\
+Change in distance to donor, wording & $-0.321$\ci{$-0.383$}{$-0.257$} & $-0.365$\ci{$-0.442$}{$-0.292$} \\
+Change in off-line distance $O$, wording & $-0.463$\ci{$-0.542$}{$-0.384$} & $-0.538$\ci{$-0.633$}{$-0.450$} \\
+Displacement norm $\lVert \Ee - \Cc\rVert$, wording & 0.982\ci{0.870}{1.089} & 1.072\ci{0.936}{1.209} \\
+Progress along $\Cc \to \Rr$, wording & 0.498\ci{0.442}{0.558} & 0.552\ci{0.487}{0.619} \\
+Progress along $\Cc \to \Rr$, self & 0.497\ci{0.444}{0.555} & 0.556\ci{0.493}{0.620} \\
+Cosine with $\Cc \to \Rr$, wording & 0.742\ci{0.705}{0.779} & 0.764\ci{0.730}{0.799} \\
+Recipient distance closed, wording & 0.329\ci{0.291}{0.370} & 0.360\ci{0.320}{0.403} \\
+Perpendicular share of squared movement, wording & 0.915\ci{0.894}{0.933} & 0.928\ci{0.911}{0.942} \\
+Perpendicular share of squared movement, self & 0.913\ci{0.892}{0.931} & 0.923\ci{0.906}{0.938} \\
+Perpendicular share, perfect repair $\Cc \to \Rr$ & 0.889\ci{0.870}{0.906} & 0.909\ci{0.894}{0.922} \\
+Distance between wording and self signatures & 0.194\ci{0.165}{0.226} & 0.219\ci{0.183}{0.259} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Wording minus self transfer by cell (Study \chapterstudy{1}, post hoc), pointwise 95\% intervals.}
+\label{c4:tab:selfcells}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & \multicolumn{2}{c}{Zero replacement} & \multicolumn{2}{c}{Mean replacement} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Recipient / order & $\Delta S$ & $\Delta M$ & $\Delta S$ & $\Delta M$ \\
+\midrule
+F6 / 0 & 0.022\ci{0.010}{0.035} & 0.023\ci{0.011}{0.035} & 0.018\ci{0.008}{0.029} & 0.020\ci{0.009}{0.032} \\
+F6 / 1 & 0.052\ci{0.026}{0.079} & 0.047\ci{0.024}{0.072} & 0.066\ci{0.035}{0.097} & 0.064\ci{0.036}{0.093} \\
+F7 / 0 & 0.004\ci{$-0.001$}{0.009} & 0.003\ci{$-0.003$}{0.009} & 0.001\ci{$-0.007$}{0.009} & 0.003\ci{$-0.006$}{0.010} \\
+F7 / 1 & $-0.005$\ci{$-0.024$}{0.014} & $-0.022$\ci{$-0.038$}{$-0.006$} & $-0.005$\ci{$-0.028$}{0.017} & $-0.025$\ci{$-0.045$}{$-0.005$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Corrupted-signature margins.}
+\Cref{c4:tab:baseline-margins} gives, for both qualified studies, the distance margin of the unedited corrupted signature in each cell beside the primary margin after wording transfer. This comparison is post hoc. Its intervals use each study's own primary bootstrap draws and adjustment. Study \chapterstudy{1}'s corrupted signature favours the recipient in five cells, is inconclusive in two and favours the donor in one. Study \chapterstudy{2}'s favours the recipient in six cells and is inconclusive in the two F10, order~1 cells. In both studies the paired change from the corrupted to the edited margin has an adjusted interval below zero in every cell.
+
+\input{chapters/ai01/sections/posthoc-baseline-table}
+
+\paragraph{Alternative distances.}
+Write $n = \lVert W(\Dd - \Rr)\rVert$. The primary margin is $[\lVert W(\Ee-\Rr)\rVert - \lVert W(\Ee-\Dd)\rVert]/n$. \emph{Unscaled paired L2} replaces $W$ by the identity throughout. \emph{Centroid-normalised L2} keeps the scaled numerator but divides by the distance between the fitted family centroids. \emph{Standardised cosine} uses $\cos(W\Ee, W\Dd) - \cos(W\Ee, W\Rr)$ without centring. For Study \chapterstudy{1} all three give eight recipient-favouring pointwise intervals.
+
+\paragraph{Coordinate floor.}
+With floors of 0.01, 0.05, 0.1, 0.2, 0.5 and 1.0 logits (re-using the original fitting residuals), all eight margin cells remain recipient-favouring. The numbers of floored coordinates (zero / mean replacement) are 3/23, 88/116, 130/134, 156/161, 176/176 and 176/176. At floors of 0.5 and above every coordinate is floored, so the scaling becomes uniform.
+
+\section{Head-group interventions}
+\label{c4:app:groups}
+
+\label{c4:sec:groups}
+
+Two GPT-2 Medium experiments asked how two downstream head groups mediate the edit. The groups are $G_1 = \{$\headLH{15}{14}, \headLH{13}{13}$\}$ and $G_2 = \{$\headLH{22}{14}, \headLH{17}{12}$\}$. Group membership was fixed from the first joint experiments, which used a different wording pair (\cref{c4:tab:history}). That was the walked/arrived pair, made of F0 and the skeleton ``When \{a\} and \{b\} arrived at the \{place\}, \{s\} handed a \{obj\} to'', which is not among the families of \cref{c4:tab:families}. Each run used 384 new configurations from eight context blocks and six name triples, a fixed opposing-contribution criterion and its own 20-quantity Bonferroni family.
+
+The first run, during the initial comparison stage, used new prompts of the earlier walked/arrived pair. Fixing a group at its corrupted value during an upstream-edited run (noising) gave opposing contributions that passed the criterion and exceeded matched control groups. Under wording transfer they were 0.870\ci{0.587}{1.210} logits for $G_1$ and $-1.996$\ci{$-2.487$}{$-1.416$} for $G_2$. The union, however, was clearly negative, at $-0.489$\ci{$-0.662$}{$-0.182$} for wording and $-0.360$\ci{$-0.543$}{$-0.015$} for order (sign-oriented, adjusted intervals).
+
+\begin{sloppypar}
+The second run, during the fresh comparisons, used F1/F2. Under wording transfer, $G_1$ contributes 0.808\ci{0.563}{1.055} logits and $G_2$ contributes $-1.308$\ci{$-1.616$}{$-1.047$}, while the union is $-0.006$\ci{$-0.215$}{0.179} (adjusted intervals, with pointwise intervals in \cref{c4:tab:groups}). Both groups again exceed size- and layer-matched control groups, but the union is not shown to be equivalent to zero within $\pm0.2$ logits, and the groups interact non-additively (\cref{c4:tab:groups}). The near-zero union on F1/F2 therefore does not hold for the earlier pair, and neither run establishes cancellation. These conditional effects depend on the wording and the surrounding computation~\citep{vaidyanathan2026mediators,heimersheim2024patching} and were not repeated on Study \chapterstudy{1}, so they do not explain the Study \chapterstudy{1} signatures.
+\end{sloppypar}
+
+With $\Cc$ and $\Ee$ the corrupted and upstream-edited conditions and $G(\cdot)$ the cached activation of group $G$, noising, denoising, their difference and joint non-additivity are
+\[
+N_G = y(\Ee) - y(\Ee; G(\Cc)),\quad P_G = y(\Cc; G(\Ee)) - y(\Cc),\quad I_G = N_G - P_G,\quad J = N_{G_1\cup G_2} - N_{G_1} - N_{G_2} .
+\]
+
+\begin{table}[H]
+\centering\small
+\caption{Raw-sign noising, denoising and their difference in the F1/F2 run of the head-group interventions on GPT-2 Medium (384 configurations per factor), in logits with pointwise 95\% intervals.}
+\label{c4:tab:groups}
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Upstream edit & Group & Noising $N$ & Denoising $P$ & $N - P$ \\
+\midrule
+Wording & $G_1$ & 0.808\ci{0.642}{0.968} & 0.640\ci{0.464}{0.811} & 0.168\ci{0.051}{0.299} \\
+ & $G_2$ & $-1.308$\ci{$-1.507$}{$-1.127$} & $-1.318$\ci{$-1.528$}{$-1.132$} & 0.010\ci{$-0.071$}{0.093} \\
+ & $G_1 \cup G_2$ & $-0.006$\ci{$-0.143$}{0.118} & $-0.082$\ci{$-0.306$}{0.163} & 0.075\ci{$-0.071$}{0.203} \\
+Order & $G_1$ & $-0.772$\ci{$-0.916$}{$-0.618$} & $-0.640$\ci{$-0.811$}{$-0.473$} & $-0.132$\ci{$-0.224$}{$-0.046$} \\
+ & $G_2$ & 1.226\ci{1.075}{1.378} & 1.258\ci{1.092}{1.423} & $-0.031$\ci{$-0.106$}{0.038} \\
+ & $G_1 \cup G_2$ & $-0.064$\ci{$-0.211$}{0.095} & 0.026\ci{$-0.214$}{0.251} & $-0.090$\ci{$-0.205$}{0.037} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The F1/F2 run used 20,000 draws, resampling eight blocks and six triples. For both factors, $G_1$ and $G_2$ satisfy the fixed opposing-contribution criterion, and all six group-over-control contrasts are positive after adjustment (advantages 0.76--1.33 logits, adjusted lower limits 0.53--1.09). Controls match each group's size and layer composition. For $G_1$ they are \headLH{13}{8}+\headLH{15}{1}, \headLH{13}{12}+\headLH{15}{6} and \headLH{13}{15}+\headLH{15}{9}. For $G_2$ they are \headLH{17}{13}+\headLH{22}{12}, \headLH{17}{5}+\headLH{22}{1} and \headLH{17}{5}+\headLH{22}{12}. The adjusted union intervals are not contained in $\pm0.2$ logits ($-0.215$ to 0.179 for wording and $-0.180$ to 0.281 for order, sign-oriented), so equivalence of the union to zero is not established. Joint non-additivity $J$ is 0.494\ci{0.378}{0.612} (wording) and 0.518\ci{0.401}{0.642} (order). Component clamps show that $G_2$'s effect runs almost entirely through its END queries ($-1.333$ logits for wording), while $G_1$'s is spread over queries (0.611), values (0.416) and keys (0.209).
+
+\section{Development history}
+\label{c4:app:history}
+
+Studies \chapterstudy{1}--\chapterstudy{7} grew out of pilot studies on the same task. The pilots fixed several design choices before Study \chapterstudy{1}. The studies that followed tested new wording, source-coverage and geometric predictions, or attempted a second checkpoint. The chronology in \cref{c4:tab:history} retains unsuccessful comparisons. Each study keeps its own data, selections and statistics, with no pooled result.
+
+\begin{table}[H]
+\centering\small
+\caption{Development stages in experimental order.}
+\label{c4:tab:history}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{4.6cm}Y@{}}
+\toprule
+Stage & What was done & What it contributed \\
+\midrule
+Transport pilots & Patched head outputs between two prompt variants (GPT-2 Small and Medium, Pythia-410M) and localised source heads & The twelve source heads (Appendix~\ref{c4:app:prompts}); the requirement that both clean tasks be solved, after one prompt variant failed it; the decision to report raw recovery (below). \\
+Dependency-prediction pilot & Predicted downstream signatures from an internal state in GPT-2 Small and tried to switch them with targeted edits & The signature assay. Prediction worked but was matched by a simple prompt-order baseline, and no edit switched signatures cleanly. \\
+First joint experiments & Measured repair and signatures together in GPT-2 Small and Medium & A clean-behaviour gate and grammatical wordings; clean signatures sometimes overlapped, which led to the separation requirement. \\
+Initial F1/F2 comparison & Broader wording comparison in GPT-2 Medium; head-group interventions on the earlier walked/arrived pair; a Pythia diagnostic & Development evidence in \cref{c4:tab:general} and Appendix~\ref{c4:app:groups}; its centroid criterion failed a positive control (below). \\
+Fresh comparisons & New GPT-2 Medium and TinyLlama data with paired endpoint geometry; the head-group interventions repeated on F1/F2 & Appendices~\ref{c4:app:fresh} and~\ref{c4:app:groups}; separation failed, which led to the independent qualification bank. \\
+Study \chapterstudy{1} & Selection, independent qualification and final test of F6/F7 & Sections~\ref{c4:sec:design} and~\ref{c4:sec:results}. \\
+F4/F7 follow-up & Fixed extension after the Study \chapterstudy{1} results & Appendix~\ref{c4:app:extension}. \\
+Study \chapterstudy{2} & Fresh wording selection and prospective self-versus-wording bounds & All sixteen primary criteria supported; \cref{c4:sec:confirmation-results} and Appendix~\ref{c4:app:newconfirmation}. \\
+Study \chapterstudy{4} & Fixed-pair GPT-2 Small screening, alongside Study \chapterstudy{2} & Behavioural gate failed before transfer; \cref{c4:sec:generalisation} and Appendix~\ref{c4:app:small-methods}. \\
+Study \chapterstudy{3} & Outcome-informed source-coverage extension of Study \chapterstudy{2} & Three of four adjusted interactions positive; full criterion not met; \cref{c4:sec:coverage-results} and Appendix~\ref{c4:app:coverage-methods}. \\
+Study \chapterstudy{5} & Geometry-matched random, mismatched and natural controls on the Study \chapterstudy{2} bank & No adjusted ratio interval below 1: for $F$, wording turns do not differ detectably from natural name/context and mismatched-configuration turns (all four adjusted intervals span 1) and exceed random head-subspace turns; \cref{c4:sec:geometric-null-results} and Appendix~\ref{c4:app:geometric-null}. \\
+Study \chapterstudy{6} & Prospective positive controls on fresh banks: name movers held at their mean, and an order donor & Only the answer reversal moves the signature by more than one clean separation; \cref{c4:sec:positive-control-results} and Appendix~\ref{c4:app:positive-control}. \\
+Study \chapterstudy{7} & Prospective GPT-2 Large attempt with Study \chapterstudy{2}'s pipeline, on rented GPUs & Stopped at pair selection; \cref{c4:sec:large-results} and Appendix~\ref{c4:app:large-attempt}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Why the paired endpoint measurement.}
+An earlier criterion compared edited signatures with fitted family centroids. When checked against the actual clean donor as a positive control, it rejected the donor itself in Medium and Pythia, so its rejection of an edited signature could not establish the absence of transfer. Later studies, including Study \chapterstudy{1}, therefore compare each edited signature with its own paired clean endpoints. Replacing the complete layer-13 residual stream of a corrupted recipient with the clean donor's reproduces the donor's behaviour and signature exactly (32 configurations, both directions), which confirms that the measurement can detect a full transfer when one occurs.
+
+\paragraph{Raw and normalised recovery.}
+The transport pilots reported recovery both as a raw effect and divided by the target condition's clean-minus-corrupted difference. Because that denominator changes with the target, the two versions ranked the two transfer directions in opposite orders in one pilot. Study \chapterstudy{1} therefore reports raw recovery and gives the clean gap separately.
+
+\section{Implementation details and numerical validation}
+\label{c4:app:implementation}
+
+\paragraph{Classifier and scaling.}
+For each Study \chapterstudy{1} reference, let $x_i$ be a 176-dimensional clean fitting signature and $\mu_c$ the mean of its family-and-order cell. The scale of coordinate $j$ is $s_j = \max\{(N^{-1}\sum_i (x_{ij} - \mu_{c(i),j})^2)^{1/2},\,0.1\}$ with $N = 288$, and $W = \operatorname{diag}(1/s_j)$. For a mention order, a scaled signature is assigned to family 1 if its centred projection on the difference of the two scaled family centroids is positive, and to family 0 otherwise. This is the nearest-centroid rule with ties going to family 0.
+
+\paragraph{Edits.}
+Donor head outputs are cached once from unedited runs. At each source layer the projected differences of that layer's source heads are summed and added to the attention output at S2 of the running recipient. Instrumented checks confirm that the addition is applied to the live activation and that non-S2 positions are not edited directly.
+
+\paragraph{Ablations and the zero reference.}
+The implementation uses TransformerLens~\citep{nanda2022transformerlens} in compatibility mode, in which LayerNorm weights and value biases are folded into adjacent parameters. A head's processed output $z$ then equals its raw value mixture minus $c_h = \beta\,W_V^h + b_V^h$, where $\beta$ is the bias of the preceding LayerNorm and $W_V^h$, $b_V^h$ are the head's raw value weights and bias. Zero replacement therefore sets the raw $z$ to $c_h$, removing the input-dependent part of the head's output while keeping its constant contribution. The mean bank is stored in the same coordinates, so mean replacement corresponds to the ordinary raw mean. Replacement acts only on the END position, and all later layers are recomputed.
+
+\paragraph{Numerical validation.}
+In the original runs (float32, deterministic settings, TF32 disabled), suffix recomputation agrees with full forward passes to $1.5\times10^{-5}$, below the fixed tolerance of $5\times10^{-4}$. A fresh engine repeats all 1,152 corrupted and wording-transfer behaviours exactly, and a singleton re-execution of every head ablation on eight configurations agrees to $4.1\times10^{-5}$. We also wrote an independent implementation of GPT-2 Medium in plain NumPy from the raw weight file, without PyTorch or TransformerLens. It reproduces the saved behaviour and all $176\times2$ signature coordinates of the clean, corrupted, wording-transfer and self-transfer conditions for twelve final-test configurations (three per cell). The agreement is within $4.6\times10^{-5}$ logits (largest difference $4.52\times10^{-5}$), with identical top-1 predictions. Saved-observation replays of every analysis reproduce the reported summaries and arrays exactly. The Pythia comparison used an amended intervention tolerance of $2\times10^{-3}$, fixed before screening. TinyLlama's unequal-length selected pair prevented an actual-pair boundary replay.
+
+\paragraph{Environment.}
+Python 3.12, PyTorch 2.13, TransformerLens 3.8 and Transformers 5.16.1, with an exact dependency lock. Model weights and tokenisers were checked against recorded SHA-256 manifests (GPT-2 Medium revision 6dcaa7a9, TinyLlama base revision 59f6f375). The Study \chapterstudy{1} selection was frozen on 9 September 2026 at 03:52 UTC, and the test freeze came less than a second before test inference. These timestamps record the local ordering of decisions and inference.
+
+\paragraph{Freeze records of Studies \chapterstudy{2}--\chapterstudy{7}.}
+\Cref{c4:tab:extension-freezes} records the retained local hashes and timestamps. Study \chapterstudy{2} separately froze its primary inputs, secondary analysis, selected pair and final-test eligibility. Study \chapterstudy{3} freezes the completed Study \chapterstudy{2} baseline before its coverage measurements. Study \chapterstudy{4} keeps both the superseded and the corrected seed-label records, and the correction came before inference on GPT-2 Small. Study \chapterstudy{5} freezes its protocol, reused inputs, actual draws, mappings and analysis before calibration and inference. Appendices~\ref{c4:app:positive-control} and~\ref{c4:app:large-attempt} describe the freezes of Studies \chapterstudy{6} and \chapterstudy{7}. Full hashes and original record bytes remain in the archive.
+
+\input{chapters/ai01/sections/extension-freezes}
+
+\section{The F4/F7 follow-up}
+\label{c4:app:extension}
+
+After the Study \chapterstudy{1} results, a follow-up on F4/F7, the only other pair that passed selection, was fixed before new inference. It kept the F4/F7 fitting reference, the twelve source heads, all 176 measured heads, the fitting mean bank and the original thresholds, and it committed to reporting final effects even if qualification failed. Because it re-uses the qualification and final banks and the F7 prompts of Study \chapterstudy{1}, it is a correlated wording extension, not an independent replication. It used its own twelve-quantity family (50,000 draws) and CPU float32 inference with an exact END-only suffix optimisation, validated against full-sequence computation to $9.5\times10^{-6}$.
+
+\begin{table}[H]
+\centering\small
+\caption{F4/F7 clean qualification in percent. The independent bank has 72 configurations per row and the final bank 288 per row. Bold values are below the 80\% classification requirement.}
+\label{c4:tab:extqual}
+\begin{tabular}{@{}lcccc@{\hspace{2em}}cccc@{}}
+\toprule
+ & \multicolumn{4}{c}{Independent qualification bank} & \multicolumn{4}{c}{Final bank} \\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+Family / order & Pairwise & Top-1 & Zero cls. & Mean cls. & Pairwise & Top-1 & Zero cls. & Mean cls. \\
+\midrule
+F4 / 0 & 100.0 & 98.6 & 94.4 & 98.6 & 100.0 & 97.2 & 90.3 & 95.5 \\
+F4 / 1 & 100.0 & 100.0 & 100.0 & 93.1 & 100.0 & 97.2 & 97.2 & 95.1 \\
+F7 / 0 & 98.6 & 88.9 & 88.9 & 91.7 & 100.0 & 92.7 & 90.6 & 96.9 \\
+F7 / 1 & 100.0 & 94.4 & \textbf{75.0} & \textbf{76.4} & 100.0 & 92.7 & 96.5 & 84.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{F4/F7 diagnostic results on 1,152 configurations, with adjusted intervals from the follow-up's own twelve-quantity family. Margins are given to four decimals to show the near-zero bound.}
+\label{c4:tab:extprimary}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Recipient / order & Recovery & Margin, zero & Margin, mean \\
+\midrule
+F4 / 0 & 2.081\ci{1.644}{2.602} & $-0.1186$\ci{$-0.2418$}{$-0.0003$} & $-0.2160$\ci{$-0.3306$}{$-0.1069$} \\
+F4 / 1 & 3.762\ci{3.121}{4.501} & $-0.0963$\ci{$-0.1944$}{0.0088} & $-0.1627$\ci{$-0.2680$}{$-0.0552$} \\
+F7 / 0 & 1.022\ci{0.743}{1.322} & $-0.4301$\ci{$-0.5152$}{$-0.3460$} & $-0.3839$\ci{$-0.4652$}{$-0.3037$} \\
+F7 / 1 & 2.080\ci{1.479}{2.764} & $-0.4390$\ci{$-0.4999$}{$-0.3795$} & $-0.4287$\ci{$-0.4845$}{$-0.3738$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\Cref{c4:tab:extqual} gives its clean qualification and \cref{c4:tab:extprimary} its primary results. Top-1 accuracy rises from 29.9\% corrupted to 84.9\% edited (95.0\% clean), and pooled recovery is 2.236\ci{1.962}{2.526} logits. Self transfer recovers 2.277\ci{1.991}{2.581}. Random-control means lie within 0.02 logits of zero, and wording exceeds the average residual and projected controls by 2.235 and 2.230 logits. Mean edited geometry is close to that of Study \chapterstudy{1}. For zero and mean replacement, $S = 0.178$ and $0.160$, $q_R = 1.100$ and $1.022$, and $M = -0.271$ and $-0.298$. Of the squared movement, 91.1\% and 90.6\% is perpendicular to the clean line. Under unscaled L2, five intervals favour the recipient and three are inconclusive. The other two alternative distances give eight recipient-favouring intervals. Self-transfer signatures were not measured in this follow-up.
+
+\paragraph{Comparing the frozen references on shared F7 prompts.}
+The qualification gates are applied to observed rates, and the configurations in a cell share context blocks and name triples, so a single cell rate is quite uncertain (\cref{c4:tab:general}). The shared F7 prompts allow a paired comparison of the two frozen references on identical inputs. On the 72 F7, order-1 qualification prompts, the F6/F7 reference classifies 9.7 percentage points more configurations correctly than the F4/F7 reference under zero replacement (95\% crossed-bootstrap interval 0.0 to 25.0) and 13.9 points more under mean replacement (0.0 to 36.1). The data therefore lean towards better separation for F6/F7, but the evidence is not decisive. The frozen pass/fail decisions are unchanged.
+
+\input{chapters/ai01/sections/extension-methods}
+
+\input{chapters/ai01/sections/geometric-null-methods}
+
+\input{chapters/ai01/sections/positive-control-methods}
+
+\input{chapters/ai01/sections/large-attempt}

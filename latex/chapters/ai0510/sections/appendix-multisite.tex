@@ -1,0 +1,43 @@
+\paragraph{Tasks, networks and sites.}
+Tables were drawn with the generator of Studies~\chapterstudy{1} and~\chapterstudy{2} from seeds 50000--50024 (lookup) and 60000--60024 (additive),
+which no earlier analysis had used. Networks were trained by Study~\chapterstudy{2}'s code with its settings. That
+includes up to three initialisations to classify all 27 inputs with a logit margin of at least 1
+(Appendix~\ref{c7:app:trained}). Of the \MsNetworks{} networks, \MsCompetent{} reached this margin,
+\MsFirstAttempt{} at the first attempt. For the MLPs, the natural states at $A$'s site are the first hidden layer after
+its ReLU and those at $B$'s site the second, and the output is a linear function of the latter. For the transformers,
+the natural state at $A$'s site is the sum of the token and position embeddings of $a$ at position~1. An $A$-edit
+replaces it, and the attention layer is recomputed with the edited position. The last position's residual stream after
+attention is $B$'s site. Applying the propagation to the unedited states reproduces the natural states at $B$'s site
+exactly for every network.
+
+\paragraph{Alignments.}
+Each DAS projector is fitted at its own site with Study~\chapterstudy{2}'s settings. These are a Cayley rotation
+initialised from the variable's conditional-mean contrasts at that site with seeded random completion, Adam with
+learning rate 0.02 for 1,500 steps, and the lowest-loss iterate. Each is fitted on the 486 single interchanges of its
+variable in which the variable changes. The mean-contrast alignment projects onto the conditional-mean contrasts of $A$
+at $A$'s site and of $B$ at $B$'s site. The random one projects onto seeded random subspaces of rank 2. Off-target
+distances are divided by the root-mean-square distance between the natural states of distinct inputs at the site
+concerned.
+
+\paragraph{Development, predictions and freeze.}
+The two predictions were written, with the rest of the protocol, before any network of this study existed. The time
+and SHA-256 of the protocol and of its predictions were recorded then. Development used tables with seeds 70--73
+in each family. All \MsDevNetworks{} development networks reached the margin. \MsDevPerfect{} of the
+\MsDevAlignments{} alignments passed every single query, and none of them failed a joint query. The detection contrast
+at 120 calls was \MsDevContrast. DAS at the MLP's second hidden layer converged within about 100 steps. Longer training
+or a larger learning rate gave the same best losses on four networks, and no setting was changed. The development
+results were appended to the protocol. The protocol was then frozen, before any final network was trained, with the
+code, the final seeds and the shared Study~\chapterstudy{2} module that the code imports.
+
+\paragraph{When the margin scores were fixed.}
+All times are on 6 October 2026 (UTC). The Study~\chapterstudy{2} script that defines the unsigned score $\rho$, the
+signed score $\sigma$ and the rule $\sigma>1$ was written at 07:23 and first run at 07:24. The counts of queries flagged
+by the rule were added at 07:25. Study~\chapterstudy{3}'s predictions were recorded at \MsPredictionsTime. Its code,
+which computes both one-term scores, was frozen at 07:55, and its final networks finished training at 08:34. The
+alignment-level application of the rule to Study~\chapterstudy{3} and the breakdown by architecture were coded after
+that, without changing the rule.
+
+\paragraph{Verification.}
+An independent implementation in NumPy, sharing no code with the study, rebuilt every network and both sites from the
+saved weights. It recomputed all \MsVerifiedDecisions{} census decisions (\MsVerifiedDiffer{} differed). It also
+recounted the per-alignment failures, joint-panel failures and unexplained joint failures of the analysis.

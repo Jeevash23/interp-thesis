@@ -1,0 +1,96 @@
+\section{Every comparison}
+\label{c9:app:comparisons}
+
+\Cref{c9:tab:comparisons} lists the \NComparisons{} primary comparisons. The \NUnmatched{} primary findings without a model counterpart (T4 responses to dark edges) are omitted. \emph{Share} is the fraction of the \NConfModels{} models in the models' category. \emph{Median} is the median over models of the ratio after and before silencing.
+
+{\scriptsize
+\setlength{\tabcolsep}{2.6pt}
+\begin{longtable}{llllllllllrrc}
+\caption{All primary comparisons, with the models' categories on the first measurement. ``Experiment'' gives the study and figure. ``Readout'' is tangential-cell voltage (HS or VS) or T4 calcium. ``Polarity'' is the polarity of the stimulus. ``Dir.'' is the direction, preferred (PD), null (ND) or combined (--). ``Speed'' is in degrees per second, with ``mean'' for responses averaged over speeds and ``all'' for statements covering all speeds. ``Measure'' is response amplitude or direction selectivity (DS).}\label{c9:tab:comparisons}\\
+\toprule
+Finding & Experiment & Silenced & Readout & Polarity & Dir. & Speed & Measure & Flies & Models & Share & Median & Agree \\
+\midrule
+\endfirsthead
+\toprule
+Finding & Experiment & Silenced & Readout & Polarity & Dir. & Speed & Measure & Flies & Models & Share & Median & Agree \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\tableinput{chapters/ai11/generated/table-comparisons.tex}
+\end{longtable}
+}
+
+\needspace{8\baselineskip}
+\section{Predictions}
+\label{c9:app:predictions}
+
+\Cref{c9:tab:predictions} gives every prediction and its verdict. The predictions fall into four groups.
+\begin{itemize}
+  \item P marks the primary and type-level predictions.
+  \item S marks the secondary predictions.
+  \item E marks the predictions about the extraction.
+  \item D marks the predictions added after development.
+\end{itemize}
+P, S and E were hashed before any analysis of any model. D was written after development and before the source papers or the merged table were read by the session that scored them. A type-level prediction holds when every matching comparison has the predicted category.
+
+{\small
+\begin{longtable}{lp{0.62\linewidth}l}
+\caption{Predictions and verdicts.}\label{c9:tab:predictions}\\
+\toprule
+& Prediction & Verdict \\
+\midrule
+\endfirsthead
+\toprule
+& Prediction & Verdict \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\tableinput{chapters/ai11/generated/table-predictions.tex}
+\end{longtable}
+}
+
+The second stage's predictions (\cref{c9:tab:predictions2}) were hashed at \STwoRecordTime{} UTC, before any pair was simulated. Q concerns the pairs and R the supplementary figures. R1 and R2 were written with the first stage's model results known.
+
+{\small
+\begin{longtable}{lp{0.62\linewidth}l}
+\caption{Second-stage predictions and verdicts.}\label{c9:tab:predictions2}\\
+\toprule
+& Prediction & Verdict \\
+\midrule
+\endfirsthead
+\toprule
+& Prediction & Verdict \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\tableinput{chapters/ai11/generated/table-stage2-predictions.tex}
+\end{longtable}
+}
+
+\section{Extraction and merging}
+\label{c9:app:extraction}
+
+\paragraph{The extractors.} Each was given the three source documents, the list of the models' cell types, the readouts and categories above, and an instruction to record one row per source, silenced type, readout, polarity, stimulus, speed and direction. Neither could see the models, the predictions or the other's work.
+
+\paragraph{The two extractions.} They differed mainly in granularity.
+\begin{itemize}
+  \item One wrote a row per speed and per driver line.
+  \item The other grouped speeds whose results agreed and pooled driver lines in behaviour.
+\end{itemize}
+One coded the opposing-edge behaviour of \citet{ammer2015functional} and \citet{serbe2016comprehensive} by the sign of turning, the other by the impaired pathway. The first was converted using its own stated sign convention.
+
+\paragraph{Agreement.} On the \UnitsMatched{} elementary entries recorded by both, the response categories agreed in \UnitsAgree{} ($\kappa=\UnitsKappa$). On the \FindMatched{} findings recorded by both, they agreed in \FindAgree{} ($\kappa=\FindKappa$). Agreement on direction selectivity was low ($\kappa=\UnitsDsKappa$ on entries and \FindDsKappa{} on findings), because one extractor attached the statement that silencing Mi1 or Tm3 left the directional tuning of OFF responses unaffected to every dark-edge entry of two figures (\UnitsDsDisagree{} entries), and the other did not code it. That statement enters the merged table once per silenced type.
+
+\paragraph{Settlement.} The \NSettled{} findings that needed one were settled against the source text, following the authors' tests where given. The merged table matches, on every row it covers, an independent extraction of two of the studies made before Chapter~\ref{ch:ai0609} ran its confirmation models.
+
+\paragraph{Excluded findings.} Of the \NFindings{} findings, \NPairs{} are paired blocks (scored in the second stage), \NExcluded{} are excluded for other reasons (joint silencing of T4 and T5, and a contrast series), \NBehaviourFindings{} are behaviour and \NPartial{} are partial single blocks.
+
+\section{Verification}
+\label{c9:app:verification}
+
+The protocol and predictions were hashed before any computation on any model. The merged table, both extractions, the settlements, the scoring code and the development settings were hashed (\FrozenFiles{} files) before the confirmation models were scored, and the scorer refuses to run if any of them changes. The intact model responses used as pooling weights matched the checksums recorded in Chapter~\ref{ch:ai0609}. A separate script, written without the scorer's code and using only Python's standard library, recomputed every per-model value, category and score from the frozen table and the saved model results. All \RecheckComparisons{} comparisons and \RecheckBlocks{} score blocks matched, with permutation $p$-values within Monte Carlo error.
+
+\paragraph{Second stage.} The plan and predictions were hashed before any pair was simulated. The simulations wrote raw records only, never ratios. An end-of-run check confirmed that all \STwoRecords{} records were complete, finite and made by the same code as the replay. The records and their metadata (\STwoFrozenRecords{} files), the code and the checks (\STwoFrozenFiles{} files), and the merged supplement with both extractions and the merge record (\STwoSupFrozenFiles{} files) were frozen before scoring, and both scorers refuse to run if any of them changes. A separate standard-library script recomputed the pair scores (\STwoRecheckComparisons{} comparisons, \STwoRecheckBlocks{} score blocks). The first stage's independent recheck recomputed the supplementary scores (\STwoSupRecheckComparisons{} comparisons, \STwoSupRecheckBlocks{} score blocks). All matched.
