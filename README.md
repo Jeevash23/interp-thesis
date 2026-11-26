@@ -95,7 +95,7 @@ Language-model assistants were used throughout this work, under the author's dir
 
 ## Licence
 
-MIT. See [`LICENSE`](LICENSE).
+MIT (`LICENSE`), covering the code and the studies' records and saved outputs. Model weights, tokenisers and packages are not included and keep their own licences.
 
 ## Contact
 
