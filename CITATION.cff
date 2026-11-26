@@ -5,7 +5,6 @@ abstract: "A thesis that tests what causal interventions on a neural network's i
 authors:
   - family-names: Jeevash
     given-names: Richard
-    orcid: "https://orcid.org/0009-0005-7812-0939"
 version: 1.0.0
 doi: 10.5281/zenodo.24555440
 date-released: 2026-11-26

@@ -99,4 +99,4 @@ MIT. See [`LICENSE`](LICENSE).
 
 ## Contact
 
-Richard Jeevash, independent researcher. jeevash@richardjeevash.com. ORCID [0009-0005-7812-0939](https://orcid.org/0009-0005-7812-0939).
+Richard Jeevash, independent researcher. jeevash@richardjeevash.com.
