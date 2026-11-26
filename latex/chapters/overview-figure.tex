@@ -1,0 +1,56 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize, every text node part/.style={align=left},
+  execute at begin node={\hyphenpenalty=1000\relax},
+  every node/.style={inner sep=4pt},
+  step/.style={draw=NavyBlue, fill=NavyBlue!10, rounded corners=2pt, text width=2.7cm, align=left, minimum height=#1},
+  card/.style={draw=black!35, rounded corners=2pt, align=left, anchor=north west},
+  down/.style={-{Stealth[length=2mm]}, thick, NavyBlue},
+]
+% step column
+\node[step=2.1cm, anchor=north west] (s1) at (0,0) {\textbf{Part I}\\[1pt] Choosing the\\intervention};
+\node[step=3.6cm, anchor=north west] (s2) at (0,-2.4) {\textbf{Part II}\\[1pt] Reading the\\outcome};
+\node[step=2.1cm, anchor=north west] (s3) at (0,-6.3) {\textbf{Part III}\\[1pt] Testing explanations};
+\node[step=2.7cm, anchor=north west] (s4) at (0,-8.7) {\textbf{Part IV}\\[1pt] Checking against\\known effects};
+\draw[down] (s1) -- (s2);
+\draw[down] (s2) -- (s3);
+\draw[down] (s3) -- (s4);
+
+% Part I
+\node[card, text width=11.45cm, minimum height=2.1cm] (c3) at (3.4,0) {%
+\textbf{Chapter~\ref{ch:ai03}. Which donors, and how they are combined.} \textit{GPT-2 Small and Qwen3.}\\[2pt]
+How the activations of many donors are combined changes which sites appear to matter, mainly near the importance threshold. What the donors contain changes how many of the full model's errors the IOI circuit appears to reproduce.};
+
+% Part II
+\node[card, text width=3.55cm, minimum height=3.6cm] (c4) at (3.4,-2.4) {%
+\textbf{Chapter~\ref{ch:ai01}. A repaired answer.} \textit{GPT-2 Medium.}\\[2pt]
+A donor in another wording repairs the answer. The dependency measure missed a known change of route in repaired runs, so it is read as a limit of the measurement.};
+\node[card, text width=3.55cm, minimum height=3.6cm] (c5) at (7.38,-2.4) {%
+\textbf{Chapter~\ref{ch:ai08}. One fixed edit.} \textit{GPT-2 Medium.}\\[2pt]
+One cached signal helps or harms depending on whether the recipient names the two people in the donor's order. It acts as a cue for relative position.};
+\node[card, text width=3.55cm, minimum height=3.6cm] (c6) at (11.36,-2.4) {%
+\textbf{Chapter~\ref{ch:ai0204}. A single write.} \textit{Qwen3 arithmetic.}\\[2pt]
+A write at one position carries an operand or sets the next output token. It rarely carries the intermediate result it was meant to carry.};
+
+% Part III
+\node[card, text width=11.45cm, minimum height=2.1cm] (c7) at (3.4,-6.3) {%
+\textbf{Chapter~\ref{ch:ai0510}. Joint and single interchange tests.} \textit{Small networks, then GPT-2 Small and Medium.}\\[2pt]
+For two variables at one site, a joint test can reject an alignment that every single test accepts only when both single edits miss their targets by enough. A margin rule built on this flagged every such alignment in GPT-2 Medium.};
+
+% Part IV
+\node[card, text width=5.55cm, minimum height=2.7cm] (c8) at (3.4,-8.7) {%
+\textbf{Chapter~\ref{ch:ai0609}. A first-order estimate against exact silencing.} \textit{FlyVis models.}\\[2pt]
+The estimate finds the cell types that matter but misjudges the size of their effects. The nonlinearity behind the error lies in the readout.};
+\node[card, text width=5.55cm, minimum height=2.7cm] (c9) at (9.3,-8.7) {%
+\textbf{Chapter~\ref{ch:ai11}. The models against flies.} \textit{FlyVis models and fly experiments.}\\[2pt]
+Overall agreement is not distinguishable from chance. A post hoc check finds that most of the OFF-pathway mismatch for single inputs comes from the measurement.};
+
+% lessons
+\node[draw=NavyBlue, fill=NavyBlue!5, rounded corners=2pt, text width=14.85cm, align=left, anchor=north west] (c10) at (0,-11.75) {%
+\textbf{Chapter~\ref{ch:lessons}. The lessons.} A checklist of what a patching result does and does not show, with the evidence from each chapter and checks that can be added to an existing analysis.};
+\draw[down] (s4) -- (s4 |- c10.north);
+\end{tikzpicture}
+\caption{The four steps of a patching analysis that the thesis tests, with the chapter that tests each step, its setting and its main finding. Chapter~\ref{ch:ai08} follows up a control result of Chapter~\ref{ch:ai01}, and Chapter~\ref{ch:ai11} uses the same models as Chapter~\ref{ch:ai0609}.}
+\label{fig:intro-overview}
+\end{figure}
